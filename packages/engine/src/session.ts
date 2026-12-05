@@ -182,3 +182,20 @@ export function closedPeriodFor(calendar: SessionCalendar, at: Date): ClosedPeri
     overrideDates,
   };
 }
+
+/** Closed periods that start at or after `from` and have reopened by `to`, in order. */
+export function closedPeriodsBetween(
+  calendar: SessionCalendar,
+  from: Date,
+  to: Date,
+): ClosedPeriod[] {
+  const periods: ClosedPeriod[] = [];
+  let cursor = from;
+  while (cursor.getTime() < to.getTime()) {
+    const period = closedPeriodFor(calendar, cursor);
+    if (period.reopenUtc.getTime() > to.getTime()) break;
+    if (period.startUtc.getTime() >= from.getTime()) periods.push({ ...period, isCurrent: false });
+    cursor = new Date(period.reopenUtc.getTime() + 1);
+  }
+  return periods;
+}

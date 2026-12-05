@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { closedPeriodFor, regimeAt, type SessionCalendar } from "./session.js";
+import {
+  closedPeriodFor,
+  closedPeriodsBetween,
+  regimeAt,
+  type SessionCalendar,
+} from "./session.js";
 import { loadNvdaCalendar } from "./test-support.js";
 
 const calendar = loadNvdaCalendar();
@@ -103,5 +108,31 @@ describe("closedPeriodFor", () => {
     expect(iso(p.startUtc)).toBe("2026-06-19T00:00:00.000Z");
     expect(iso(p.reopenUtc)).toBe("2026-06-22T00:00:00.000Z");
     expect(hours(p.durationMs)).toBe(72);
+  });
+});
+
+describe("closedPeriodsBetween", () => {
+  it("lists every closed period starting in November 2026, holidays included", () => {
+    const periods = closedPeriodsBetween(
+      calendar,
+      utc("2026-11-01T00:00:00Z"),
+      utc("2026-12-01T00:00:00Z"),
+    );
+    expect(periods.map((p) => [iso(p.startUtc), iso(p.reopenUtc)])).toEqual([
+      ["2026-11-07T01:00:00.000Z", "2026-11-09T01:00:00.000Z"],
+      ["2026-11-14T01:00:00.000Z", "2026-11-16T01:00:00.000Z"],
+      ["2026-11-21T01:00:00.000Z", "2026-11-23T01:00:00.000Z"],
+      ["2026-11-26T01:00:00.000Z", "2026-11-27T01:00:00.000Z"],
+      ["2026-11-27T18:00:00.000Z", "2026-11-30T01:00:00.000Z"],
+    ]);
+  });
+
+  it("excludes a period that has not reopened by the end of the range", () => {
+    const periods = closedPeriodsBetween(
+      calendar,
+      utc("2026-12-01T00:00:00Z"),
+      utc("2026-12-06T00:00:00Z"),
+    );
+    expect(periods).toEqual([]);
   });
 });

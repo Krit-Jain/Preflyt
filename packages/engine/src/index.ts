@@ -1,6 +1,7 @@
 export { Dec, toDec, type DecimalInput } from "./decimal.js";
 export {
   closedPeriodFor,
+  closedPeriodsBetween,
   regimeAt,
   type ClosedPeriod,
   type DaySchedule,
@@ -36,3 +37,20 @@ export {
   type MarketContext,
   type PositionVerdict,
 } from "./verdict.js";
+export {
+  observeClosure,
+  type ClosureObservation,
+  type IndexPoint,
+  type MarkBar,
+  type ObservationOptions,
+} from "./closures.js";
+export {
+  adverseDistanceAtLeverage,
+  countCrossings,
+  integerLeverageGrid,
+  survivableLeverage,
+  type CrossingCount,
+  type LeverageRisk,
+  type SurvivableLeverage,
+  type SurvivableOptions,
+} from "./survival.js";
