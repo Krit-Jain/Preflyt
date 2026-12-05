@@ -77,11 +77,19 @@ with flat zero-volume bars, which must be excluded:
 
 ## V3: trader state
 
-`GET /v1/trader/state/{authority_pubkey}` is public per the OpenAPI spec. The response
-`TraderStateSnapshotResponse` contains, per subaccount, `margin.positions[symbol]` with `positionValue,
-initialMargin, maintenanceMargin, liquidationPrice` (`"-1"` when no boundary can be computed). It has
-not been exercised against a funded account. Testing it needs an address the
-maintainer owns; third-party wallets are never used.
+Checked on 6 Dec 2026 against Phoenix's published OpenAPI spec
+(`docs.phoenix.trade/openapi/phoenix-public-api.json`) and the live API, using the Solana system
+program address `11111111111111111111111111111111`, which is not a wallet:
+
+- `GET /v1/view/trader/{pubkey}` returns `TraderView`, whose `positions[]` carry `symbol`,
+  `positionSize` (signed, base units), `entryPrice` and `liquidationPrice` (`-1` when no boundary
+  can be computed). For an address without a Phoenix account it answers **HTTP 404**
+  `{"error":"Trader not found"}`; Preflyt reports "no Phoenix account".
+- `GET /v1/trader/state/{authority}` answers 200 for the same address. The spec types its margin
+  values as strings, but the live response returns `{value, decimals, ui}` objects, and an account
+  with no positions has no `margin.positions`. Preflyt therefore uses `/v1/view/trader` and accepts
+  both decimal formats.
+- Not yet seen: a real position row (needs an account with an open position, see U3).
 
 ## V4: rules
 
