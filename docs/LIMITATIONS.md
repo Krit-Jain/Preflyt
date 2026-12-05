@@ -18,6 +18,9 @@ Plain statements of what Preflyt does not do. Kept current at every gate.
   missed.
 - **Today's risk settings applied to the past.** Historical counts use each market's current maximum
   leverage and maintenance margin, which may have differed when a past closure happened.
+- **Holidays only as far as Phoenix lists them.** Closures come from Phoenix's calendar, which on
+  5 Dec 2026 listed holidays up to 25 Dec 2026. Later closures (such as New Year's Day 2027) show
+  as ordinary weekends and are marked as beyond the listed holidays until Phoenix adds them.
 - **Rules can change.** Bounds, leverage tiers and calendars are read from Phoenix; the recorded
   fixtures reflect 5 Dec 2026.
 - **Phoenix's equity markets only.** Preflyt covers the markets Phoenix classifies as `equities` on

@@ -11,7 +11,7 @@ _reopen snap_, when you have no chance to exit first.
 > **Status:** in active development for the Solana Foundation _Perps and Prediction Markets_
 > hackathon (December 2026). The session, liquidation and exposure engine and the Phoenix data
 > layer are complete and tested, and every past Phoenix closure of every equity perp is measured in an
-> open dataset. The web interface is in progress. See [What is new](#what-is-new-in-this-hackathon).
+> open dataset. The web app runs on live Phoenix data or fully offline. See [What is new](#what-is-new-in-this-hackathon).
 
 ---
 
@@ -52,13 +52,14 @@ closures across 47 markets, from Phoenix's public price history
 - **Verdict per position:** _exposed during the closed period_, _exposed at the reopen only_,
   _exposed continuously_ (external prices live), or _already liquidatable_.
 - **Session timeline** from Phoenix's own calendar, including holidays, early closes and DST.
-- **Liquidation price** modelled from Phoenix's documented margin rules. Reading it live for a
-  public address is in progress.
+- **Liquidation price** modelled from Phoenix's documented margin rules for a typed position, or
+  Phoenix's own estimate for a public address. Address mode reads positions from Phoenix's
+  documented trader view; a real open position has not been checked yet (see `docs/UNVERIFIED.md`).
 - **Crossover leverage:** the single number above which a position can be liquidated while the
   market is closed. For NVDA (20x tier, 5% band) it is **13.56x for longs and 13.11x for shorts**.
 - **Closure history:** of the past N closures of that market, how many would have crossed your
   liquidation price, and through which channel, from Phoenix's own price history. The engine and the
-  dataset are complete; the per-position view is in progress.
+  dataset are complete, and the web app shows it per position.
 - **Provenance on every number:** `LIVE`, `RECORDED`, `MODELLED`, `HISTORICAL` or `SYNTHETIC`.
 
 It is not a trading tool. It holds no keys, signs nothing and gives no advice.
@@ -71,14 +72,31 @@ Requirements: Node.js 20 or later, and pnpm 9.
 git clone https://github.com/Krit-Jain/Preflyt.git
 cd Preflyt
 pnpm install
-pnpm verdict        # verdicts for five synthetic positions, fully offline
+pnpm dev            # the web app at http://localhost:5173
+pnpm verdict        # command-line verdicts for five synthetic positions, fully offline
 pnpm test           # unit tests
 ```
 
+## Using the web app
+
+1. Pick a Phoenix stock or ETF perp. The page shows whether the market is closed, the last
+   real-market price, the closed-market bounds and when it next closes or reopens.
+2. Enter a position the way an order form asks (side, entry price, position value, leverage), or
+   paste a public Solana address to read its positions from Phoenix. Nothing is connected or signed.
+3. Read the verdict: whether the position can be liquidated while the market is closed or only at
+   the reopen, its liquidation price, and the leverage at which that changes.
+4. See how many of that market's past closures on Phoenix would have reached the same liquidation
+   distance, by channel, and the upcoming closures including holidays.
+5. Copy a link to the check. The position travels in the link's `#` fragment, which browsers never
+   send to a server.
+
 ## Offline and demo mode
 
-Everything above runs without a network connection. The data comes from Phoenix API responses
-recorded on 5 Dec 2026, during a real closed period (`fixtures/phoenix/2026-12-05/`), plus clearly
+Open the web app with `?data=recorded` (or press **Recorded**) to use it without a network
+connection; if live data fails to load, the app switches to the recording and says so. The CLI
+and tests always run offline. The data comes from Phoenix API responses
+recorded on 5 Dec 2026, during a real closed period (`fixtures/phoenix/2026-12-05/` and, for all 52
+markets, `fixtures/phoenix/snapshot-2026-12-05/`), plus clearly
 labelled synthetic positions (`fixtures/positions/synthetic.json`). See
 [`fixtures/README.md`](fixtures/README.md) for each file's source.
 
@@ -96,7 +114,7 @@ flowchart LR
     M[Market params<br/>leverage tiers, margin, live band]
     C[Market calendar<br/>sessions, holidays]
     K[Candles and stats]
-    T[Trader state<br/>by public address]
+    T[Trader view<br/>positions by public address]
   end
 
   subgraph Adapters["packages/adapters"]
@@ -111,13 +129,14 @@ flowchart LR
     V[verdict]
   end
 
-  F[(Recorded fixtures)]
+  F[(Recorded fixtures<br/>and closure dataset)]
 
   M & C & K & T --> H --> X
   F --> X
   X --> S & L
   S & L --> E --> V
-  V --> O[CLI today · web report next]
+  V --> W[apps/web<br/>React: verdict, history,<br/>timeline, share link]
+  V --> O[CLI]
 ```
 
 - **`packages/engine`**: pure TypeScript with no network or UI code. All arithmetic uses

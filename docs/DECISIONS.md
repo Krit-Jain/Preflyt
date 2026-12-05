@@ -100,3 +100,22 @@ One entry per significant choice: what, why, and the alternatives considered.
   uses the engine's own crossing counts.
 - **Why:** No number in it is typed by hand, so it cannot drift from the dataset or the engine.
 - **Alternatives:** a hand-written analysis (numbers can go stale or be mistyped).
+
+## D-013 React and Vite for the web app
+
+- **What:** `apps/web` is a static React 19 app built with Vite 8. Charts are hand-written SVG.
+- **Why:** A static site needs no server, deploys to GitHub Pages and keeps the read-only promise:
+  the browser calls Phoenix's public API directly (it allows cross-origin reads). Vite was already in
+  the workspace through Vitest, so the app adds only React and its Vite plugin. Two small charts did
+  not justify a charting library.
+- **Alternatives:** Next.js (server features not needed); a charting library (larger bundle, less
+  control over labels and accessibility).
+
+## D-014 One parsing path for live and recorded data
+
+- **What:** Recorded mode replays the saved Phoenix responses through the same client and schemas
+  as live mode, and evaluates everything as of the recording time.
+- **Why:** A recorded value is validated exactly like a live one, and a weekend band is never mixed
+  with a different moment's session. If live data fails, the app switches to the recording and
+  says so on screen.
+- **Alternatives:** separate fixture loaders (two code paths to keep in step).
