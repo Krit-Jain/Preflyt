@@ -6,11 +6,13 @@ export {
   type CandleTimeframe,
   type MarketCalendar,
   type PhoenixClient,
+  type StatsHistoryQuery,
 } from "./phoenix/client.js";
 export type {
   CalendarDocument,
   Candle,
   MarketStats,
+  MarketStatsPoint,
   MarketView,
   MarkPrice,
   NextTransition,

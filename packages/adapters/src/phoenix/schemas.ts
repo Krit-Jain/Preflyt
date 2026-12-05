@@ -101,6 +101,22 @@ export const MarketStatsSchema = z.object({
 export type MarketStats = z.infer<typeof MarketStatsSchema>;
 export const MarketStatsListSchema = z.object({ markets: z.array(MarketStatsSchema) });
 
+/**
+ * Market stats history. `spot_price` is the venue's index (oracle) price at
+ * that moment: external in session, impact-priced while closed.
+ */
+export const MarketStatsPointSchema = z.object({
+  timestamp: z.string(),
+  mark_price: z.number(),
+  spot_price: z.number(),
+  slot: z.number().int().nullish(),
+});
+export type MarketStatsPoint = z.infer<typeof MarketStatsPointSchema>;
+export const MarketStatsHistorySchema = z.object({
+  symbol: z.string(),
+  stats: z.array(MarketStatsPointSchema),
+});
+
 /** One OHLCV bar. `time` is the bar open in Unix milliseconds. `mark*` are mark-price OHLC. */
 export const CandleSchema = z.object({
   time: z.number().int(),

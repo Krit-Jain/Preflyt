@@ -9,15 +9,16 @@ where it came from, when, and its provenance label:
 - `HISTORICAL`: a count over past data, with source, range and sample size.
 - `SYNTHETIC`: invented example data, never presented as real.
 
-| Path                                           | Label       | Source                                                                                    | Captured                                     |
-| ---------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `phoenix/2026-12-05/market-NVDA.json`          | `RECORDED`  | `GET https://perp-api.phoenix.trade/v1/view/exchange/market/NVDA`                         | 2026-12-05, during the weekend closed period |
-| `phoenix/2026-12-05/mark-price-NVDA.json`      | `RECORDED`  | `GET /v1/market/NVDA/mark-price`                                                          | 2026-12-05                                   |
-| `phoenix/2026-12-05/market-calendar-NVDA.json` | `RECORDED`  | `GET /v1/market/NVDA/market-calendar` (calendar `us_equities_extended`)                   | 2026-12-05                                   |
-| `phoenix/2026-12-05/next-transition-NVDA.json` | `RECORDED`  | `GET /v1/market/NVDA/next-market-calendar-transition`                                     | 2026-12-05                                   |
-| `phoenix/2026-12-05/candles-1h-NVDA.json`      | `RECORDED`  | `GET /v1/candles/NVDA?timeframe=1h`, last 6 bars only                                     | 2026-12-05                                   |
-| `phoenix/2026-12-05/markets-stats-latest.json` | `RECORDED`  | `GET /v1/markets/stats/latest` (all markets)                                              | 2026-12-05                                   |
-| `positions/synthetic.json`                     | `SYNTHETIC` | Invented NVDA positions (long and short, 5x to 20x) for tests and the `pnpm verdict` demo | 2026-12-05                                   |
+| Path                                                              | Label       | Source                                                                                    | Captured                                     |
+| ----------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `phoenix/2026-12-05/market-NVDA.json`                             | `RECORDED`  | `GET https://perp-api.phoenix.trade/v1/view/exchange/market/NVDA`                         | 2026-12-05, during the weekend closed period |
+| `phoenix/2026-12-05/mark-price-NVDA.json`                         | `RECORDED`  | `GET /v1/market/NVDA/mark-price`                                                          | 2026-12-05                                   |
+| `phoenix/2026-12-05/market-calendar-NVDA.json`                    | `RECORDED`  | `GET /v1/market/NVDA/market-calendar` (calendar `us_equities_extended`)                   | 2026-12-05                                   |
+| `phoenix/2026-12-05/next-transition-NVDA.json`                    | `RECORDED`  | `GET /v1/market/NVDA/next-market-calendar-transition`                                     | 2026-12-05                                   |
+| `phoenix/2026-12-05/candles-1h-NVDA.json`                         | `RECORDED`  | `GET /v1/candles/NVDA?timeframe=1h`, last 6 bars only                                     | 2026-12-05                                   |
+| `phoenix/2026-12-05/markets-stats-latest.json`                    | `RECORDED`  | `GET /v1/markets/stats/latest` (all markets)                                              | 2026-12-05                                   |
+| `phoenix/2026-12-05/stats-history-5m-NVDA-reopen-2026-11-30.json` | `RECORDED`  | `GET /v1/market/NVDA/stats?timeframe=5m` around the 30 Nov 01:00 UTC reopen               | 2026-12-05                                   |
+| `positions/synthetic.json`                                        | `SYNTHETIC` | Invented NVDA positions (long and short, 5x to 20x) for tests and the `pnpm verdict` demo | 2026-12-05                                   |
 
 ## Rules
 

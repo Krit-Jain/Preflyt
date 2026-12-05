@@ -4,6 +4,7 @@ import {
   CandleListSchema,
   MarketCalendarResponseSchema,
   MarketListSchema,
+  MarketStatsHistorySchema,
   MarketStatsListSchema,
   MarketViewSchema,
   MarkPriceSchema,
@@ -12,6 +13,7 @@ import {
   type CalendarDocument,
   type Candle,
   type MarketStats,
+  type MarketStatsPoint,
   type MarketView,
   type MarkPrice,
   type NextTransition,
@@ -31,6 +33,15 @@ export interface CandleQuery {
   readonly limit?: number;
 }
 
+export interface StatsHistoryQuery {
+  readonly symbol: string;
+  readonly timeframe: CandleTimeframe;
+  readonly start: Date;
+  readonly end: Date;
+  /** At most 10 000 per request (API limit). */
+  readonly limit?: number;
+}
+
 export interface MarketCalendar {
   readonly calendarId: string;
   readonly contentSha256: string;
@@ -46,6 +57,8 @@ export interface PhoenixClient {
   /** Latest stats for every market in one request; prefer it to per-market polling. */
   listLatestMarketStats(): Promise<MarketStats[]>;
   getCandles(query: CandleQuery): Promise<Candle[]>;
+  /** Sampled mark and index (spot) prices; one page of at most `limit` points. */
+  getMarketStatsHistory(query: StatsHistoryQuery): Promise<MarketStatsPoint[]>;
   getMarketCalendar(symbol: string): Promise<MarketCalendar>;
   getNextTransition(symbol: string): Promise<NextTransition>;
   getTraderState(authority: string): Promise<TraderState>;
@@ -88,6 +101,17 @@ export function createPhoenixHttpClient(options: Partial<HttpOptions> = {}): Pho
       });
       if (limit !== undefined) params.set("limit", String(limit));
       return getJson(`/v1/candles/${assertSymbol(symbol)}?${params.toString()}`, CandleListSchema);
+    },
+
+    getMarketStatsHistory: async ({ symbol, timeframe, start, end, limit }) => {
+      const params = new URLSearchParams({
+        start_time: start.toISOString(),
+        end_time: end.toISOString(),
+        timeframe,
+        limit: String(limit ?? 10_000),
+      });
+      const path = `/v1/market/${assertSymbol(symbol)}/stats?${params.toString()}`;
+      return (await getJson(path, MarketStatsHistorySchema)).stats;
     },
 
     getMarketCalendar: async (symbol) => {

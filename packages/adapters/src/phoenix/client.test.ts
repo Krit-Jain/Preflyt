@@ -95,6 +95,23 @@ describe("createPhoenixHttpClient", () => {
     expect(nvda?.oracle_price).toBeGreaterThan(0);
   });
 
+  it("reads mark and index (spot) history across the 30 Nov reopen", async () => {
+    const { fetchImpl, requested } = fakeFetch({
+      "/v1/market/NVDA/stats": fixture("stats-history-5m-NVDA-reopen-2026-11-30.json"),
+    });
+    const points = await createPhoenixHttpClient({ fetch: fetchImpl }).getMarketStatsHistory({
+      symbol: "NVDA",
+      timeframe: "5m",
+      start: new Date("2026-11-30T00:40:00Z"),
+      end: new Date("2026-11-30T01:30:00Z"),
+    });
+
+    expect(requested[0]).toContain("start_time=2026-11-30T00%3A40%3A00.000Z");
+    expect(requested[0]).toContain("timeframe=5m");
+    const atReopen = points.find((p) => p.timestamp === "2026-11-30T01:00:00Z");
+    expect(atReopen).toMatchObject({ mark_price: 151.56, spot_price: 151.55 });
+  });
+
   it("rejects malformed symbols and public keys before any request", async () => {
     const { fetchImpl, requested } = fakeFetch({});
     const client = createPhoenixHttpClient({ fetch: fetchImpl });
