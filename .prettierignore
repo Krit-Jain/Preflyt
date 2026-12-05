@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+dist/
+coverage/
+fixtures/**/*.json
+fixtures/**/*.jsonl
+fixtures/**/*.csv
