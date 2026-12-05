@@ -10,15 +10,15 @@ spec `https://docs.phoenix.trade/openapi/phoenix-public-api.json`.
 
 ## Summary
 
-| #   | Check                                  | Result                           | Notes                                                                                                                                |
-| --- | -------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| V1  | Market params for an equity perp       | **Pass**                         | Leverage tiers, `riskFactors.maintenanceBps`, and the live closed-period band (`afterHoursRadius`, `markPriceBand`) are all returned |
-| V2  | Candles across a weekend               | **Pass**                         | Hourly and daily candles with trade **and mark** OHLC; weekend hours present. Real trading history starts June 2026 (see below)      |
-| V3  | Trader state by public address         | **Pass (schema)**                | `snapshot.subaccounts[].margin.positions[symbol].liquidationPrice` per the OpenAPI spec. Not yet run against a funded address        |
-| V4  | Rules confirmed in Phoenix docs        | **Pass, pending human sign-off** | Session window, band = 1/max leverage applied to mark, instant reopen snap, holiday calendar; see `phoenix-closed-market-rules.md`   |
-| V5  | Daily stock history, permitted source  | **Open**                         | Phoenix's own history is short for some names; a licensed daily source is still needed for multi-year gaps                           |
-| V6  | No existing per-position session check | **Open**                         | Public search found none on Phoenix; the Phoenix, Solflare and Phantom order forms still need a manual check                         |
-| —   | Browser CORS                           | **Pass**                         | `access-control-allow-origin: *` on GET and preflight; no proxy needed                                                               |
+| #   | Check                                  | Result                           | Notes                                                                                                                                                                                    |
+| --- | -------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V1  | Market params for an equity perp       | **Pass**                         | Leverage tiers, `riskFactors.maintenanceBps`, and the live closed-period band (`afterHoursRadius`, `markPriceBand`) are all returned                                                     |
+| V2  | Candles across a weekend               | **Pass**                         | Hourly and daily candles with trade **and mark** OHLC; weekend hours present. Real trading history starts June 2026 (see below)                                                          |
+| V3  | Trader state by public address         | **Pass (schema)**                | `snapshot.subaccounts[].margin.positions[symbol].liquidationPrice` per the OpenAPI spec. Not yet run against a funded address                                                            |
+| V4  | Rules confirmed in Phoenix docs        | **Pass, pending human sign-off** | Session window, band = 1/max leverage applied to mark, instant reopen snap, holiday calendar; see `phoenix-closed-market-rules.md`                                                       |
+| V5  | Daily stock history, permitted source  | **Open**                         | Phoenix's own history is short for some names; a licensed daily source is still needed for multi-year gaps                                                                               |
+| V6  | No existing per-position session check | **Pass**                         | Phoenix's order form shows the closed state, the bounds and an estimated liquidation price, but not whether that price is inside the bounds, the closure length or past closures; see V6 |
+| —   | Browser CORS                           | **Pass**                         | `access-control-allow-origin: *` on GET and preflight; no proxy needed                                                                                                                   |
 
 ## V1: market parameters
 
@@ -88,6 +88,20 @@ maintainer owns; third-party wallets are never used.
 Confirmed in the docs and, where possible, in live data. Full table with sources:
 `docs/phoenix-closed-market-rules.md`. **Consequence:** Preflyt's liquidation formula uses Phoenix's documented margin model
 (maintenance = 50% of initial margin at tier max leverage), not a generic isolated-margin formula.
+
+## V6: what Phoenix's own trading screen shows while closed
+
+Checked on the Phoenix web app (ANT perp, 20x tier) on 6 Dec 2026 during the weekend closure, with
+no position open. The screen shows:
+
+- a banner: "Market closed. Oracle pricing uses internal market data", with the reopen time;
+- **Bounds ±5.00%** in the market header, and the upper and lower bounds drawn on the chart;
+- an **estimated liquidation price** in the order form and as a line on the chart.
+
+It does not say whether a position's liquidation price lies inside the bounds (so it can be
+liquidated while closed) or outside them (only at reopen), the leverage at which that changes, how
+long the closure lasts across holidays, or how often past closures would have crossed. Those are
+what Preflyt adds. Solflare and Phantom were not checked; Phantom's stock perps are not on Phoenix.
 
 ## Other findings
 
