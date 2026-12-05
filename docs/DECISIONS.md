@@ -1,0 +1,67 @@
+# Decisions
+
+One entry per significant choice: what, why, and the alternatives considered.
+
+## D-001 pnpm workspaces with internal TypeScript-source packages
+
+- **What:** `packages/engine` and `packages/adapters` export their `src/index.ts` directly; there is
+  no per-package build step.
+- **Why:** Vite, Vitest and tsx all consume TypeScript natively. This removes build ordering and
+  `dist` drift in a four-day project.
+- **Alternatives:** project references with `tsc -b` (more config); a single package (loses the
+  engine/adapters boundary that keeps the engine network-free).
+
+## D-002 TypeScript pinned to 6.0
+
+- **What:** `typescript ~6.0.3`.
+- **Why:** typescript-eslint 8.74 supports `<6.1.0`. TypeScript 7 installed by default and produced
+  unmet peer dependencies.
+- **Alternatives:** TypeScript 7 without type-aware linting.
+
+## D-003 Thin typed HTTP client, not the Rise SDK, for reads
+
+- **What:** `packages/adapters` calls Phoenix's documented public REST endpoints with `fetch` and
+  validates every response with zod.
+- **Why:** Preflyt only performs public `GET`s. `@ellipsis-labs/rise` 0.13.0 is 14.6 MB and brings
+  Solana transaction tooling, state machines and stores that a read-only browser app does not need.
+  The endpoints and fields used are the same ones the SDK wraps, as listed in the official OpenAPI
+  spec.
+- **Alternatives:** the Rise SDK (heavier bundle, signing surface we must not use); raw `fetch` without
+  validation (violates AGENTS.md section 10).
+
+## D-004 Liquidation price follows Phoenix's documented margin model
+
+- **What:** Manual-entry liquidation uses `maintenance = initial margin × maintenanceBps / 10 000`,
+  with initial margin at the tier's max leverage. See `phoenix-closed-market-rules.md`.
+- **Why:** The plan's formula used a standalone maintenance-margin rate. Phoenix's docs define no
+  such rate; maintenance is a factor of initial margin.
+- **Alternatives:** the plan's generic isolated-margin formula (wrong for Phoenix); the SDK margin
+  calculator (needs the full SDK, see D-003). Live `liquidationPrice` from trader state is still
+  preferred when an address is given.
+
+## D-005 Sessions and holidays from Phoenix's calendar, not an NYSE list
+
+- **What:** The engine consumes Phoenix's `us_equities_extended` calendar document (weekly schedule
+  plus date overrides), saved as a fixture and refreshed live.
+- **Why:** It is the schedule Phoenix actually applies, including holidays and early closes, so
+  Preflyt cannot drift from the venue.
+- **Alternatives:** an NYSE holiday page (a second source that can disagree with Phoenix).
+
+## D-006 No CORS proxy
+
+- **What:** The browser calls `perp-api.phoenix.trade` directly.
+- **Why:** The API returns `access-control-allow-origin: *` (verified 2026-12-05).
+- **Alternatives:** the allowlisted serverless proxy in the plan; it stays unbuilt unless CORS changes.
+
+## D-007 zod for external-data validation
+
+- **What:** zod 4 in `packages/adapters`.
+- **Why:** Shape-checks every external response (AGENTS.md section 10) and is the library Phoenix's
+  own SDK uses for its route schemas.
+- **Alternatives:** hand-written guards (more code, weaker error paths).
+
+## D-008 tsx for scripts
+
+- **What:** `scripts/*.ts` run with `tsx`.
+- **Why:** Runs TypeScript directly, including workspace packages that export source.
+- **Alternatives:** compiling scripts with `tsc` first.
