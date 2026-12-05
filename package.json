@@ -19,7 +19,8 @@
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
-    "record:phoenix": "tsx scripts/record-phoenix.ts"
+    "record:phoenix": "tsx scripts/record-phoenix.ts",
+    "verdict": "tsx scripts/verdict.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
