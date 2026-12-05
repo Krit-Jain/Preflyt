@@ -20,7 +20,8 @@
     "coverage": "vitest run --coverage",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
     "record:phoenix": "tsx scripts/record-phoenix.ts",
-    "verdict": "tsx scripts/verdict.ts"
+    "verdict": "tsx scripts/verdict.ts",
+    "build:closures": "tsx scripts/build-closure-dataset.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
