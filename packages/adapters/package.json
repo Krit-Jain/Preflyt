@@ -12,6 +12,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@preflyt/engine": "workspace:^",
     "zod": "^4"
   }
 }

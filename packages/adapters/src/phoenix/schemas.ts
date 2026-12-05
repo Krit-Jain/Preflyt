@@ -126,7 +126,11 @@ const DayScheduleSchema = z.record(z.string(), z.array(SessionWindowSchema));
 export const CalendarDocumentSchema = z.object({
   id: z.string(),
   kind: z.string(),
-  weekly_schedule: z.record(z.string(), DayScheduleSchema),
+  // Every weekday must be present; a missing day fails validation instead of reading as closed.
+  weekly_schedule: z.record(
+    z.enum(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]),
+    DayScheduleSchema,
+  ),
   date_overrides: z.record(z.string(), DayScheduleSchema).default({}),
 });
 export type CalendarDocument = z.infer<typeof CalendarDocumentSchema>;
