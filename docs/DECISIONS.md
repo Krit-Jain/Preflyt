@@ -119,3 +119,14 @@ One entry per significant choice: what, why, and the alternatives considered.
   with a different moment's session. If live data fails, the app switches to the recording and
   says so on screen.
 - **Alternatives:** separate fixture loaders (two code paths to keep in step).
+
+## D-015 A quiet, print-like design system with self-hosted fonts
+
+- **What:** Warm paper and ink themes (Day and Night), IBM Plex Sans and Mono served from the app
+  (`@fontsource`), and colour kept for meaning: two validated chart series and the three status
+  colours, each always paired with an icon or a word.
+- **Why:** A risk tool should read like a manual, not a trading screen. Self-hosted fonts load
+  without third-party requests and work offline; reserving colour keeps status unambiguous for
+  colour-blind readers.
+- **Alternatives:** a component library or a dark "trading terminal" theme (generic look, larger
+  bundle); Google Fonts links (a third-party request on every visit and no offline mode).

@@ -84,11 +84,18 @@ pnpm test           # unit tests
 2. Enter a position the way an order form asks (side, entry price, position value, leverage), or
    paste a public Solana address to read its positions from Phoenix. Nothing is connected or signed.
 3. Read the verdict: whether the position can be liquidated while the market is closed or only at
-   the reopen, its liquidation price, and the leverage at which that changes.
-4. See how many of that market's past closures on Phoenix would have reached the same liquidation
+   the reopen, its liquidation price, and the leverage at which that changes. A short checklist
+   (session, bounds, past closures, closure length, earnings) links to the section behind each
+   line, and the leverage slider marks where a new position's liquidation enters the bounds.
+4. Drag the price explorer across the closed-market bounds to see the position's equity against
+   its maintenance requirement at any price, and where it breaks.
+5. See how many of that market's past closures on Phoenix would have reached the same liquidation
    distance, by channel, and the upcoming closures including holidays.
-5. Copy a link to the check. The position travels in the link's `#` fragment, which browsers never
+6. Copy a link to the check. The position travels in the link's `#` fragment, which browsers never
    send to a server.
+
+Choosing a row in the leverage table applies that leverage. `?theme=day` or `?theme=night` sets the
+theme (otherwise the system setting is used and the choice is remembered).
 
 ## Offline and demo mode
 
