@@ -1,6 +1,6 @@
 {
   "_label": "SYNTHETIC",
-  "_note": "Invented trader view shaped like TraderView in Phoenix's published OpenAPI spec (docs.phoenix.trade/openapi/phoenix-public-api.json). Not a recorded response and not a real account.",
+  "_note": "Invented trader view in the shape of GET /v1/view/trader/{pubkey}. The live API returns numbers as {value, decimals, ui} objects (seen 6 Dec 2026); the published spec types them as strings, so both forms appear here. Not a recorded response and not a real account.",
   "authority": "11111111111111111111111111111111",
   "slot": 477917668,
   "effectiveCollateral": "500.000000",
@@ -17,11 +17,31 @@
     },
     {
       "symbol": "TSLA-PERP",
-      "positionSize": { "value": -2000000, "decimals": 6, "ui": "-2.000000" },
-      "entryPrice": { "value": 400000000, "decimals": 6, "ui": "400.000000" },
-      "positionValue": { "value": 800000000, "decimals": 6, "ui": "800.000000" },
-      "maintenanceMargin": { "value": 20000000, "decimals": 6, "ui": "20.000000" },
-      "liquidationPrice": { "value": 420500000, "decimals": 6, "ui": "420.500000" }
+      "positionSize": {
+        "value": -2000000,
+        "decimals": 6,
+        "ui": "-2.000000"
+      },
+      "entryPrice": {
+        "value": 400000000,
+        "decimals": 6,
+        "ui": "400.000000"
+      },
+      "positionValue": {
+        "value": 800000000,
+        "decimals": 6,
+        "ui": "800.000000"
+      },
+      "maintenanceMargin": {
+        "value": 20000000,
+        "decimals": 6,
+        "ui": "20.000000"
+      },
+      "liquidationPrice": {
+        "value": 420500000,
+        "decimals": 6,
+        "ui": "420.500000"
+      }
     },
     {
       "symbol": "AAPL",

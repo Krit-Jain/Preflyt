@@ -89,7 +89,13 @@ program address `11111111111111111111111111111111`, which is not a wallet:
   values as strings, but the live response returns `{value, decimals, ui}` objects, and an account
   with no positions has no `margin.positions`. Preflyt therefore uses `/v1/view/trader` and accepts
   both decimal formats.
-- Not yet seen: a real position row (needs an account with an open position, see U3).
+- **Real position rows (6 Dec 2026):** a trading account was found through the signers of recent
+  public NVDA fills (`GET /v1/trades/NVDA/fills`, then Solana's `getTransaction`). Its address was
+  used only in memory and is not recorded anywhere. Observed: `symbol` is the plain market symbol
+  (`NVDA`, no `-PERP`); every numeric field, including `positionSize`, `entryPrice` and
+  `liquidationPrice`, is a `{value, decimals, ui}` object; `positionSize` is signed (negative for
+  short). Preflyt's client parsed all 96 of the account's positions; its NVDA position had
+  `liquidationPrice` `-1`, which Preflyt shows as "no liquidation price" rather than modelling one.
 
 ## V4: rules
 
