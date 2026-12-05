@@ -9,6 +9,9 @@ const fixtureDir = fileURLToPath(
 );
 const fixture = (name: string) => readFileSync(`${fixtureDir}${name}`, "utf8");
 
+// The Solana system program: a valid public key that is not anyone's wallet.
+const SYSTEM_PROGRAM = "11111111111111111111111111111111";
+
 /** Serves recorded responses by path, and records every requested URL. */
 function fakeFetch(routes: Record<string, string>) {
   const requested: string[] = [];
@@ -112,12 +115,37 @@ describe("createPhoenixHttpClient", () => {
     expect(atReopen).toMatchObject({ mark_price: 151.56, spot_price: 151.55 });
   });
 
+  it("reads a trader view in either decimal format", async () => {
+    const body = readFileSync(
+      fileURLToPath(
+        new URL("../../../../fixtures/phoenix/synthetic/trader-view.json", import.meta.url),
+      ),
+      "utf8",
+    );
+    const { fetchImpl, requested } = fakeFetch({ [`/v1/view/trader/${SYSTEM_PROGRAM}`]: body });
+    const view = await createPhoenixHttpClient({ fetch: fetchImpl }).getTraderView(SYSTEM_PROGRAM);
+
+    expect(requested[0]).toBe(`https://perp-api.phoenix.trade/v1/view/trader/${SYSTEM_PROGRAM}`);
+    expect(view?.positions.map((p) => [p.symbol, p.positionSize, p.liquidationPrice])).toEqual([
+      ["NVDA", "10", "127.04"],
+      ["TSLA-PERP", "-2.000000", "420.500000"],
+      ["AAPL", "0", "-1"],
+      ["SPY", "1.5", "-1"],
+    ]);
+  });
+
+  it("returns null for a wallet without a Phoenix account (HTTP 404)", async () => {
+    const { fetchImpl } = fakeFetch({});
+    const client = createPhoenixHttpClient({ fetch: fetchImpl });
+    expect(await client.getTraderView(SYSTEM_PROGRAM)).toBeNull();
+  });
+
   it("rejects malformed symbols and public keys before any request", async () => {
     const { fetchImpl, requested } = fakeFetch({});
     const client = createPhoenixHttpClient({ fetch: fetchImpl });
 
     expect(() => client.getMarket("NVDA/../x")).toThrow(RangeError);
-    expect(() => client.getTraderState("not-a-key")).toThrow(RangeError);
+    expect(() => client.getTraderView("not-a-key")).toThrow(RangeError);
     expect(requested).toHaveLength(0);
   });
 

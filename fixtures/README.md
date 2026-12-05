@@ -19,6 +19,7 @@ where it came from, when, and its provenance label:
 | `phoenix/2026-12-05/markets-stats-latest.json`                    | `RECORDED`   | `GET /v1/markets/stats/latest` (all markets)                                                                                                                                                                                                                                                    | 2026-12-05                                   |
 | `phoenix/2026-12-05/stats-history-5m-NVDA-reopen-2026-11-30.json` | `RECORDED`   | `GET /v1/market/NVDA/stats?timeframe=5m` around the 30 Nov 01:00 UTC reopen                                                                                                                                                                                                                     | 2026-12-05                                   |
 | `history/phoenix-closures/{SYMBOL}.json`                          | `HISTORICAL` | Every past closed period of each Phoenix equity and ETF perp (52 files), measured from `GET /v1/market/{SYMBOL}/stats?timeframe=5m` (index and mark) and `GET /v1/candles/{SYMBOL}?timeframe=1h` (mark range). Built by `pnpm build:closures`; each file lists its sources, method and coverage | 2026-12-05                                   |
+| `phoenix/synthetic/trader-view.json`                              | `SYNTHETIC`  | Invented trader view shaped like `TraderView` in Phoenix's published OpenAPI spec, in both decimal formats; for adapter tests only                                                                                                                                                              | 2026-12-06                                   |
 | `positions/synthetic.json`                                        | `SYNTHETIC`  | Invented NVDA positions (long and short, 5x to 20x) for tests and the `pnpm verdict` demo                                                                                                                                                                                                       | 2026-12-05                                   |
 
 ## Closure dataset notes
@@ -35,5 +36,6 @@ where it came from, when, and its provenance label:
 
 - Responses are stored exactly as returned; trimmed files (such as the candle sample) say so above.
 - No file may contain keys, private RPC URLs or third-party wallet addresses.
-- Synthetic data lives under `positions/` and is labelled `SYNTHETIC`; it is never presented as real.
+- Synthetic data lives under `positions/` or a `synthetic/` folder and is labelled `SYNTHETIC`; it is
+  never presented as real.
 - Files stay under about 1 MB. Larger recordings are split per market or sampled, and documented here.

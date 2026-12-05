@@ -18,14 +18,17 @@ export type {
   NextTransition,
   RwaSessionMetadata,
   ScaledDecimal,
-  TraderState,
+  TraderPosition,
+  TraderView,
 } from "./phoenix/schemas.js";
 export {
   PHOENIX_CALENDAR_RULES,
   toMarketContext,
   toSessionCalendar,
+  toVenuePositions,
   type BoundSource,
   type PhoenixMarketContext,
   type ReferenceSource,
+  type VenuePosition,
 } from "./phoenix/to-engine.js";
 export { MarketViewSchema } from "./phoenix/schemas.js";

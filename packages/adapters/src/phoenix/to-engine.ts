@@ -1,6 +1,6 @@
-import { Dec, type MarketContext, type SessionCalendar } from "@preflyt/engine";
+import { Dec, type MarketContext, type SessionCalendar, type Side } from "@preflyt/engine";
 import type { MarketCalendar } from "./client.js";
-import type { MarketView } from "./schemas.js";
+import type { MarketView, TraderView } from "./schemas.js";
 
 /**
  * Calendar interpretation from Phoenix's docs (Index Price, Equity and ETF
@@ -81,4 +81,38 @@ export function toMarketContext(
     boundSource: hasVenueBand ? "venue-band" : "documented-rule",
     referenceSource: hasVenueBand ? "last-external-price" : "current-mark",
   };
+}
+
+/** A Phoenix position as the engine sees it, with Phoenix's own liquidation price. */
+export interface VenuePosition {
+  readonly symbol: string;
+  readonly side: Side;
+  readonly sizeBase: string;
+  readonly entryPriceUsd: string;
+  /**
+   * Phoenix's estimate for the whole cross-margined account, or null when Phoenix
+   * reports none ("-1"). Never replaced by a model: a single-position model would
+   * ignore the account's other positions.
+   */
+  readonly liquidationPriceUsd: string | null;
+}
+
+/**
+ * Open positions from a trader view. Symbols are matched to market symbols; the
+ * published spec's example uses a "-PERP" suffix that market symbols do not have.
+ */
+export function toVenuePositions(view: TraderView): VenuePosition[] {
+  return view.positions
+    .filter((p) => !new Dec(p.positionSize).isZero())
+    .map((p) => {
+      const size = new Dec(p.positionSize);
+      const liquidation = new Dec(p.liquidationPrice);
+      return {
+        symbol: p.symbol.replace(/-PERP$/, ""),
+        side: size.isNeg() ? "short" : "long",
+        sizeBase: size.abs().toString(),
+        entryPriceUsd: new Dec(p.entryPrice).toString(),
+        liquidationPriceUsd: liquidation.gt(0) ? liquidation.toString() : null,
+      };
+    });
 }

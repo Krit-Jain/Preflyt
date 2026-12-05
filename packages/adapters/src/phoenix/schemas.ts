@@ -169,32 +169,34 @@ export const NextTransitionSchema = z.object({
 });
 export type NextTransition = z.infer<typeof NextTransitionSchema>;
 
-const PositionMarginSchema = z.object({
-  positionValue: z.string(),
-  initialMargin: z.string(),
-  maintenanceMargin: z.string(),
-  /** Estimated liquidation price; "-1" when Phoenix cannot compute a boundary. */
-  liquidationPrice: z.string(),
-});
+/**
+ * A signed decimal. The published spec types trader values as strings, but the live
+ * trader-state endpoint returns {value, decimals, ui} objects, so both are accepted.
+ */
+const ApiDecimalSchema = z
+  .union([z.string(), z.object({ ui: z.string() })])
+  .transform((v) => (typeof v === "string" ? v : v.ui))
+  .pipe(z.string().regex(/^-?\d+(\.\d+)?$/));
 
-export const TraderStateSchema = z.object({
+const TraderPositionSchema = z.object({
+  symbol: z.string(),
+  /** Net size in base units: positive long, negative short. */
+  positionSize: ApiDecimalSchema,
+  entryPrice: ApiDecimalSchema,
+  positionValue: ApiDecimalSchema,
+  maintenanceMargin: ApiDecimalSchema,
+  /** Estimated liquidation price; "-1" when Phoenix cannot compute a boundary. */
+  liquidationPrice: ApiDecimalSchema,
+});
+export type TraderPosition = z.infer<typeof TraderPositionSchema>;
+
+/** `GET /v1/view/trader/{pubkey}`: the fields Preflyt uses. */
+export const TraderViewSchema = z.object({
   authority: z.string(),
   slot: z.number().int(),
-  snapshot: z.object({
-    subaccounts: z.array(
-      z.object({
-        subaccountIndex: z.number().int(),
-        collateral: z.string(),
-        margin: z
-          .object({
-            effectiveCollateral: z.string(),
-            maintenanceMargin: z.string(),
-            initialMargin: z.string(),
-            positions: z.record(z.string(), PositionMarginSchema),
-          })
-          .nullish(),
-      }),
-    ),
-  }),
+  effectiveCollateral: ApiDecimalSchema,
+  maintenanceMargin: ApiDecimalSchema,
+  riskState: z.string(),
+  positions: z.array(TraderPositionSchema),
 });
-export type TraderState = z.infer<typeof TraderStateSchema>;
+export type TraderView = z.infer<typeof TraderViewSchema>;

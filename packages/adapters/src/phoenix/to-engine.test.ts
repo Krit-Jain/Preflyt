@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { createPhoenixHttpClient, type MarketCalendar } from "./client.js";
-import { MarketViewSchema, type MarketView } from "./schemas.js";
-import { toMarketContext } from "./to-engine.js";
+import { MarketViewSchema, TraderViewSchema, type MarketView } from "./schemas.js";
+import { toMarketContext, toVenuePositions } from "./to-engine.js";
 
 const dir = fileURLToPath(new URL("../../../../fixtures/phoenix/2026-12-05/", import.meta.url));
 const read = (name: string) => readFileSync(`${dir}${name}`, "utf8");
@@ -38,5 +38,45 @@ describe("toMarketContext", () => {
     expect(result.referenceSource).toBe("current-mark");
     expect(result.context.referencePriceUsd).toBe("140.10");
     expect(String(result.context.boundFraction)).toBe("0.05");
+  });
+});
+
+describe("toVenuePositions", () => {
+  const view = TraderViewSchema.parse(
+    JSON.parse(
+      readFileSync(
+        fileURLToPath(
+          new URL("../../../../fixtures/phoenix/synthetic/trader-view.json", import.meta.url),
+        ),
+        "utf8",
+      ),
+    ),
+  );
+
+  it("maps signed sizes to sides, drops closed positions and keeps Phoenix's liquidation price", () => {
+    expect(toVenuePositions(view)).toEqual([
+      {
+        symbol: "NVDA",
+        side: "long",
+        sizeBase: "10",
+        entryPriceUsd: "133.66",
+        liquidationPriceUsd: "127.04",
+      },
+      {
+        symbol: "TSLA",
+        side: "short",
+        sizeBase: "2",
+        entryPriceUsd: "400",
+        liquidationPriceUsd: "420.5",
+      },
+      // Phoenix reports "-1": no boundary, and no modelled substitute.
+      {
+        symbol: "SPY",
+        side: "long",
+        sizeBase: "1.5",
+        entryPriceUsd: "680.25",
+        liquidationPriceUsd: null,
+      },
+    ]);
   });
 });

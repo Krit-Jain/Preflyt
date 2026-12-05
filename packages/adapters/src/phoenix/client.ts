@@ -1,4 +1,4 @@
-import { createJsonGetter, type HttpOptions } from "../http.js";
+import { ApiError, createJsonGetter, type HttpOptions } from "../http.js";
 import {
   CalendarDocumentSchema,
   CandleListSchema,
@@ -9,7 +9,7 @@ import {
   MarketViewSchema,
   MarkPriceSchema,
   NextTransitionSchema,
-  TraderStateSchema,
+  TraderViewSchema,
   type CalendarDocument,
   type Candle,
   type MarketStats,
@@ -17,7 +17,7 @@ import {
   type MarketView,
   type MarkPrice,
   type NextTransition,
-  type TraderState,
+  type TraderView,
 } from "./schemas.js";
 
 export const PHOENIX_API_BASE_URL = "https://perp-api.phoenix.trade";
@@ -61,7 +61,8 @@ export interface PhoenixClient {
   getMarketStatsHistory(query: StatsHistoryQuery): Promise<MarketStatsPoint[]>;
   getMarketCalendar(symbol: string): Promise<MarketCalendar>;
   getNextTransition(symbol: string): Promise<NextTransition>;
-  getTraderState(authority: string): Promise<TraderState>;
+  /** Positions and margin for a wallet; null when it has no Phoenix trader account. */
+  getTraderView(authority: string): Promise<TraderView | null>;
 }
 
 const SYMBOL_PATTERN = /^[A-Za-z0-9]{1,16}$/;
@@ -135,7 +136,13 @@ export function createPhoenixHttpClient(options: Partial<HttpOptions> = {}): Pho
         NextTransitionSchema,
       ),
 
-    getTraderState: (authority) =>
-      getJson(`/v1/trader/state/${assertPubkey(authority)}`, TraderStateSchema),
+    getTraderView: (authority) => {
+      const path = `/v1/view/trader/${assertPubkey(authority)}`;
+      return getJson(path, TraderViewSchema).catch((error: unknown) => {
+        // Phoenix answers 404 "Trader not found" for a wallet that never opened an account.
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+      });
+    },
   };
 }
