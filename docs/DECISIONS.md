@@ -83,3 +83,20 @@ One entry per significant choice: what, why, and the alternatives considered.
   `Intl` time-zone data, so there is no bundled tz database.
 - **Alternatives:** date-fns-tz (more manual wall-time handling); the Temporal API (not yet available
   in every target browser without a large polyfill).
+
+## D-011 Past closures from Phoenix's own price history
+
+- **What:** Historical counts use Phoenix's public `/v1/market/{symbol}/stats` (5-minute index and
+  mark) and `/v1/candles/{symbol}` (hourly mark range), saved per market under
+  `fixtures/history/phoenix-closures/` by `pnpm build:closures`.
+- **Why:** It is the venue's own index, mark and band behaviour, so it measures what actually
+  liquidates a Phoenix position, and anyone can reproduce it from a public API without a key.
+- **Alternatives:** daily stock OHLC (a proxy for Phoenix's snap, with licensing questions, see U6);
+  only our own recordings (a single weekend by the deadline).
+
+## D-012 The study document is generated
+
+- **What:** `docs/research/phoenix-closed-market-study.md` is written by `pnpm study:closures`, which
+  uses the engine's own crossing counts.
+- **Why:** No number in it is typed by hand, so it cannot drift from the dataset or the engine.
+- **Alternatives:** a hand-written analysis (numbers can go stale or be mistyped).

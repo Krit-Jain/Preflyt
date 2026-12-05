@@ -10,10 +10,17 @@ Plain statements of what Preflyt does not do. Kept current at every gate.
   its other positions, funding and resting orders. Enter a public address to use Phoenix's own live
   estimate instead.
 - **Fees and funding are excluded** from the modelled liquidation price unless stated otherwise.
-- **Short Phoenix history.** Phoenix's stock perps began trading in June 2026 (SPY and QQQ in
-  September 2026), so Phoenix-observed weekends number about 12 to 25 per market. Below 20, Preflyt
+- **Short Phoenix history.** Phoenix's stock perps began trading in June 2026, so each market has at
+  most 26 measured closures (5 Dec 2026), and recent listings have few or none. Below 20, Preflyt
   shows "insufficient history".
+- **Coarse sampling.** Past closures are measured from 5-minute index samples and hourly mark
+  candles. A spike shorter than that, or in the first or last partial hour of a closure, can be
+  missed.
+- **Today's risk settings applied to the past.** Historical counts use each market's current maximum
+  leverage and maintenance margin, which may have differed when a past closure happened.
 - **Rules can change.** Bounds, leverage tiers and calendars are read from Phoenix; the recorded
   fixtures reflect 5 Dec 2026.
-- **Stock and ETF perps only.** No crypto, FX or pre-IPO perps (pre-IPO bands reset every four hours
-  and follow different rules).
+- **Phoenix's equity markets only.** Preflyt covers the markets Phoenix classifies as `equities` on
+  its `us_equities_extended` calendar, which include ETFs and some companies that may not be publicly
+  listed. No crypto, FX, commodity or pre-IPO perps (pre-IPO bands reset every four hours and follow
+  different rules).

@@ -10,7 +10,8 @@ _reopen snap_, when you have no chance to exit first.
 
 > **Status:** in active development for the Solana Foundation _Perps and Prediction Markets_
 > hackathon (December 2026). The session, liquidation and exposure engine and the Phoenix data
-> layer are complete and tested. Historical gap analysis and the web interface are in progress. See [What is new](#what-is-new-in-this-hackathon).
+> layer are complete and tested, and every past Phoenix closure of every equity perp is measured in an
+> open dataset. The web interface is in progress. See [What is new](#what-is-new-in-this-hackathon).
 
 ---
 
@@ -26,11 +27,25 @@ So the same position carries two very different risks:
 
 - if its liquidation price sits **inside** the band, Phoenix's own book can liquidate it over the
   weekend;
-- if it sits **outside** the band, nothing can happen until the reopen, and then the whole gap
-  arrives at once.
+- if it sits **outside** the band, nothing can happen until the reopen, and then the price
+  snaps to the real market at once.
 
 Order forms show a liquidation price, but not which of these applies, when the next closed period
 starts, or how long it lasts (79 hours over Christmas 2026).
+
+### What Phoenix's own history shows
+
+Preflyt measured every closed period of every Phoenix equity and ETF perp since listing: 788
+closures across 47 markets, from Phoenix's public price history
+([study](docs/research/phoenix-closed-market-study.md), data retrieved 5 Dec 2026):
+
+- **The band held.** No reopen move went beyond the band.
+- **Phoenix's internal price tracks the reopen.** For reopen moves of 1% or more, the median share
+  already priced in before reopen was 98%. Across all closures, the jump at reopen itself had a
+  median of 0.36% and a largest of 3.71%.
+- **Most crossings happen while the market is closed.** Across the leverage and side combinations
+  tested (3x to 20x, long and short), 39 past crossings of liquidation happened _during_ the closure
+  and 1 _only at reopen_: at a time when the underlying stock cannot be traded to hedge.
 
 ## What it does
 
@@ -41,8 +56,9 @@ starts, or how long it lasts (79 hours over Christmas 2026).
   public address is in progress.
 - **Crossover leverage:** the single number above which a position can be liquidated while the
   market is closed. For NVDA (20x tier, 5% band) it is **13.56x for longs and 13.11x for shorts**.
-- **Historical gaps** _(in progress)_: of the past N weekends, how many would have crossed your
-  liquidation price, from Phoenix's own price history.
+- **Closure history:** of the past N closures of that market, how many would have crossed your
+  liquidation price, and through which channel, from Phoenix's own price history. The engine and the
+  dataset are complete; the per-position view is in progress.
 - **Provenance on every number:** `LIVE`, `RECORDED`, `MODELLED`, `HISTORICAL` or `SYNTHETIC`.
 
 It is not a trading tool. It holds no keys, signs nothing and gives no advice.
@@ -134,6 +150,8 @@ Everything in this repository was built during the hackathon (December 2026):
 - the session engine on Phoenix's calendar, the liquidation model, the exposure classification and
   the crossover leverage;
 - the typed Phoenix API client and the closed-period recorder;
+- the closure dataset (`pnpm build:closures`) and the closed-market study (`pnpm study:closures`),
+  both reproducible from Phoenix's public API;
 - the verification of Phoenix's closed-market rules against its docs and live API
   ([`docs/verification-results.md`](docs/verification-results.md)).
 
@@ -159,13 +177,15 @@ already past their liquidation price. Expected values are worked out by hand in 
 
 ## Documentation
 
-| Document                                                                     | Contents                                               |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------ |
-| [`docs/phoenix-closed-market-rules.md`](docs/phoenix-closed-market-rules.md) | The Phoenix rules applied, with sources                |
-| [`docs/verification-results.md`](docs/verification-results.md)               | API and docs verification, with requests and responses |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md)                                     | Architecture and dependency decisions                  |
-| [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md)                                 | What Preflyt does not do                               |
-| [`docs/UNVERIFIED.md`](docs/UNVERIFIED.md)                                   | Open questions and how they will be checked            |
+| Document                                                                                       | Contents                                               |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| [`docs/phoenix-closed-market-rules.md`](docs/phoenix-closed-market-rules.md)                   | The Phoenix rules applied, with sources                |
+| [`docs/verification-results.md`](docs/verification-results.md)                                 | API and docs verification, with requests and responses |
+| [`docs/research/phoenix-closed-market-study.md`](docs/research/phoenix-closed-market-study.md) | Every past Phoenix equity closure, measured            |
+| [`fixtures/README.md`](fixtures/README.md)                                                     | Every data file, its source and its label              |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md)                                                       | Architecture and dependency decisions                  |
+| [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md)                                                   | What Preflyt does not do                               |
+| [`docs/UNVERIFIED.md`](docs/UNVERIFIED.md)                                                     | Open questions and how they will be checked            |
 
 ## License
 
