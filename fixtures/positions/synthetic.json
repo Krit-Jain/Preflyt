@@ -1,0 +1,51 @@
+{
+  "label": "SYNTHETIC",
+  "description": "Invented example positions for demos and tests. They are not real accounts.",
+  "positions": [
+    {
+      "id": "nvda-long-20x-weekend",
+      "symbol": "NVDA",
+      "side": "long",
+      "entryPriceUsd": "133.66",
+      "sizeBase": "10",
+      "collateralUsd": "66.83",
+      "evaluatedAt": "2026-12-05T14:00:00Z"
+    },
+    {
+      "id": "nvda-short-10x-weekend",
+      "symbol": "NVDA",
+      "side": "short",
+      "entryPriceUsd": "133.66",
+      "sizeBase": "5",
+      "collateralUsd": "66.83",
+      "evaluatedAt": "2026-12-05T14:00:00Z"
+    },
+    {
+      "id": "nvda-long-5x-weekend",
+      "symbol": "NVDA",
+      "side": "long",
+      "entryPriceUsd": "133.66",
+      "sizeBase": "2",
+      "collateralUsd": "53.464",
+      "evaluatedAt": "2026-12-05T14:00:00Z"
+    },
+    {
+      "id": "nvda-long-14x-weekend",
+      "symbol": "NVDA",
+      "side": "long",
+      "entryPriceUsd": "133.66",
+      "sizeBase": "14",
+      "collateralUsd": "133.66",
+      "evaluatedAt": "2026-12-05T14:00:00Z"
+    },
+    {
+      "id": "nvda-short-20x-midweek",
+      "symbol": "NVDA",
+      "side": "short",
+      "entryPriceUsd": "133.66",
+      "sizeBase": "1",
+      "collateralUsd": "6.683",
+      "evaluatedAt": "2026-12-02T15:00:00Z"
+    }
+  ]
+}

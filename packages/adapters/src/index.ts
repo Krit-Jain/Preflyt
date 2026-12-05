@@ -26,3 +26,4 @@ export {
   type PhoenixMarketContext,
   type ReferenceSource,
 } from "./phoenix/to-engine.js";
+export { MarketViewSchema } from "./phoenix/schemas.js";

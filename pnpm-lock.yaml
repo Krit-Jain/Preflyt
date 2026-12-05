@@ -14,6 +14,9 @@ importers:
       '@preflyt/adapters':
         specifier: workspace:^
         version: link:packages/adapters
+      '@preflyt/engine':
+        specifier: workspace:^
+        version: link:packages/engine
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
