@@ -83,6 +83,11 @@ pnpm test           # unit tests
    real-market price, the closed-market bounds and when it next closes or reopens.
 2. Enter a position the way an order form asks (side, entry price, position value, leverage), or
    paste a public Solana address to read its positions from Phoenix. Nothing is connected or signed.
+   For an address, Preflyt checks the whole cross-margined account: Phoenix's live risk state,
+   collateral and maintenance, every stock position's verdict and stop loss, and what happens if all
+   of them reach their worst closed-market bound at once. Phoenix's stops trigger on the bounded
+   mark, so a stop beyond the bounds cannot fire until the reopen. No account? Try the invented
+   example (labelled SYNTHETIC), which also works offline.
 3. Read the verdict: whether the position can be liquidated while the market is closed or only at
    the reopen, its liquidation price, and the leverage at which that changes. A short checklist
    (session, bounds, past closures, closure length, earnings) links to the section behind each

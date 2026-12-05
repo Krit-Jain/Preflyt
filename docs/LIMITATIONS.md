@@ -27,3 +27,10 @@ Plain statements of what Preflyt does not do. Kept current at every gate.
   its `us_equities_extended` calendar, which include ETFs and some companies that may not be publicly
   listed. No crypto, FX, commodity or pre-IPO perps (pre-IPO bands reset every four hours and follow
   different rules).
+- **The account check is a model around Phoenix's figures.** It starts from Phoenix's live effective
+  collateral and maintenance margin, moves every stock position to its worst closed-market bound at
+  the same time, and scales each position's maintenance with its price. It does not reproduce
+  Phoenix's discounting of unrealised profit, funding, fees or resting orders. Positions in markets
+  without closed-market bounds (crypto, for example) are held at today's price.
+- **One account per address.** The wallet check reads `GET /v1/view/trader/{address}`, which reports
+  one trader account. Whether isolated-margin subaccounts appear there has not been confirmed.

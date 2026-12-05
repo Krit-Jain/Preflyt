@@ -130,3 +130,18 @@ One entry per significant choice: what, why, and the alternatives considered.
   colour-blind readers.
 - **Alternatives:** a component library or a dark "trading terminal" theme (generic look, larger
   bundle); Google Fonts links (a third-party request on every visit and no offline mode).
+
+## D-016 Check a wallet as one account, not position by position
+
+- **What:** The wallet check shows every stock position together with Phoenix's live risk state,
+  effective collateral and maintenance, and a stress test that moves all stock positions to their
+  worst closed-market bound at once. Each position's stop loss is compared with the bounds. An
+  invented example account, labelled SYNTHETIC, shows the check offline.
+- **Why:** Phoenix's equity perps are cross-margined, and while the stock market is closed every
+  stock perp is bounded at the same time. Each position's liquidation price assumes the others stay
+  put, so an account can be liquidatable at the bounds even when no single liquidation price is
+  inside them. Phoenix's docs confirm that stops trigger on the mark price, which is bounded while
+  closed (rule R11).
+- **Alternatives:** per-position checks only (misses the shared-collateral case); reading
+  `/v1/trader/state` for all subaccounts (lot and tick encoding to decode, and no confirmed account
+  to test against, see U8).
