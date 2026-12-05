@@ -1,0 +1,147 @@
+{
+  "label": "HISTORICAL",
+  "symbol": "QQQ",
+  "description": "Past Phoenix closed periods for this market, measured from Phoenix's own index (spot) and mark price history.",
+  "source": {
+    "api": "https://perp-api.phoenix.trade",
+    "indexSeries": "GET /v1/market/QQQ/stats?timeframe=5m",
+    "markBars": "GET /v1/candles/QQQ?timeframe=1h",
+    "calendar": "GET /v1/market/QQQ/market-calendar (us_equities_extended)",
+    "retrievedAt": "2026-12-05T15:21:31.741Z"
+  },
+  "method": {
+    "referenceUsd": "last index sample at or before the period start (the last external price)",
+    "lastInternalUsd": "last index sample before reopen (Phoenix's internal, impact-priced value)",
+    "reopenUsd": "first index sample at or after reopen + 5 min",
+    "markRange": "lowest and highest mark across hourly candles that lie fully inside the period",
+    "maxSampleGapMinutes": 30
+  },
+  "marketAtRetrieval": {
+    "tierMaxLeverage": "20",
+    "maintenanceFraction": "0.5"
+  },
+  "coverage": {
+    "firstPointUtc": "2026-09-09T19:15:00.000Z",
+    "lastPointUtc": "2026-12-05T15:20:00.000Z"
+  },
+  "closures": [
+    {
+      "startUtc": "2026-09-12T00:00:00.000Z",
+      "reopenUtc": "2026-09-14T00:00:00.000Z",
+      "referenceUsd": "714.9",
+      "lastInternalUsd": "708.26",
+      "reopenUsd": "707.32",
+      "markHighUsd": "715.81",
+      "markLowUsd": "707.68"
+    },
+    {
+      "startUtc": "2026-09-19T00:00:00.000Z",
+      "reopenUtc": "2026-09-21T00:00:00.000Z",
+      "referenceUsd": "722.11",
+      "lastInternalUsd": "722.78",
+      "reopenUsd": "723.82",
+      "markHighUsd": "723.63",
+      "markLowUsd": "719"
+    },
+    {
+      "startUtc": "2026-09-26T00:00:00.000Z",
+      "reopenUtc": "2026-09-28T00:00:00.000Z",
+      "referenceUsd": "745.32",
+      "lastInternalUsd": "743.73",
+      "reopenUsd": "743.98",
+      "markHighUsd": "746.41",
+      "markLowUsd": "742.88"
+    },
+    {
+      "startUtc": "2026-10-03T00:00:00.000Z",
+      "reopenUtc": "2026-10-05T00:00:00.000Z",
+      "referenceUsd": "749.55",
+      "lastInternalUsd": "752.72",
+      "reopenUsd": "751.61",
+      "markHighUsd": "753.07",
+      "markLowUsd": "750.19"
+    },
+    {
+      "startUtc": "2026-10-10T00:00:00.000Z",
+      "reopenUtc": "2026-10-12T00:00:00.000Z",
+      "referenceUsd": "751.39",
+      "lastInternalUsd": "754.15",
+      "reopenUsd": "754.28",
+      "markHighUsd": "754.83",
+      "markLowUsd": "750.89"
+    },
+    {
+      "startUtc": "2026-10-17T00:00:00.000Z",
+      "reopenUtc": "2026-10-19T00:00:00.000Z",
+      "referenceUsd": "708.11",
+      "lastInternalUsd": "714.94",
+      "reopenUsd": "716.24",
+      "markHighUsd": "716.02",
+      "markLowUsd": "705.88"
+    },
+    {
+      "startUtc": "2026-10-24T00:00:00.000Z",
+      "reopenUtc": "2026-10-26T00:00:00.000Z",
+      "referenceUsd": "704.96",
+      "lastInternalUsd": "707.78",
+      "reopenUsd": "705.16",
+      "markHighUsd": "710.57",
+      "markLowUsd": "702.73"
+    },
+    {
+      "startUtc": "2026-10-31T00:00:00.000Z",
+      "reopenUtc": "2026-11-02T01:00:00.000Z",
+      "referenceUsd": "692.72",
+      "lastInternalUsd": "697.39",
+      "reopenUsd": "695.35",
+      "markHighUsd": "697.87",
+      "markLowUsd": "692.89"
+    },
+    {
+      "startUtc": "2026-11-07T01:00:00.000Z",
+      "reopenUtc": "2026-11-09T01:00:00.000Z",
+      "referenceUsd": "657.54",
+      "lastInternalUsd": "654.82",
+      "reopenUsd": "657.08",
+      "markHighUsd": "659.22",
+      "markLowUsd": "651.18"
+    },
+    {
+      "startUtc": "2026-11-14T01:00:00.000Z",
+      "reopenUtc": "2026-11-16T01:00:00.000Z",
+      "referenceUsd": "674.33",
+      "lastInternalUsd": "682.72",
+      "reopenUsd": "680.28",
+      "markHighUsd": "684.81",
+      "markLowUsd": "668.54"
+    },
+    {
+      "startUtc": "2026-11-21T01:00:00.000Z",
+      "reopenUtc": "2026-11-23T01:00:00.000Z",
+      "referenceUsd": "617.94",
+      "lastInternalUsd": "628.25",
+      "reopenUsd": "626.69",
+      "markHighUsd": "629.17",
+      "markLowUsd": "611.01"
+    },
+    {
+      "startUtc": "2026-11-26T01:00:00.000Z",
+      "reopenUtc": "2026-11-27T01:00:00.000Z",
+      "referenceUsd": "636.63",
+      "lastInternalUsd": "637.95",
+      "reopenUsd": "639.09",
+      "markHighUsd": "640.97",
+      "markLowUsd": "635.07"
+    },
+    {
+      "startUtc": "2026-11-27T18:00:00.000Z",
+      "reopenUtc": "2026-11-30T01:00:00.000Z",
+      "referenceUsd": "650.36",
+      "lastInternalUsd": "656.45",
+      "reopenUsd": "656.64",
+      "markHighUsd": "658.18",
+      "markLowUsd": "646.43"
+    }
+  ],
+  "excluded": []
+}

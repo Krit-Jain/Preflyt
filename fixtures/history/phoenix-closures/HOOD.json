@@ -1,0 +1,228 @@
+{
+  "label": "HISTORICAL",
+  "symbol": "HOOD",
+  "description": "Past Phoenix closed periods for this market, measured from Phoenix's own index (spot) and mark price history.",
+  "source": {
+    "api": "https://perp-api.phoenix.trade",
+    "indexSeries": "GET /v1/market/HOOD/stats?timeframe=5m",
+    "markBars": "GET /v1/candles/HOOD?timeframe=1h",
+    "calendar": "GET /v1/market/HOOD/market-calendar (us_equities_extended)",
+    "retrievedAt": "2026-12-05T15:21:31.741Z"
+  },
+  "method": {
+    "referenceUsd": "last index sample at or before the period start (the last external price)",
+    "lastInternalUsd": "last index sample before reopen (Phoenix's internal, impact-priced value)",
+    "reopenUsd": "first index sample at or after reopen + 5 min",
+    "markRange": "lowest and highest mark across hourly candles that lie fully inside the period",
+    "maxSampleGapMinutes": 30
+  },
+  "marketAtRetrieval": {
+    "tierMaxLeverage": "10",
+    "maintenanceFraction": "0.5"
+  },
+  "coverage": {
+    "firstPointUtc": "2026-07-07T20:45:00.000Z",
+    "lastPointUtc": "2026-12-05T15:20:00.000Z"
+  },
+  "closures": [
+    {
+      "startUtc": "2026-07-11T00:00:00.000Z",
+      "reopenUtc": "2026-07-13T00:00:00.000Z",
+      "referenceUsd": "111.55",
+      "lastInternalUsd": "112.24",
+      "reopenUsd": "111.41",
+      "markHighUsd": "112.86",
+      "markLowUsd": "111.13"
+    },
+    {
+      "startUtc": "2026-07-18T00:00:00.000Z",
+      "reopenUtc": "2026-07-20T00:00:00.000Z",
+      "referenceUsd": "99.64",
+      "lastInternalUsd": "100.11",
+      "reopenUsd": "100.34",
+      "markHighUsd": "100.45",
+      "markLowUsd": "99.3"
+    },
+    {
+      "startUtc": "2026-07-25T00:00:00.000Z",
+      "reopenUtc": "2026-07-27T00:00:00.000Z",
+      "referenceUsd": "94.67",
+      "lastInternalUsd": "97",
+      "reopenUsd": "96.71",
+      "markHighUsd": "97.3",
+      "markLowUsd": "94.56"
+    },
+    {
+      "startUtc": "2026-08-01T00:00:00.000Z",
+      "reopenUtc": "2026-08-03T00:00:00.000Z",
+      "referenceUsd": "86.19",
+      "lastInternalUsd": "88.49",
+      "reopenUsd": "87.54",
+      "markHighUsd": "88.64",
+      "markLowUsd": "85.68"
+    },
+    {
+      "startUtc": "2026-08-08T00:00:00.000Z",
+      "reopenUtc": "2026-08-10T00:00:00.000Z",
+      "referenceUsd": "93.63",
+      "lastInternalUsd": "93.96",
+      "reopenUsd": "93.85",
+      "markHighUsd": "94.65",
+      "markLowUsd": "93.5"
+    },
+    {
+      "startUtc": "2026-08-15T00:00:00.000Z",
+      "reopenUtc": "2026-08-17T00:00:00.000Z",
+      "referenceUsd": "95.51",
+      "lastInternalUsd": "96.25",
+      "reopenUsd": "95.82",
+      "markHighUsd": "96.4",
+      "markLowUsd": "95.51"
+    },
+    {
+      "startUtc": "2026-08-22T00:00:00.000Z",
+      "reopenUtc": "2026-08-24T00:00:00.000Z",
+      "referenceUsd": "108.53",
+      "lastInternalUsd": "109.17",
+      "reopenUsd": "108.65",
+      "markHighUsd": "109.48",
+      "markLowUsd": "106.37"
+    },
+    {
+      "startUtc": "2026-08-29T00:00:00.000Z",
+      "reopenUtc": "2026-08-31T00:00:00.000Z",
+      "referenceUsd": "104.07",
+      "lastInternalUsd": "105.74",
+      "reopenUsd": "103.81",
+      "markHighUsd": "107.67",
+      "markLowUsd": "104.07"
+    },
+    {
+      "startUtc": "2026-09-05T00:00:00.000Z",
+      "reopenUtc": "2026-09-08T00:00:00.000Z",
+      "referenceUsd": "122.05",
+      "lastInternalUsd": "124.34",
+      "reopenUsd": "122.65",
+      "markHighUsd": "127.71",
+      "markLowUsd": "120.31"
+    },
+    {
+      "startUtc": "2026-09-12T00:00:00.000Z",
+      "reopenUtc": "2026-09-14T00:00:00.000Z",
+      "referenceUsd": "112.26",
+      "lastInternalUsd": "109.55",
+      "reopenUsd": "111.34",
+      "markHighUsd": "112.51",
+      "markLowUsd": "107.35"
+    },
+    {
+      "startUtc": "2026-09-19T00:00:00.000Z",
+      "reopenUtc": "2026-09-21T00:00:00.000Z",
+      "referenceUsd": "119.92",
+      "lastInternalUsd": "119.75",
+      "reopenUsd": "120.4",
+      "markHighUsd": "120.41",
+      "markLowUsd": "117.04"
+    },
+    {
+      "startUtc": "2026-09-26T00:00:00.000Z",
+      "reopenUtc": "2026-09-28T00:00:00.000Z",
+      "referenceUsd": "118.97",
+      "lastInternalUsd": "118.88",
+      "reopenUsd": "119.39",
+      "markHighUsd": "120.01",
+      "markLowUsd": "118.39"
+    },
+    {
+      "startUtc": "2026-10-03T00:00:00.000Z",
+      "reopenUtc": "2026-10-05T00:00:00.000Z",
+      "referenceUsd": "112.89",
+      "lastInternalUsd": "114.52",
+      "reopenUsd": "114.23",
+      "markHighUsd": "114.72",
+      "markLowUsd": "112.88"
+    },
+    {
+      "startUtc": "2026-10-10T00:00:00.000Z",
+      "reopenUtc": "2026-10-12T00:00:00.000Z",
+      "referenceUsd": "109.11",
+      "lastInternalUsd": "110.37",
+      "reopenUsd": "110.22",
+      "markHighUsd": "110.49",
+      "markLowUsd": "109.11"
+    },
+    {
+      "startUtc": "2026-10-17T00:00:00.000Z",
+      "reopenUtc": "2026-10-19T00:00:00.000Z",
+      "referenceUsd": "98.52",
+      "lastInternalUsd": "99.35",
+      "reopenUsd": "99.56",
+      "markHighUsd": "99.89",
+      "markLowUsd": "96.71"
+    },
+    {
+      "startUtc": "2026-10-24T00:00:00.000Z",
+      "reopenUtc": "2026-10-26T00:00:00.000Z",
+      "referenceUsd": "94.86",
+      "lastInternalUsd": "95.33",
+      "reopenUsd": "94.52",
+      "markHighUsd": "95.94",
+      "markLowUsd": "93.94"
+    },
+    {
+      "startUtc": "2026-10-31T00:00:00.000Z",
+      "reopenUtc": "2026-11-02T01:00:00.000Z",
+      "referenceUsd": "85.41",
+      "lastInternalUsd": "86.23",
+      "reopenUsd": "86.16",
+      "markHighUsd": "86.45",
+      "markLowUsd": "85.14"
+    },
+    {
+      "startUtc": "2026-11-07T01:00:00.000Z",
+      "reopenUtc": "2026-11-09T01:00:00.000Z",
+      "referenceUsd": "80.88",
+      "lastInternalUsd": "80.03",
+      "reopenUsd": "80.47",
+      "markHighUsd": "81.37",
+      "markLowUsd": "79.05"
+    },
+    {
+      "startUtc": "2026-11-14T01:00:00.000Z",
+      "reopenUtc": "2026-11-16T01:00:00.000Z",
+      "referenceUsd": "76.65",
+      "lastInternalUsd": "75.47",
+      "reopenUsd": "75.21",
+      "markHighUsd": "76.95",
+      "markLowUsd": "73.47"
+    },
+    {
+      "startUtc": "2026-11-21T01:00:00.000Z",
+      "reopenUtc": "2026-11-23T01:00:00.000Z",
+      "referenceUsd": "64.11",
+      "lastInternalUsd": "65.45",
+      "reopenUsd": "65.07",
+      "markHighUsd": "65.55",
+      "markLowUsd": "61.91"
+    },
+    {
+      "startUtc": "2026-11-26T01:00:00.000Z",
+      "reopenUtc": "2026-11-27T01:00:00.000Z",
+      "referenceUsd": "67.53",
+      "lastInternalUsd": "67.16",
+      "reopenUsd": "67.1",
+      "markHighUsd": "67.83",
+      "markLowUsd": "66.86"
+    },
+    {
+      "startUtc": "2026-11-27T18:00:00.000Z",
+      "reopenUtc": "2026-11-30T01:00:00.000Z",
+      "referenceUsd": "67.86",
+      "lastInternalUsd": "68.79",
+      "reopenUsd": "68.94",
+      "markHighUsd": "69.29",
+      "markLowUsd": "67.05"
+    }
+  ],
+  "excluded": []
+}

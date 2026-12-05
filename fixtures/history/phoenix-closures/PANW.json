@@ -1,0 +1,66 @@
+{
+  "label": "HISTORICAL",
+  "symbol": "PANW",
+  "description": "Past Phoenix closed periods for this market, measured from Phoenix's own index (spot) and mark price history.",
+  "source": {
+    "api": "https://perp-api.phoenix.trade",
+    "indexSeries": "GET /v1/market/PANW/stats?timeframe=5m",
+    "markBars": "GET /v1/candles/PANW?timeframe=1h",
+    "calendar": "GET /v1/market/PANW/market-calendar (us_equities_extended)",
+    "retrievedAt": "2026-12-05T15:21:31.741Z"
+  },
+  "method": {
+    "referenceUsd": "last index sample at or before the period start (the last external price)",
+    "lastInternalUsd": "last index sample before reopen (Phoenix's internal, impact-priced value)",
+    "reopenUsd": "first index sample at or after reopen + 5 min",
+    "markRange": "lowest and highest mark across hourly candles that lie fully inside the period",
+    "maxSampleGapMinutes": 30
+  },
+  "marketAtRetrieval": {
+    "tierMaxLeverage": "10",
+    "maintenanceFraction": "0.5"
+  },
+  "coverage": {
+    "firstPointUtc": "2026-11-10T18:15:00.000Z",
+    "lastPointUtc": "2026-12-05T15:20:00.000Z"
+  },
+  "closures": [
+    {
+      "startUtc": "2026-11-14T01:00:00.000Z",
+      "reopenUtc": "2026-11-16T01:00:00.000Z",
+      "referenceUsd": "328.87",
+      "lastInternalUsd": "327.22",
+      "reopenUsd": "326.01",
+      "markHighUsd": "329.4",
+      "markLowUsd": "325.32"
+    },
+    {
+      "startUtc": "2026-11-21T01:00:00.000Z",
+      "reopenUtc": "2026-11-23T01:00:00.000Z",
+      "referenceUsd": "334.2",
+      "lastInternalUsd": "344.19",
+      "reopenUsd": "348.65",
+      "markHighUsd": "344.95",
+      "markLowUsd": "332.63"
+    },
+    {
+      "startUtc": "2026-11-26T01:00:00.000Z",
+      "reopenUtc": "2026-11-27T01:00:00.000Z",
+      "referenceUsd": "343.01",
+      "lastInternalUsd": "347.85",
+      "reopenUsd": "351.03",
+      "markHighUsd": "348.66",
+      "markLowUsd": "342.65"
+    },
+    {
+      "startUtc": "2026-11-27T18:00:00.000Z",
+      "reopenUtc": "2026-11-30T01:00:00.000Z",
+      "referenceUsd": "366.8",
+      "lastInternalUsd": "373.15",
+      "reopenUsd": "374.46",
+      "markHighUsd": "374",
+      "markLowUsd": "364.94"
+    }
+  ],
+  "excluded": []
+}

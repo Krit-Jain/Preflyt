@@ -1,0 +1,66 @@
+{
+  "label": "HISTORICAL",
+  "symbol": "CSCO",
+  "description": "Past Phoenix closed periods for this market, measured from Phoenix's own index (spot) and mark price history.",
+  "source": {
+    "api": "https://perp-api.phoenix.trade",
+    "indexSeries": "GET /v1/market/CSCO/stats?timeframe=5m",
+    "markBars": "GET /v1/candles/CSCO?timeframe=1h",
+    "calendar": "GET /v1/market/CSCO/market-calendar (us_equities_extended)",
+    "retrievedAt": "2026-12-05T15:21:31.741Z"
+  },
+  "method": {
+    "referenceUsd": "last index sample at or before the period start (the last external price)",
+    "lastInternalUsd": "last index sample before reopen (Phoenix's internal, impact-priced value)",
+    "reopenUsd": "first index sample at or after reopen + 5 min",
+    "markRange": "lowest and highest mark across hourly candles that lie fully inside the period",
+    "maxSampleGapMinutes": 30
+  },
+  "marketAtRetrieval": {
+    "tierMaxLeverage": "5",
+    "maintenanceFraction": "0.5"
+  },
+  "coverage": {
+    "firstPointUtc": "2026-11-10T18:15:00.000Z",
+    "lastPointUtc": "2026-12-05T15:20:00.000Z"
+  },
+  "closures": [
+    {
+      "startUtc": "2026-11-14T01:00:00.000Z",
+      "reopenUtc": "2026-11-16T01:00:00.000Z",
+      "referenceUsd": "94.44",
+      "lastInternalUsd": "94.85",
+      "reopenUsd": "95.68",
+      "markHighUsd": "94.99",
+      "markLowUsd": "93.72"
+    },
+    {
+      "startUtc": "2026-11-21T01:00:00.000Z",
+      "reopenUtc": "2026-11-23T01:00:00.000Z",
+      "referenceUsd": "92.15",
+      "lastInternalUsd": "92.76",
+      "reopenUsd": "92.9",
+      "markHighUsd": "92.91",
+      "markLowUsd": "91.75"
+    },
+    {
+      "startUtc": "2026-11-26T01:00:00.000Z",
+      "reopenUtc": "2026-11-27T01:00:00.000Z",
+      "referenceUsd": "94.71",
+      "lastInternalUsd": "94.74",
+      "reopenUsd": "94.84",
+      "markHighUsd": "94.9",
+      "markLowUsd": "93.92"
+    },
+    {
+      "startUtc": "2026-11-27T18:00:00.000Z",
+      "reopenUtc": "2026-11-30T01:00:00.000Z",
+      "referenceUsd": "96.97",
+      "lastInternalUsd": "97.84",
+      "reopenUsd": "97.65",
+      "markHighUsd": "98.09",
+      "markLowUsd": "96.89"
+    }
+  ],
+  "excluded": []
+}
