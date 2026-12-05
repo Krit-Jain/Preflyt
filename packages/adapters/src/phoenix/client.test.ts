@@ -1,0 +1,104 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { ApiError, type FetchLike } from "../http.js";
+import { createPhoenixHttpClient } from "./client.js";
+
+const fixtureDir = fileURLToPath(
+  new URL("../../../../fixtures/phoenix/2026-12-05/", import.meta.url),
+);
+const fixture = (name: string) => readFileSync(`${fixtureDir}${name}`, "utf8");
+
+/** Serves recorded responses by path, and records every requested URL. */
+function fakeFetch(routes: Record<string, string>) {
+  const requested: string[] = [];
+  const fetchImpl: FetchLike = async (input) => {
+    requested.push(input);
+    const path = input.replace("https://perp-api.phoenix.trade", "").split("?")[0] ?? "";
+    const body = routes[path];
+    return body === undefined
+      ? new Response("not found", { status: 404 })
+      : new Response(body, { status: 200 });
+  };
+  return { fetchImpl, requested };
+}
+
+describe("createPhoenixHttpClient", () => {
+  it("parses a recorded equity market in the closed period", async () => {
+    const { fetchImpl } = fakeFetch({
+      "/v1/view/exchange/market/NVDA": fixture("market-NVDA.json"),
+    });
+    const market = await createPhoenixHttpClient({ fetch: fetchImpl }).getMarket("NVDA");
+
+    expect(market.symbol).toBe("NVDA");
+    expect(market.leverageTiers[0]?.maxLeverage).toBe(20);
+    expect(market.riskFactors.maintenanceBps).toBe(5000);
+    expect(market.commodityMetadata?.status).toBe("afterHours");
+    expect(market.commodityMetadata?.lastKnownIndexPrice?.ui).toBe("133.660");
+    expect(market.commodityMetadata?.markPriceBand?.min.ui).toBe("126.980");
+    expect(market.metadata?.calendar?.id).toBe("us_equities_extended");
+    expect(market.metadata?.earningsDatesV2?.[0]).toEqual({ date: "2027-02-24", time: "amc" });
+  });
+
+  it("unwraps the calendar document embedded as a JSON string", async () => {
+    const { fetchImpl } = fakeFetch({
+      "/v1/market/NVDA/market-calendar": fixture("market-calendar-NVDA.json"),
+    });
+    const calendar = await createPhoenixHttpClient({ fetch: fetchImpl }).getMarketCalendar("NVDA");
+
+    expect(calendar.calendarId).toBe("us_equities_extended");
+    expect(calendar.document.weekly_schedule["Sun"]?.["OVERNIGHT"]).toEqual([
+      { start: "20:00:00", end: "00:00:00" },
+    ]);
+    expect(Object.keys(calendar.document.date_overrides)).toContain("2026-12-25");
+  });
+
+  it("builds the candle query with millisecond bounds", async () => {
+    const { fetchImpl, requested } = fakeFetch({
+      "/v1/candles/NVDA": fixture("candles-1h-NVDA.json"),
+    });
+    const candles = await createPhoenixHttpClient({ fetch: fetchImpl }).getCandles({
+      symbol: "NVDA",
+      timeframe: "1h",
+      startTimeMs: 1_000,
+      endTimeMs: 2_000,
+    });
+
+    expect(candles).toHaveLength(6);
+    expect(requested[0]).toBe(
+      "https://perp-api.phoenix.trade/v1/candles/NVDA?timeframe=1h&startTime=1000&endTime=2000",
+    );
+  });
+
+  it("parses next transition and mark price", async () => {
+    const { fetchImpl } = fakeFetch({
+      "/v1/market/NVDA/next-market-calendar-transition": fixture("next-transition-NVDA.json"),
+      "/v1/market/NVDA/mark-price": fixture("mark-price-NVDA.json"),
+    });
+    const client = createPhoenixHttpClient({ fetch: fetchImpl });
+
+    const next = await client.getNextTransition("NVDA");
+    expect(next.utcNextTransition).toBe("2026-12-07T01:00:00Z");
+    expect(next.currentState).toBe("afterHours");
+    expect((await client.getMarkPrice("NVDA")).markPrice.price).toBeGreaterThan(0);
+  });
+
+  it("rejects malformed symbols and public keys before any request", async () => {
+    const { fetchImpl, requested } = fakeFetch({});
+    const client = createPhoenixHttpClient({ fetch: fetchImpl });
+
+    expect(() => client.getMarket("NVDA/../x")).toThrow(RangeError);
+    expect(() => client.getTraderState("not-a-key")).toThrow(RangeError);
+    expect(requested).toHaveLength(0);
+  });
+
+  it("fails loudly when a required field is missing", async () => {
+    const broken = JSON.parse(fixture("market-NVDA.json")) as Record<string, unknown>;
+    delete broken["riskFactors"];
+    const { fetchImpl } = fakeFetch({ "/v1/view/exchange/market/NVDA": JSON.stringify(broken) });
+
+    await expect(createPhoenixHttpClient({ fetch: fetchImpl }).getMarket("NVDA")).rejects.toThrow(
+      ApiError,
+    );
+  });
+});

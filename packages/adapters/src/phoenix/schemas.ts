@@ -1,0 +1,164 @@
+import { z } from "zod";
+
+/**
+ * Schemas for the subset of Phoenix's public REST API that Preflyt reads.
+ * Every field here was confirmed against a live response on 2026-12-05
+ * (see docs/verification-results.md). Unknown extra fields are allowed so
+ * additive API changes do not break the app; missing required fields fail
+ * loudly instead of producing silent wrong numbers.
+ */
+
+/** Integer `value` scaled by 10^`decimals`; `ui` is the same value as a decimal string. */
+export const ScaledDecimalSchema = z.object({
+  value: z.number().int(),
+  decimals: z.number().int().nonnegative(),
+  ui: z.string(),
+});
+export type ScaledDecimal = z.infer<typeof ScaledDecimalSchema>;
+
+const PriceBandSchema = z.object({ min: ScaledDecimalSchema, max: ScaledDecimalSchema });
+
+/**
+ * Session state for real-world-asset markets. Only `afterHours` has been
+ * observed so far; the open-session shape is logged in docs/UNVERIFIED.md,
+ * so band fields stay optional.
+ */
+export const RwaSessionMetadataSchema = z.object({
+  isReopen: z.boolean(),
+  isAfterHours: z.boolean(),
+  status: z.string(),
+  afterHoursRadius: ScaledDecimalSchema.nullish(),
+  lastKnownIndexPrice: ScaledDecimalSchema.nullish(),
+  markPriceBand: PriceBandSchema.nullish(),
+  executionPriceBand: PriceBandSchema.nullish(),
+  lastIndexExpiryTimestamp: z.number().int().nullish(),
+});
+export type RwaSessionMetadata = z.infer<typeof RwaSessionMetadataSchema>;
+
+const LeverageTierSchema = z.object({
+  maxLeverage: z.number().positive(),
+  maxSizeBaseLots: z.number().int().nonnegative(),
+});
+
+const RiskFactorsSchema = z.object({
+  maintenanceBps: z.number().int().nonnegative(),
+  backstopBps: z.number().int().nonnegative(),
+  highRiskBps: z.number().int().nonnegative(),
+  cancelOrderBps: z.number().int().nonnegative(),
+});
+
+const EarningsDateSchema = z.object({ date: z.string(), time: z.string().nullish() });
+
+const MarketCalendarRefSchema = z.object({
+  id: z.string(),
+  calendarUri: z.string(),
+  nextMarketTransitionUtc: z.string().nullish(),
+});
+
+export const MarketViewSchema = z.object({
+  symbol: z.string(),
+  marketStatus: z.string(),
+  baseLotsDecimals: z.number().int().nonnegative(),
+  takerFee: z.number().nonnegative(),
+  makerFee: z.number(),
+  isolatedOnly: z.boolean(),
+  leverageTiers: z.array(LeverageTierSchema).min(1),
+  riskFactors: RiskFactorsSchema,
+  commodityMetadata: RwaSessionMetadataSchema.nullish(),
+  metadata: z
+    .object({
+      name: z.string().nullish(),
+      assetClass: z.string().nullish(),
+      earningsDatesV2: z.array(EarningsDateSchema).nullish(),
+      calendar: MarketCalendarRefSchema.nullish(),
+    })
+    .nullish(),
+});
+export type MarketView = z.infer<typeof MarketViewSchema>;
+
+export const MarketListSchema = z.array(MarketViewSchema);
+
+export const MarkPriceSchema = z.object({
+  symbol: z.string(),
+  slot: z.number().int(),
+  markPrice: z.object({ price: z.number(), slot: z.number().int() }),
+});
+export type MarkPrice = z.infer<typeof MarkPriceSchema>;
+
+/** One OHLCV bar. `time` is the bar open in Unix milliseconds. `mark*` are mark-price OHLC. */
+export const CandleSchema = z.object({
+  time: z.number().int(),
+  open: z.number(),
+  high: z.number(),
+  low: z.number(),
+  close: z.number(),
+  markOpen: z.number(),
+  markHigh: z.number(),
+  markLow: z.number(),
+  markClose: z.number(),
+  volume: z.number(),
+  volumeQuote: z.number(),
+  tradeCount: z.number().int().nonnegative(),
+});
+export type Candle = z.infer<typeof CandleSchema>;
+export const CandleListSchema = z.array(CandleSchema);
+
+const SessionWindowSchema = z.object({ start: z.string(), end: z.string() });
+/** Session name (e.g. CASH_SESSION, INTERNAL) to its windows for one day, in ET wall time. */
+const DayScheduleSchema = z.record(z.string(), z.array(SessionWindowSchema));
+
+export const CalendarDocumentSchema = z.object({
+  id: z.string(),
+  kind: z.string(),
+  weekly_schedule: z.record(z.string(), DayScheduleSchema),
+  date_overrides: z.record(z.string(), DayScheduleSchema).default({}),
+});
+export type CalendarDocument = z.infer<typeof CalendarDocumentSchema>;
+
+export const MarketCalendarResponseSchema = z.object({
+  market: z.string(),
+  marketCalendarId: z.string(),
+  calendarUri: z.string(),
+  contentSha256: z.string(),
+  loadedAt: z.string(),
+  rawJson: z.string(),
+});
+
+export const NextTransitionSchema = z.object({
+  market: z.string(),
+  marketCalendarId: z.string(),
+  utcNextTransition: z.string(),
+  nextMarketState: z.string(),
+  currentState: z.string(),
+});
+export type NextTransition = z.infer<typeof NextTransitionSchema>;
+
+const PositionMarginSchema = z.object({
+  positionValue: z.string(),
+  initialMargin: z.string(),
+  maintenanceMargin: z.string(),
+  /** Estimated liquidation price; "-1" when Phoenix cannot compute a boundary. */
+  liquidationPrice: z.string(),
+});
+
+export const TraderStateSchema = z.object({
+  authority: z.string(),
+  slot: z.number().int(),
+  snapshot: z.object({
+    subaccounts: z.array(
+      z.object({
+        subaccountIndex: z.number().int(),
+        collateral: z.string(),
+        margin: z
+          .object({
+            effectiveCollateral: z.string(),
+            maintenanceMargin: z.string(),
+            initialMargin: z.string(),
+            positions: z.record(z.string(), PositionMarginSchema),
+          })
+          .nullish(),
+      }),
+    ),
+  }),
+});
+export type TraderState = z.infer<typeof TraderStateSchema>;

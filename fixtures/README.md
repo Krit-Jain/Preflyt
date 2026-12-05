@@ -1,0 +1,19 @@
+# Fixtures
+
+Every file here is data the app or tests can run on without a network connection. Each entry states
+where it came from, when, and its provenance label (see `docs/PLAN.md` B2).
+
+| Path                                           | Label      | Source                                                                  | Captured                                     |
+| ---------------------------------------------- | ---------- | ----------------------------------------------------------------------- | -------------------------------------------- |
+| `phoenix/2026-12-05/market-NVDA.json`          | `RECORDED` | `GET https://perp-api.phoenix.trade/v1/view/exchange/market/NVDA`       | 2026-12-05, during the weekend closed period |
+| `phoenix/2026-12-05/mark-price-NVDA.json`      | `RECORDED` | `GET /v1/market/NVDA/mark-price`                                        | 2026-12-05                                   |
+| `phoenix/2026-12-05/market-calendar-NVDA.json` | `RECORDED` | `GET /v1/market/NVDA/market-calendar` (calendar `us_equities_extended`) | 2026-12-05                                   |
+| `phoenix/2026-12-05/next-transition-NVDA.json` | `RECORDED` | `GET /v1/market/NVDA/next-market-calendar-transition`                   | 2026-12-05                                   |
+| `phoenix/2026-12-05/candles-1h-NVDA.json`      | `RECORDED` | `GET /v1/candles/NVDA?timeframe=1h`, last 6 bars only                   | 2026-12-05                                   |
+
+## Rules
+
+- Responses are stored exactly as returned; trimmed files (such as the candle sample) say so above.
+- No file may contain keys, private RPC URLs or third-party wallet addresses.
+- Synthetic data lives under `positions/` and is labelled `SYNTHETIC`; it is never presented as real.
+- Files stay under about 1 MB. Larger recordings are split per market or sampled, and documented here.
