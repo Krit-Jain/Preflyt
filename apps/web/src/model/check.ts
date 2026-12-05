@@ -19,7 +19,12 @@ export interface PositionDraft {
 
 export type CheckInput =
   | { readonly kind: "manual"; readonly draft: PositionDraft }
-  | { readonly kind: "wallet"; readonly position: VenuePosition };
+  | {
+      readonly kind: "wallet";
+      readonly position: VenuePosition;
+      /** The invented example account: its numbers are labelled SYNTHETIC. */
+      readonly synthetic?: boolean;
+    };
 
 export interface CheckResult {
   readonly market: PhoenixMarketContext;
@@ -27,7 +32,7 @@ export interface CheckResult {
   readonly position: EvaluatedPosition;
   readonly verdict: PositionVerdict;
   /** MODELLED for a typed position; the snapshot's label for Phoenix's own estimate. */
-  readonly liquidationLabel: "MODELLED" | DataMode;
+  readonly liquidationLabel: "MODELLED" | "SYNTHETIC" | DataMode;
   /** Mark price at retrieval, labelled with the snapshot's mode. */
   readonly markUsd: Dec;
 }
@@ -80,7 +85,7 @@ export function buildCheck(
         ...base,
         position,
         verdict: evaluatePosition(position, market.context, at),
-        liquidationLabel: snapshot.mode,
+        liquidationLabel: input.synthetic ? "SYNTHETIC" : snapshot.mode,
       },
     };
   }

@@ -1,4 +1,5 @@
-import type { CrossingCount } from "@preflyt/engine";
+import type { CrossingCount, Dec } from "@preflyt/engine";
+import type { StopReach } from "./account.js";
 import type { CheckResult } from "./check.js";
 import { duration, etTime, leverage, pct, until, usd } from "./format.js";
 import type { TimelineEntry } from "./timeline.js";
@@ -6,7 +7,7 @@ import type { TimelineEntry } from "./timeline.js";
 export type ItemStatus = "pass" | "caution" | "fail" | "info";
 
 export interface ChecklistItem {
-  readonly id: "session" | "bounds" | "history" | "length" | "earnings";
+  readonly id: "session" | "bounds" | "stop" | "history" | "length" | "earnings";
   readonly title: string;
   readonly status: ItemStatus;
   readonly summary: string;
@@ -21,6 +22,8 @@ export interface ChecklistInput {
   /** The current closed period, or the next one. */
   readonly closure: TimelineEntry;
   readonly at: Date;
+  /** Phoenix's stop-loss for a wallet position, when one is set. */
+  readonly stop?: { readonly priceUsd: Dec; readonly reach: StopReach } | null;
 }
 
 const DAY_MS = 86_400_000;
@@ -68,7 +71,31 @@ function historyItem(history: CrossingCount | null): ChecklistItem {
   };
 }
 
-export function buildChecklist({ result, history, closure, at }: ChecklistInput): ChecklistItem[] {
+function stopItem(stop: NonNullable<ChecklistInput["stop"]>): ChecklistItem {
+  const price = usd(stop.priceUsd);
+  return {
+    id: "stop",
+    title: "Stop loss",
+    target: "explorer",
+    ...(stop.reach === "inside"
+      ? {
+          status: "info",
+          summary: `${price} is inside the bounds: the closed-market mark can reach it, and Phoenix limits its fill to the bounds.`,
+        }
+      : {
+          status: "caution",
+          summary: `${price} is beyond the bounds: the closed-market mark cannot reach it, so the first chance to trigger is the reopen, when the price may already be past it.`,
+        }),
+  };
+}
+
+export function buildChecklist({
+  result,
+  history,
+  closure,
+  at,
+  stop,
+}: ChecklistInput): ChecklistItem[] {
   const closed = result.verdict.regime.regime === "CLOSED";
   const earnings = result.verdict.nextEarnings;
   const earningsSoon =
@@ -89,6 +116,7 @@ export function buildChecklist({ result, history, closure, at }: ChecklistInput)
         : `Open now. Next closure ${etTime(closure.startUtc)}, ${until(closure.startUtc, at)}.`,
     },
     boundsItem(result),
+    ...(stop ? [stopItem(stop)] : []),
     historyItem(history),
     {
       id: "length",

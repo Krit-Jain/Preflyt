@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { toSessionCalendar, type VenuePosition } from "@preflyt/adapters";
-import { Dec, ReportFormatError, type ShareableReport } from "@preflyt/engine";
+import {
+  toSessionCalendar,
+  type AccountPosition,
+  type VenueAccount,
+  type VenuePosition,
+} from "@preflyt/adapters";
+import { Dec } from "@preflyt/engine";
+import { DEFAULT_DRAFT, initialTheme, readShared } from "./start.js";
 import {
   calendarIdOf,
   loadLiveSnapshot,
@@ -8,15 +14,17 @@ import {
   type DataMode,
   type MarketSnapshot,
 } from "./data/source.js";
+import { stopReach } from "./model/account.js";
 import { buildCheck, type PositionDraft } from "./model/check.js";
 import { buildChecklist } from "./model/checklist.js";
-import { etTime, pct, usd } from "./model/format.js";
 import { historyFor } from "./model/history.js";
 import { marketSummary } from "./model/market.js";
-import { decodeReport, inputFromReport, plain, reportFor } from "./model/share.js";
+import { inputFromReport, plain, reportFor } from "./model/share.js";
 import { upcomingClosures } from "./model/timeline.js";
+import { AccountPanel } from "./components/AccountPanel.js";
 import { History } from "./components/History.js";
 import { MarketPicker } from "./components/MarketPicker.js";
+import { Notices } from "./components/Notices.js";
 import { PositionForm } from "./components/PositionForm.js";
 import { PriceExplorer } from "./components/PriceExplorer.js";
 import { SessionClock } from "./components/SessionClock.js";
@@ -26,32 +34,6 @@ import { TopBar, type Theme } from "./components/TopBar.js";
 import { useClosureDataset } from "./components/useClosureDataset.js";
 import { Verdict } from "./components/Verdict.js";
 import { WalletLookup } from "./components/WalletLookup.js";
-
-type Shared = { report: ShareableReport } | { error: string } | null;
-
-function readShared(): Shared {
-  if (location.hash.length < 2) return null;
-  try {
-    return { report: decodeReport(location.hash) };
-  } catch (error) {
-    return { error: error instanceof ReportFormatError ? error.message : "unreadable link" };
-  }
-}
-
-function initialTheme(): Theme {
-  const asked = new URLSearchParams(location.search).get("theme");
-  if (asked === "day" || asked === "night") return asked;
-  const saved = localStorage.getItem("preflyt-theme");
-  if (saved === "day" || saved === "night") return saved;
-  return matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day";
-}
-
-const DEFAULT_DRAFT: PositionDraft = {
-  side: "long",
-  entryPriceUsd: "",
-  positionUsd: "1000",
-  leverage: "10",
-};
 
 export function App() {
   const shared = useMemo(readShared, []);
@@ -72,9 +54,13 @@ export function App() {
   const [draft, setDraft] = useState<PositionDraft>(
     sharedInput?.kind === "manual" ? sharedInput.draft : DEFAULT_DRAFT,
   );
-  const [walletPosition, setWalletPosition] = useState<VenuePosition | null>(
+  const [walletPosition, setWalletPosition] = useState<VenuePosition | AccountPosition | null>(
     sharedInput?.kind === "wallet" ? sharedInput.position : null,
   );
+  const [account, setAccount] = useState<{
+    readonly value: VenueAccount;
+    readonly synthetic: boolean;
+  } | null>(null);
 
   useEffect(() => {
     document.documentElement.dataset["theme"] = theme;
@@ -115,7 +101,11 @@ export function App() {
   const input =
     tab === "wallet"
       ? walletPosition && walletPosition.symbol === symbol
-        ? ({ kind: "wallet", position: walletPosition } as const)
+        ? ({
+            kind: "wallet",
+            position: walletPosition,
+            synthetic: account?.synthetic ?? false,
+          } as const)
         : null
       : ({ kind: "manual", draft } as const);
   const outcome = snapshot && input ? buildCheck(snapshot, symbol, input, at) : null;
@@ -135,9 +125,20 @@ export function App() {
       ? historyFor(dataset, result.position.side, distance)
       : null;
   const closure = calendar ? upcomingClosures(calendar, at, 7)[0] : undefined;
+  const stopUsd =
+    tab === "wallet" && walletPosition && "stopLossPriceUsd" in walletPosition
+      ? walletPosition.stopLossPriceUsd
+      : null;
+  const stop =
+    result && summary && stopUsd
+      ? {
+          priceUsd: new Dec(stopUsd),
+          reach: stopReach(result.position.side, new Dec(stopUsd), summary),
+        }
+      : null;
   const items =
     result && closure
-      ? buildChecklist({ result, history: history?.count ?? null, closure, at })
+      ? buildChecklist({ result, history: history?.count ?? null, closure, at, stop })
       : [];
 
   return (
@@ -153,33 +154,7 @@ export function App() {
         retrievedAt={snapshot?.mode === "LIVE" ? snapshot.retrievedAt : null}
       />
 
-      {liveFailed && (
-        <div className="notice" role="status">
-          <span className="live-dot recorded" aria-hidden="true" />
-          Phoenix&apos;s live data did not load, so this page shows the recording from{" "}
-          {snapshot ? etTime(new Date(snapshot.retrievedAt)) : "5 Dec 2026"}. Every number is
-          labelled RECORDED.
-        </div>
-      )}
-      {!liveFailed && snapshot?.mode === "RECORDED" && (
-        <div className="notice" role="status">
-          <span className="live-dot recorded" aria-hidden="true" />
-          Recorded data: Phoenix as of {etTime(new Date(snapshot.retrievedAt))}, during the weekend
-          closure. Works offline; the page is shown as of that moment.
-        </div>
-      )}
-      {shared && "error" in shared && (
-        <div className="notice">This shared link could not be read ({shared.error}).</div>
-      )}
-      {shared && "report" in shared && (
-        <div className="notice">
-          Opened from a shared check made {etTime(new Date(shared.report.evaluatedAt))} with{" "}
-          {shared.report.market.source} data (last real price{" "}
-          {usd(new Dec(shared.report.market.referencePriceUsd))}, bounds ±
-          {pct(new Dec(shared.report.market.boundFraction))}). It is re-run below with{" "}
-          {snapshot?.mode ?? mode} data.
-        </div>
-      )}
+      <Notices liveFailed={liveFailed} snapshot={snapshot} mode={mode} shared={shared} />
 
       <section className="intro">
         <h1>Can this position be liquidated while the market is closed?</h1>
@@ -245,14 +220,19 @@ export function App() {
                   <WalletLookup
                     mode={snapshot.mode}
                     equitySymbols={new Set(snapshot.markets.map((m) => m.symbol))}
-                    selected={walletPosition}
-                    onPick={(p) => {
-                      setWalletPosition(p);
-                      setSymbol(p.symbol);
+                    onAccount={(a, synthetic) => {
+                      setAccount(a ? { value: a, synthetic } : null);
+                      const first = a?.positions.find((p) =>
+                        snapshot.markets.some((m) => m.symbol === p.symbol),
+                      );
+                      if (first) {
+                        setWalletPosition(first);
+                        setSymbol(first.symbol);
+                      }
                     }}
                   />
                 )}
-                {result && (
+                {result && !(tab === "wallet" && account?.synthetic) && (
                   <div
                     style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid var(--rule)" }}
                   >
@@ -265,6 +245,21 @@ export function App() {
             </aside>
 
             <main>
+              {tab === "wallet" && account && (
+                <AccountPanel
+                  account={account.value}
+                  source={account.synthetic ? "SYNTHETIC" : "LIVE"}
+                  snapshot={snapshot}
+                  at={at}
+                  selected={
+                    walletPosition && "stopLossPriceUsd" in walletPosition ? walletPosition : null
+                  }
+                  onPick={(p) => {
+                    setWalletPosition(p);
+                    setSymbol(p.symbol);
+                  }}
+                />
+              )}
               {result ? (
                 <Verdict result={result} items={items} />
               ) : (

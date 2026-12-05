@@ -255,3 +255,35 @@
     display: none;
   }
 }
+
+/* Account stress result */
+.stress {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.stress.pass {
+  box-shadow: inset 3px 0 0 var(--good);
+}
+.stress.fail {
+  box-shadow: inset 3px 0 0 var(--critical);
+}
+.stress-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+.exposure {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.exposure .mark {
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+}

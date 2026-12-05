@@ -5,6 +5,7 @@ import {
   type MarketView,
   type PhoenixClient,
   type TraderView,
+  TraderViewSchema,
 } from "@preflyt/adapters";
 
 /** Provenance of a whole snapshot; every number shown from it carries this label. */
@@ -96,4 +97,13 @@ export async function loadRecordedSnapshot(): Promise<MarketSnapshot> {
 /** Positions for a wallet. Live only: wallets are never recorded. */
 export function loadTraderView(address: string): Promise<TraderView | null> {
   return liveClient.getTraderView(address);
+}
+
+/**
+ * An invented account, for trying the account check without a Phoenix account or
+ * a network. Everything computed from it is labelled SYNTHETIC.
+ */
+export async function loadSyntheticTraderView(): Promise<TraderView> {
+  const raw = await import("../../../../fixtures/phoenix/synthetic/trader-view.json?raw");
+  return TraderViewSchema.parse(JSON.parse(raw.default));
 }

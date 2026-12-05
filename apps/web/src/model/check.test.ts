@@ -85,4 +85,16 @@ describe("buildCheck with the recorded snapshot", () => {
     const outcome = buildCheck(snapshot, "BTC", { kind: "manual", draft }, at);
     expect(outcome.ok ? null : outcome.errors.market).toMatch(/No Phoenix data for BTC/);
   });
+
+  it("labels Phoenix's estimate SYNTHETIC for the example account", () => {
+    const position = {
+      symbol: "NVDA",
+      side: "long" as const,
+      sizeBase: "10",
+      entryPriceUsd: "133.66",
+      liquidationPriceUsd: "127.04",
+    };
+    const outcome = buildCheck(snapshot, "NVDA", { kind: "wallet", position, synthetic: true }, at);
+    expect(outcome.ok ? outcome.result.liquidationLabel : null).toBe("SYNTHETIC");
+  });
 });

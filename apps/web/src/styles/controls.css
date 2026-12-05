@@ -210,3 +210,19 @@
   color: var(--ink-3);
   margin-top: 6px;
 }
+
+/* An inline action that reads as a link */
+.link-button {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
