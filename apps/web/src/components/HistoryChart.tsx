@@ -24,6 +24,7 @@ const month = (d: Date) =>
 /** Each past closure as a column: how far the mark moved against the position, and where it reopened. */
 export function HistoryChart({ rows, adverseDistance, boundFraction, side }: Props) {
   const [hover, setHover] = useState<number | null>(null);
+  const [pinned, setPinned] = useState(false);
   const liq = n(adverseDistance);
   const bound = n(boundFraction);
   const dataMax = Math.max(
@@ -45,7 +46,13 @@ export function HistoryChart({ rows, adverseDistance, boundFraction, side }: Pro
   const hovered = hover === null ? null : rows[hover];
 
   return (
-    <figure className="chart" style={{ margin: "8px 0" }} onMouseLeave={() => setHover(null)}>
+    <figure
+      className="chart"
+      style={{ margin: "8px 0" }}
+      onMouseLeave={() => {
+        if (!pinned) setHover(null);
+      }}
+    >
       <div className="legend">
         <span>
           <span className="swatch" style={{ background: "var(--series-closure)" }} />
@@ -59,7 +66,10 @@ export function HistoryChart({ rows, adverseDistance, boundFraction, side }: Pro
           Move at reopen
         </span>
         <span>
-          <span className="swatch" style={{ background: "var(--critical)", opacity: 0.35 }} />
+          <span
+            className="swatch"
+            style={{ background: "var(--critical-tint)", border: "1px solid var(--critical)" }}
+          />
           Would have crossed
         </span>
       </div>
@@ -70,7 +80,7 @@ export function HistoryChart({ rows, adverseDistance, boundFraction, side }: Pro
       >
         {ticks.map((t) => (
           <g key={t}>
-            <line className="grid-line" x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} />
+            <line className="grid" x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} />
             <text x={M.left - 6} y={y(t) + 4} textAnchor="end" className="num">
               {(t * 100).toFixed(step < 0.01 ? 1 : 0)}%
             </text>
@@ -84,8 +94,7 @@ export function HistoryChart({ rows, adverseDistance, boundFraction, side }: Pro
               y={M.top}
               width={col - 2}
               height={PH}
-              fill="var(--critical)"
-              fillOpacity={0.16}
+              fill="var(--critical-tint)"
             />
           ) : null,
         )}
@@ -94,7 +103,7 @@ export function HistoryChart({ rows, adverseDistance, boundFraction, side }: Pro
           x2={W - M.right}
           y1={y(bound)}
           y2={y(bound)}
-          stroke="var(--text-3)"
+          stroke="var(--ink-3)"
           strokeDasharray="2 3"
         />
         <text x={W - M.right} y={y(bound) - 5} textAnchor="end">
@@ -111,7 +120,7 @@ export function HistoryChart({ rows, adverseDistance, boundFraction, side }: Pro
               strokeWidth={2}
               strokeDasharray="6 4"
             />
-            <text x={M.left + 4} y={y(liq) - 5} style={{ fill: "var(--text)" }}>
+            <text x={M.left + 4} y={y(liq) - 5} style={{ fill: "var(--critical)" }}>
               Your liquidation, {pct(adverseDistance, 1)} away
             </text>
           </>
@@ -136,7 +145,7 @@ export function HistoryChart({ rows, adverseDistance, boundFraction, side }: Pro
                 cy={y(n(r.reopenAdverse))}
                 r={4}
                 fill="var(--series-reopen)"
-                stroke="var(--panel)"
+                stroke="var(--surface)"
                 strokeWidth={2}
               />
               {(i === 0 || month(r.startUtc) !== month(rows[i - 1]?.startUtc ?? r.startUtc)) && (
@@ -150,14 +159,20 @@ export function HistoryChart({ rows, adverseDistance, boundFraction, side }: Pro
                 width={col}
                 height={PH}
                 fill="transparent"
-                onMouseEnter={() => setHover(i)}
+                onMouseEnter={() => {
+                  if (!pinned) setHover(i);
+                }}
+                onClick={() => {
+                  setPinned(!(pinned && hover === i));
+                  setHover(i);
+                }}
                 onFocus={() => setHover(i)}
                 tabIndex={-1}
               />
             </g>
           );
         })}
-        <line x1={M.left} x2={W - M.right} y1={y(0)} y2={y(0)} stroke="var(--text-3)" />
+        <line x1={M.left} x2={W - M.right} y1={y(0)} y2={y(0)} stroke="var(--ink-3)" />
       </svg>
       {!liqOnChart && (
         <p className="small muted" style={{ margin: "4px 0 0" }}>

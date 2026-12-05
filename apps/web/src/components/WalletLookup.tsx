@@ -64,19 +64,21 @@ export function WalletLookup({ mode, equitySymbols, selected, onPick }: Props) {
       >
         <div className="field">
           <label htmlFor="address">Solana wallet address</label>
-          <input
-            id="address"
-            autoComplete="off"
-            spellCheck={false}
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            placeholder="Public address, e.g. from Phantom or Solflare"
-          />
-          <span className="small muted">
+          <div className="input">
+            <input
+              id="address"
+              autoComplete="off"
+              spellCheck={false}
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="Public address, e.g. from Phantom or Solflare"
+            />
+          </div>
+          <span className="hint">
             Read-only: Preflyt reads public data and never asks to connect or sign.
           </span>
         </div>
-        <button className="button" type="submit" disabled={state.status === "loading"}>
+        <button className="btn primary" type="submit" disabled={state.status === "loading"}>
           {state.status === "loading" ? "Reading Phoenix…" : "Look up positions"}
         </button>
       </form>
@@ -92,15 +94,11 @@ export function WalletLookup({ mode, equitySymbols, selected, onPick }: Props) {
           </p>
         )}
         {state.status === "done" && state.positions.length > 0 && (
-          <div
-            className="segmented"
-            style={{ gridTemplateColumns: "1fr" }}
-            role="group"
-            aria-label="Positions"
-          >
+          <div className="chips" role="group" aria-label="Positions">
             {state.positions.map((p) => (
               <button
                 key={`${p.symbol}-${p.side}`}
+                className="chip"
                 type="button"
                 aria-pressed={selected?.symbol === p.symbol && selected.side === p.side}
                 onClick={() => onPick(p)}

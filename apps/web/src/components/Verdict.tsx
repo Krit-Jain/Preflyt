@@ -1,95 +1,122 @@
 import type { ClosureExposure } from "@preflyt/engine";
 import type { CheckResult } from "../model/check.js";
+import type { ChecklistItem, ItemStatus } from "../model/checklist.js";
 import { etTime, leverage, pct, usd } from "../model/format.js";
-import type { MarketSummary } from "../model/market.js";
-import { BandChart } from "./BandChart.js";
 import { Label } from "./Label.js";
 
-type Tone = "critical" | "warning" | "good";
-
-const HEADLINES: Record<ClosureExposure, { tone: Tone; icon: string; text: string }> = {
-  EXPOSED_DURING_CLOSURE: {
-    tone: "critical",
-    icon: "!",
-    text: "Can be liquidated while the market is closed",
-  },
-  EXPOSED_AT_REOPEN_ONLY: {
-    tone: "warning",
-    icon: "↻",
-    text: "Can be liquidated only at the reopen",
-  },
-  ALREADY_LIQUIDATABLE: { tone: "critical", icon: "!", text: "Already at its liquidation price" },
-  NOT_LIQUIDATABLE_BY_PRICE: { tone: "good", icon: "✓", text: "Cannot be liquidated by price" },
+const MARK: Record<ItemStatus, { glyph: string; word: string }> = {
+  pass: { glyph: "✓", word: "Clear" },
+  caution: { glyph: "!", word: "Caution" },
+  fail: { glyph: "×", word: "Exposed" },
+  info: { glyph: "i", word: "Note" },
 };
 
-function earningsTiming(code: string | null): string {
-  if (code === "amc") return " after the close";
-  if (code === "bmo") return " before the open";
-  return "";
-}
+const HEADLINE: Record<ClosureExposure, { status: ItemStatus; text: string }> = {
+  EXPOSED_DURING_CLOSURE: { status: "fail", text: "Can be liquidated while the market is closed" },
+  EXPOSED_AT_REOPEN_ONLY: { status: "caution", text: "Can be liquidated only at the reopen" },
+  ALREADY_LIQUIDATABLE: { status: "fail", text: "Already at its liquidation price" },
+  NOT_LIQUIDATABLE_BY_PRICE: { status: "pass", text: "Cannot be liquidated by price" },
+};
 
-interface Props {
-  readonly result: CheckResult;
-  readonly summary: MarketSummary;
-}
-
-export function Verdict({ result, summary }: Props) {
-  const { verdict, liquidationLabel, position } = result;
-  const { closure } = verdict;
-  const head = HEADLINES[closure.exposure];
-  const closed = verdict.regime.regime === "CLOSED";
-  const liq = verdict.liquidationPriceUsd;
-  const when = closed
-    ? "This closure"
-    : `When the market next closes (${etTime(verdict.closedPeriod.startUtc)})`;
-  const bounds = `${usd(closure.bandMinUsd)} to ${usd(closure.bandMaxUsd)}`;
-
-  let explanation: string;
-  if (closure.exposure === "EXPOSED_DURING_CLOSURE" && liq)
-    explanation = `The liquidation price, ${usd(liq)}, is inside the bounds (${bounds}). Phoenix's own order book can move the mark there before the stock market reopens, at a time when the stock itself cannot be traded to hedge.`;
-  else if (closure.exposure === "EXPOSED_AT_REOPEN_ONLY" && liq && closure.adverseDistanceFraction)
-    explanation = `The liquidation price, ${usd(liq)}, is outside the bounds (${bounds}), so the closed-market mark cannot reach it. At the reopen the price moves to the real market at once: a move of ${pct(closure.adverseDistanceFraction)} or more against the position would liquidate it.`;
-  else if (closure.exposure === "ALREADY_LIQUIDATABLE")
-    explanation = `At ${usd(summary.referenceUsd)}, the position has no margin left above Phoenix's maintenance requirement.`;
-  else explanation = "A long backed by its full value has no liquidation price.";
-
+export function StatusMark({ status }: { status: ItemStatus }) {
   return (
-    <section className={`panel verdict ${head.tone}`} aria-labelledby="verdict-title">
-      <p className="small muted" style={{ margin: 0 }}>
-        {when}
+    <span className={`mark ${status}`} role="img" aria-label={MARK[status].word}>
+      {MARK[status].glyph}
+    </span>
+  );
+}
+
+function explain(result: CheckResult): string {
+  const { closure, liquidationPriceUsd: liq } = result.verdict;
+  const bounds = `${usd(closure.bandMinUsd)}–${usd(closure.bandMaxUsd)}`;
+  switch (closure.exposure) {
+    case "EXPOSED_DURING_CLOSURE":
+      return `Its liquidation price, ${liq ? usd(liq) : ""}, sits inside the closed-market bounds (${bounds}). Phoenix's own order book can move the mark there before the stock market reopens, while the stock itself cannot be traded to hedge.`;
+    case "EXPOSED_AT_REOPEN_ONLY":
+      return `Its liquidation price, ${liq ? usd(liq) : ""}, is outside the bounds (${bounds}), so the closed-market mark cannot reach it. At the reopen the price moves to the real market at once; a move of ${closure.adverseDistanceFraction ? pct(closure.adverseDistanceFraction) : "–"} or more against it would liquidate it.`;
+    case "ALREADY_LIQUIDATABLE":
+      return "At the last real-market price the position has no margin left above Phoenix's maintenance requirement.";
+    case "NOT_LIQUIDATABLE_BY_PRICE":
+      return "A long backed by its full value has no liquidation price.";
+  }
+}
+
+export function Verdict({
+  result,
+  items,
+}: {
+  result: CheckResult;
+  items: readonly ChecklistItem[];
+}) {
+  const { verdict, liquidationLabel } = result;
+  const head = HEADLINE[verdict.closure.exposure];
+  const closed = verdict.regime.regime === "CLOSED";
+  return (
+    <section
+      className={`card verdict-card ${head.status}`}
+      aria-labelledby="verdict-title"
+      aria-live="polite"
+    >
+      <p className="eyebrow">
+        <b>03</b> Pre-flight check ·{" "}
+        {closed ? "this closure" : `next closure, ${etTime(verdict.closedPeriod.startUtc)}`}
       </p>
-      <h2 className="headline" id="verdict-title">
-        <span className={`status-icon ${head.tone}`} aria-hidden="true">
-          {head.icon}
-        </span>
-        {head.text}
-      </h2>
-      <p style={{ margin: "0 0 14px" }}>{explanation}</p>
-
-      <BandChart result={result} summary={summary} />
-
-      <div className="facts" style={{ marginTop: 14 }}>
+      <div className="verdict-head">
+        <StatusMark status={head.status} />
+        <div>
+          <h2 id="verdict-title">{head.text}</h2>
+          <p style={{ margin: 0 }} className="muted">
+            {explain(result)}
+          </p>
+        </div>
+      </div>
+      <ul className="checklist" aria-label="Checklist">
+        {items.map((item) => (
+          <li key={item.id}>
+            <button
+              type="button"
+              onClick={() =>
+                document
+                  .getElementById(item.target)
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
+              }
+            >
+              <StatusMark status={item.status} />
+              <span className="title">{item.title}</span>
+              <span className="small muted">{item.summary}</span>
+              <span className="word" aria-hidden="true">
+                {MARK[item.status].word}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="facts">
         <div className="fact">
           <div className="k">
             Liquidation price
             <Label kind={liquidationLabel} />
           </div>
-          <div className="v num">{liq ? usd(liq) : "None"}</div>
-          <div className="small muted">
+          <div className="v">
+            {verdict.liquidationPriceUsd ? usd(verdict.liquidationPriceUsd) : "None"}
+          </div>
+          <div className="n">
             {liquidationLabel === "MODELLED"
-              ? "From Phoenix's margin rules, as if this were the account's only position."
-              : "Phoenix's own estimate for the whole account."}
+              ? "Phoenix's margin rules, this position alone"
+              : "Phoenix's estimate, whole account"}
           </div>
         </div>
         <div className="fact">
           <div className="k">
-            Distance from {closed ? "last real-market price" : "mark"}
+            Distance
             <Label kind={liquidationLabel} />
           </div>
-          <div className="v num">
-            {closure.adverseDistanceFraction ? pct(closure.adverseDistanceFraction) : "–"}
+          <div className="v">
+            {verdict.closure.adverseDistanceFraction
+              ? pct(verdict.closure.adverseDistanceFraction)
+              : "–"}
           </div>
-          <div className="small muted">Bounds allow ±{pct(summary.boundFraction)}.</div>
+          <div className="n">from the {closed ? "last real price" : "mark"}</div>
         </div>
         {verdict.effectiveLeverage && (
           <div className="fact">
@@ -97,28 +124,18 @@ export function Verdict({ result, summary }: Props) {
               Your leverage
               <Label kind="MODELLED" />
             </div>
-            <div className="v num">{leverage(verdict.effectiveLeverage)}</div>
+            <div className="v">{leverage(verdict.effectiveLeverage)}</div>
           </div>
         )}
         <div className="fact">
           <div className="k">
-            Crossover leverage
+            Crossover
             <Label kind="MODELLED" />
           </div>
-          <div className="v num">{leverage(verdict.crossoverLeverage)}</div>
-          <div className="small muted">
-            Above this leverage, a new {position.side} at the last real-market price has its
-            liquidation inside the bounds.
-          </div>
+          <div className="v">{leverage(verdict.crossoverLeverage)}</div>
+          <div className="n">liquidation enters the bounds above this</div>
         </div>
       </div>
-      {verdict.nextEarnings && (
-        <p className="small muted" style={{ margin: "14px 0 0" }}>
-          Next earnings: {verdict.nextEarnings.date}
-          {earningsTiming(verdict.nextEarnings.time)}
-          {verdict.nextEarnings.isWithinNextDay ? ", within a day." : "."}
-        </p>
-      )}
     </section>
   );
 }

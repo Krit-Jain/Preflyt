@@ -1,0 +1,60 @@
+/* Day: warm paper and ink, like a printed flight manual. Colour is reserved for meaning. */
+:root {
+  color-scheme: light;
+  --bg: #f4f1ea;
+  --surface: #fffdf8;
+  --surface-2: #f8f4eb;
+  --ink: #1c1a16;
+  --ink-2: #5b564c;
+  --ink-3: #8a8478;
+  --rule: #e6e0d3;
+  --rule-strong: #cfc7b6;
+  --invert-bg: #1c1a16;
+  --invert-ink: #fffdf8;
+  /* Chart series, validated against --surface (dataviz palette, light). */
+  --series-closure: #257de0;
+  --series-reopen: #f47230;
+  --band-fill: rgb(37 125 224 / 10%);
+  --band-edge: rgb(37 125 224 / 55%);
+  /* Status: fixed, always shown with an icon and a word. */
+  --good: #0aac23;
+  --good-ink: #0f7a26;
+  --warning: #fbb315;
+  --serious: #f18a59;
+  --critical: #dc3c3d;
+  --critical-tint: rgb(220 60 61 / 9%);
+  --shadow: 0 1px 0 rgb(28 26 22 / 4%), 0 8px 24px -12px rgb(28 26 22 / 18%);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+
+/* Night: same roles, stepped for a dark surface (dataviz palette, dark). */
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #11100e;
+  --surface: #1a1916;
+  --surface-2: #22201c;
+  --ink: #eeeae0;
+  --ink-2: #aba597;
+  --ink-3: #7c776b;
+  --rule: #2e2b26;
+  --rule-strong: #433f37;
+  --invert-bg: #eeeae0;
+  --invert-ink: #11100e;
+  --series-closure: #338ced;
+  --series-reopen: #e76624;
+  --band-fill: rgb(51 140 237 / 14%);
+  --band-edge: rgb(51 140 237 / 60%);
+  --good-ink: #3fcf55;
+  --critical-tint: rgb(220 60 61 / 16%);
+  --shadow: 0 1px 0 rgb(0 0 0 / 30%), 0 10px 30px -14px rgb(0 0 0 / 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

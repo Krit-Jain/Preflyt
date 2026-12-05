@@ -9,15 +9,21 @@ import {
   type MarketSnapshot,
 } from "./data/source.js";
 import { buildCheck, type PositionDraft } from "./model/check.js";
+import { buildChecklist } from "./model/checklist.js";
 import { etTime, pct, usd } from "./model/format.js";
+import { historyFor } from "./model/history.js";
 import { marketSummary } from "./model/market.js";
 import { decodeReport, inputFromReport, plain, reportFor } from "./model/share.js";
-import { Header } from "./components/Header.js";
+import { upcomingClosures } from "./model/timeline.js";
 import { History } from "./components/History.js";
-import { MarketPanel } from "./components/MarketPanel.js";
+import { MarketPicker } from "./components/MarketPicker.js";
 import { PositionForm } from "./components/PositionForm.js";
+import { PriceExplorer } from "./components/PriceExplorer.js";
+import { SessionClock } from "./components/SessionClock.js";
 import { ShareButton } from "./components/ShareButton.js";
 import { Timeline } from "./components/Timeline.js";
+import { TopBar, type Theme } from "./components/TopBar.js";
+import { useClosureDataset } from "./components/useClosureDataset.js";
 import { Verdict } from "./components/Verdict.js";
 import { WalletLookup } from "./components/WalletLookup.js";
 
@@ -32,6 +38,14 @@ function readShared(): Shared {
   }
 }
 
+function initialTheme(): Theme {
+  const asked = new URLSearchParams(location.search).get("theme");
+  if (asked === "day" || asked === "night") return asked;
+  const saved = localStorage.getItem("preflyt-theme");
+  if (saved === "day" || saved === "night") return saved;
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day";
+}
+
 const DEFAULT_DRAFT: PositionDraft = {
   side: "long",
   entryPriceUsd: "",
@@ -43,6 +57,7 @@ export function App() {
   const shared = useMemo(readShared, []);
   const sharedInput = shared && "report" in shared ? inputFromReport(shared.report) : null;
 
+  const [theme, setTheme] = useState<Theme>(initialTheme);
   // ?data=recorded opens the offline recording directly, e.g. for a demo without network.
   const [mode, setMode] = useState<DataMode>(() =>
     new URLSearchParams(location.search).get("data") === "recorded" ? "RECORDED" : "LIVE",
@@ -62,12 +77,16 @@ export function App() {
   );
 
   useEffect(() => {
+    document.documentElement.dataset["theme"] = theme;
+    localStorage.setItem("preflyt-theme", theme);
+  }, [theme]);
+
+  useEffect(() => {
     let current = true;
-    const load = mode === "LIVE" ? loadLiveSnapshot() : loadRecordedSnapshot();
-    load.then(
+    (mode === "LIVE" ? loadLiveSnapshot() : loadRecordedSnapshot()).then(
       (s) => current && setSnapshot(s),
       () => {
-        // Rule: never fall back silently. The banner says live data failed.
+        // Never fall back silently: the banner says live data failed.
         if (!current) return;
         setLiveFailed(true);
         setMode("RECORDED");
@@ -86,16 +105,12 @@ export function App() {
   // Recorded data is shown as of its recording, so a weekend band is never mixed with today's session.
   const at = snapshot?.mode === "RECORDED" ? new Date(snapshot.retrievedAt) : now;
   const summary = snapshot ? marketSummary(snapshot, symbol, at) : null;
+  const dataset = useClosureDataset(symbol);
 
   useEffect(() => {
     if (summary && draft.entryPriceUsd === "")
       setDraft((d) => ({ ...d, entryPriceUsd: plain(summary.referenceUsd, 2) }));
   }, [summary, draft.entryPriceUsd]);
-
-  function chooseSymbol(next: string) {
-    setSymbol(next);
-    setDraft((d) => ({ ...d, entryPriceUsd: "" }));
-  }
 
   const input =
     tab === "wallet"
@@ -104,21 +119,43 @@ export function App() {
         : null
       : ({ kind: "manual", draft } as const);
   const outcome = snapshot && input ? buildCheck(snapshot, symbol, input, at) : null;
+  const result = outcome?.ok ? outcome.result : null;
   const view = snapshot?.markets.find((m) => m.symbol === symbol);
-  const calendar = view && snapshot?.calendars.get(calendarIdOf(view));
+  const rawCalendar = view && snapshot?.calendars.get(calendarIdOf(view));
+  const calendar = rawCalendar ? toSessionCalendar(rawCalendar) : null;
+
+  const distance = result?.verdict.closure.adverseDistanceFraction ?? null;
+  const history =
+    result &&
+    distance &&
+    distance.gt(0) &&
+    dataset &&
+    dataset !== "loading" &&
+    dataset.closures.length > 0
+      ? historyFor(dataset, result.position.side, distance)
+      : null;
+  const closure = calendar ? upcomingClosures(calendar, at, 7)[0] : undefined;
+  const items =
+    result && closure
+      ? buildChecklist({ result, history: history?.count ?? null, closure, at })
+      : [];
 
   return (
     <div className="page">
-      <Header
+      <TopBar
         mode={mode}
         onMode={(m) => {
           setLiveFailed(false);
           setMode(m);
         }}
+        theme={theme}
+        onTheme={setTheme}
+        retrievedAt={snapshot?.mode === "LIVE" ? snapshot.retrievedAt : null}
       />
 
       {liveFailed && (
         <div className="notice" role="status">
+          <span className="live-dot recorded" aria-hidden="true" />
           Phoenix&apos;s live data did not load, so this page shows the recording from{" "}
           {snapshot ? etTime(new Date(snapshot.retrievedAt)) : "5 Dec 2026"}. Every number is
           labelled RECORDED.
@@ -126,117 +163,153 @@ export function App() {
       )}
       {!liveFailed && snapshot?.mode === "RECORDED" && (
         <div className="notice" role="status">
+          <span className="live-dot recorded" aria-hidden="true" />
           Recorded data: Phoenix as of {etTime(new Date(snapshot.retrievedAt))}, during the weekend
-          closure. Works offline; everything is shown as of that moment.
+          closure. Works offline; the page is shown as of that moment.
         </div>
       )}
       {shared && "error" in shared && (
         <div className="notice">This shared link could not be read ({shared.error}).</div>
       )}
       {shared && "report" in shared && (
-        <div className="notice info">
-          Opened from a shared check made {etTime(new Date(shared.report.evaluatedAt))}, which used{" "}
-          {shared.report.market.source} data: last real-market price{" "}
+        <div className="notice">
+          Opened from a shared check made {etTime(new Date(shared.report.evaluatedAt))} with{" "}
+          {shared.report.market.source} data (last real price{" "}
           {usd(new Dec(shared.report.market.referencePriceUsd))}, bounds ±
-          {pct(new Dec(shared.report.market.boundFraction))}. It is re-run below with{" "}
+          {pct(new Dec(shared.report.market.boundFraction))}). It is re-run below with{" "}
           {snapshot?.mode ?? mode} data.
         </div>
       )}
 
+      <section className="intro">
+        <h1>Can this position be liquidated while the market is closed?</h1>
+        <p>
+          Phoenix&apos;s stock perps trade all weekend, but the stocks do not. Preflyt applies
+          Phoenix&apos;s closed-market rules and its own price history to your position: when it can
+          be liquidated, how, and how past weekends treated positions like it.
+        </p>
+      </section>
+
       {!snapshot ? (
-        <div className="panel">Loading Phoenix markets…</div>
+        <div className="card">Loading Phoenix markets…</div>
       ) : (
-        <div className="grid">
-          <div className="stack">
-            <MarketPanel
-              markets={snapshot.markets}
-              symbol={symbol}
-              onSymbol={chooseSymbol}
-              summary={summary}
-              mode={snapshot.mode}
-              now={at}
-            />
-            <section className="panel" aria-label="Your position">
-              <div className="segmented" role="group" aria-label="How to enter a position">
-                <button
-                  type="button"
-                  aria-pressed={tab === "manual"}
-                  onClick={() => setTab("manual")}
+        <>
+          {summary && calendar && (
+            <SessionClock calendar={calendar} summary={summary} at={at} mode={snapshot.mode} />
+          )}
+          <div className="workspace" style={{ marginTop: 20 }}>
+            <aside>
+              <MarketPicker
+                markets={snapshot.markets}
+                symbol={symbol}
+                onSymbol={(s) => {
+                  setSymbol(s);
+                  setDraft((d) => ({ ...d, entryPriceUsd: "" }));
+                }}
+                summary={summary}
+                mode={snapshot.mode}
+              />
+              <section className="card" aria-labelledby="position-title">
+                <p className="eyebrow" id="position-title">
+                  <b>02</b> Position
+                </p>
+                <div
+                  className="seg block"
+                  role="group"
+                  aria-label="How to enter a position"
+                  style={{ marginBottom: 16 }}
                 >
-                  Enter a position
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={tab === "wallet"}
-                  onClick={() => setTab("wallet")}
-                >
-                  Look up a wallet
-                </button>
-              </div>
-              {tab === "manual" ? (
-                <PositionForm
-                  draft={draft}
-                  onDraft={setDraft}
-                  errors={outcome && !outcome.ok ? outcome.errors : {}}
-                  maxLeverage={summary?.maxLeverage.toString() ?? null}
-                />
+                  <button
+                    type="button"
+                    aria-pressed={tab === "manual"}
+                    onClick={() => setTab("manual")}
+                  >
+                    Enter one
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={tab === "wallet"}
+                    onClick={() => setTab("wallet")}
+                  >
+                    From a wallet
+                  </button>
+                </div>
+                {tab === "manual" ? (
+                  <PositionForm
+                    draft={draft}
+                    onDraft={setDraft}
+                    errors={outcome && !outcome.ok ? outcome.errors : {}}
+                    summary={summary}
+                  />
+                ) : (
+                  <WalletLookup
+                    mode={snapshot.mode}
+                    equitySymbols={new Set(snapshot.markets.map((m) => m.symbol))}
+                    selected={walletPosition}
+                    onPick={(p) => {
+                      setWalletPosition(p);
+                      setSymbol(p.symbol);
+                    }}
+                  />
+                )}
+                {result && (
+                  <div
+                    style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid var(--rule)" }}
+                  >
+                    <ShareButton
+                      report={reportFor(symbol, result, snapshot.mode, snapshot.retrievedAt)}
+                    />
+                  </div>
+                )}
+              </section>
+            </aside>
+
+            <main>
+              {result ? (
+                <Verdict result={result} items={items} />
               ) : (
-                <WalletLookup
-                  mode={snapshot.mode}
-                  equitySymbols={new Set(snapshot.markets.map((m) => m.symbol))}
-                  selected={walletPosition}
-                  onPick={(p) => {
-                    setWalletPosition(p);
-                    setSymbol(p.symbol);
-                  }}
+                <section className="card">
+                  <p className="eyebrow">
+                    <b>03</b> Pre-flight check
+                  </p>
+                  <p className="muted" style={{ margin: 0 }}>
+                    {outcome && !outcome.ok && outcome.errors.market
+                      ? outcome.errors.market
+                      : tab === "wallet"
+                        ? "Look up a wallet to check its stock perp positions."
+                        : "Enter a position to run the check."}
+                  </p>
+                </section>
+              )}
+              {result && summary && <PriceExplorer result={result} summary={summary} />}
+              {summary && (
+                <History
+                  summary={summary}
+                  side={result?.position.side ?? draft.side}
+                  dataset={dataset}
+                  view={history}
+                  currentLeverage={tab === "manual" ? Number(draft.leverage) : null}
+                  onUseLeverage={
+                    tab === "manual"
+                      ? (l) => setDraft((d) => ({ ...d, leverage: String(l) }))
+                      : undefined
+                  }
                 />
               )}
-            </section>
-            {outcome?.ok && (
-              <ShareButton
-                report={reportFor(symbol, outcome.result, snapshot.mode, snapshot.retrievedAt)}
-              />
-            )}
-            {calendar && (
-              <Timeline calendar={toSessionCalendar(calendar)} now={at} mode={snapshot.mode} />
-            )}
+              {calendar && <Timeline calendar={calendar} now={at} mode={snapshot.mode} />}
+            </main>
           </div>
-
-          <div className="stack">
-            {outcome?.ok && summary ? (
-              <Verdict result={outcome.result} summary={summary} />
-            ) : (
-              <section className="panel">
-                {outcome && !outcome.ok && outcome.errors.market
-                  ? outcome.errors.market
-                  : tab === "wallet"
-                    ? "Look up a wallet to check its stock perp positions."
-                    : "Enter a position to see when it can be liquidated."}
-              </section>
-            )}
-            {summary && (
-              <History
-                summary={summary}
-                side={outcome?.ok ? outcome.result.position.side : draft.side}
-                check={
-                  outcome?.ok
-                    ? { adverseDistance: outcome.result.verdict.closure.adverseDistanceFraction }
-                    : null
-                }
-              />
-            )}
-          </div>
-        </div>
+        </>
       )}
 
       <footer className="footer">
-        Preflyt reads Phoenix&apos;s public API and never connects a wallet, signs or trades. It is
-        not financial advice: it shows Phoenix&apos;s rules and past counts, not forecasts. Open
-        source:{" "}
+        <span>
+          Read-only: Preflyt reads Phoenix&apos;s public API and never connects a wallet, signs or
+          trades. Not financial advice; rules and past counts, not forecasts.
+        </span>
         <a href="https://github.com/Krit-Jain/Preflyt" rel="noreferrer">
-          github.com/Krit-Jain/Preflyt
+          Source on GitHub
         </a>
-        .
       </footer>
     </div>
   );

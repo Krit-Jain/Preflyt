@@ -18,10 +18,10 @@ export function ShareButton({ report }: { report: ShareableReport }) {
   }
   return (
     <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-      <button className="button secondary" type="button" onClick={() => void share()}>
+      <button className="btn" type="button" onClick={() => void share()}>
         Copy link to this check
       </button>
-      <span className="small muted" aria-live="polite">
+      <span className="small faint" aria-live="polite">
         {copied
           ? "Link copied. It holds this position and the market data it used."
           : "The link holds the position; nothing is uploaded."}
