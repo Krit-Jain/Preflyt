@@ -2,6 +2,7 @@ import type { Candle, MarketStatsPoint } from "@preflyt/adapters";
 import {
   closedPeriodsBetween,
   observeClosure,
+  type ClosureRecord,
   type ObservationOptions,
   type SessionCalendar,
 } from "@preflyt/engine";
@@ -9,16 +10,7 @@ import {
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 
-/** A measured closure, stored as exact decimal strings. Fractions are derived on load. */
-export interface ClosureRecord {
-  readonly startUtc: string;
-  readonly reopenUtc: string;
-  readonly referenceUsd: string;
-  readonly lastInternalUsd: string;
-  readonly reopenUsd: string;
-  readonly markHighUsd: string;
-  readonly markLowUsd: string;
-}
+export type { ClosureRecord };
 
 export interface ExcludedClosure {
   readonly startUtc: string;

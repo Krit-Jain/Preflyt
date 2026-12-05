@@ -6,14 +6,19 @@
  */
 import { readFile, readdir, writeFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { Dec, integerLeverageGrid, survivableLeverage, type Side } from "@preflyt/engine";
-import type { ClosureRecord } from "./lib/closure-dataset.js";
+import {
+  Dec,
+  integerLeverageGrid,
+  observationFromRecord,
+  survivableLeverage,
+  type ClosureRecord,
+  type Side,
+} from "@preflyt/engine";
 import {
   anticipation,
   channelTable,
   gapsBeyondBand,
   quantile,
-  toObservation,
   type MarketHistory,
 } from "./lib/closure-study.js";
 
@@ -46,7 +51,7 @@ async function load(): Promise<{ markets: MarketHistory[]; retrievedAt: string }
         tierMaxLeverage: tier,
         maintenanceFraction: file.marketAtRetrieval.maintenanceFraction,
       },
-      closures: file.closures.map(toObservation),
+      closures: file.closures.map(observationFromRecord),
     });
   }
   return { markets, retrievedAt };

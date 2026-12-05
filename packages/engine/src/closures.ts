@@ -116,3 +116,38 @@ export function observeClosure(
     maxDownFraction: one.minus(markLowUsd.div(referenceUsd)),
   };
 }
+
+/** A measured closure as stored in the dataset: exact decimal strings, fractions left to derive. */
+export interface ClosureRecord {
+  readonly startUtc: string;
+  readonly reopenUtc: string;
+  readonly referenceUsd: string;
+  readonly lastInternalUsd: string;
+  readonly reopenUsd: string;
+  readonly markHighUsd: string;
+  readonly markLowUsd: string;
+}
+
+/** Rebuilds an observation from a stored record, with the same fractions observeClosure defines. */
+export function observationFromRecord(record: ClosureRecord): ClosureObservation {
+  const one = new Dec(1);
+  const referenceUsd = new Dec(record.referenceUsd);
+  const lastInternalUsd = new Dec(record.lastInternalUsd);
+  const reopenUsd = new Dec(record.reopenUsd);
+  const markHighUsd = new Dec(record.markHighUsd);
+  const markLowUsd = new Dec(record.markLowUsd);
+  return {
+    startUtc: new Date(record.startUtc),
+    reopenUtc: new Date(record.reopenUtc),
+    referenceUsd,
+    lastInternalUsd,
+    reopenUsd,
+    markHighUsd,
+    markLowUsd,
+    driftFraction: lastInternalUsd.div(referenceUsd).minus(one),
+    snapFraction: reopenUsd.div(lastInternalUsd).minus(one),
+    gapFraction: reopenUsd.div(referenceUsd).minus(one),
+    maxUpFraction: markHighUsd.div(referenceUsd).minus(one),
+    maxDownFraction: one.minus(markLowUsd.div(referenceUsd)),
+  };
+}

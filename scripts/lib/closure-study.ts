@@ -6,37 +6,12 @@ import {
   type LeverageRisk,
   type Side,
 } from "@preflyt/engine";
-import type { ClosureRecord } from "./closure-dataset.js";
 
 /** One market's dataset file, as written by build-closure-dataset. */
 export interface MarketHistory {
   readonly symbol: string;
   readonly risk: LeverageRisk & { readonly tierMaxLeverage: string };
   readonly closures: readonly ClosureObservation[];
-}
-
-/** Rebuilds the derived fractions from a stored record, exactly as observeClosure defines them. */
-export function toObservation(record: ClosureRecord): ClosureObservation {
-  const one = new Dec(1);
-  const referenceUsd = new Dec(record.referenceUsd);
-  const lastInternalUsd = new Dec(record.lastInternalUsd);
-  const reopenUsd = new Dec(record.reopenUsd);
-  const markHighUsd = new Dec(record.markHighUsd);
-  const markLowUsd = new Dec(record.markLowUsd);
-  return {
-    startUtc: new Date(record.startUtc),
-    reopenUtc: new Date(record.reopenUtc),
-    referenceUsd,
-    lastInternalUsd,
-    reopenUsd,
-    markHighUsd,
-    markLowUsd,
-    driftFraction: lastInternalUsd.div(referenceUsd).minus(one),
-    snapFraction: reopenUsd.div(lastInternalUsd).minus(one),
-    gapFraction: reopenUsd.div(referenceUsd).minus(one),
-    maxUpFraction: markHighUsd.div(referenceUsd).minus(one),
-    maxDownFraction: one.minus(markLowUsd.div(referenceUsd)),
-  };
 }
 
 /** Nearest-rank quantile: the smallest value with at least p of the sample at or below it. */

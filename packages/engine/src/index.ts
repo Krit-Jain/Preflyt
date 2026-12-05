@@ -38,8 +38,10 @@ export {
   type PositionVerdict,
 } from "./verdict.js";
 export {
+  observationFromRecord,
   observeClosure,
   type ClosureObservation,
+  type ClosureRecord,
   type IndexPoint,
   type MarkBar,
   type ObservationOptions,

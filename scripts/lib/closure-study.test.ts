@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { Dec } from "@preflyt/engine";
+import { Dec, observationFromRecord as toObservation } from "@preflyt/engine";
 import {
   anticipation,
   channelTable,
   gapsBeyondBand,
   quantile,
-  toObservation,
   type MarketHistory,
 } from "./closure-study.js";
 
@@ -31,7 +30,7 @@ const market: MarketHistory = {
   ],
 };
 
-describe("toObservation", () => {
+describe("observationFromRecord", () => {
   it("derives the same fractions observeClosure defines", () => {
     const o = market.closures[0];
     expect(o?.driftFraction.toString()).toBe("0.03");

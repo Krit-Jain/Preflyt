@@ -22,7 +22,7 @@
     "record:phoenix": "tsx scripts/record-phoenix.ts",
     "verdict": "tsx scripts/verdict.ts",
     "build:closures": "tsx scripts/build-closure-dataset.ts",
-    "study:closures": "tsx scripts/study-closures.ts"
+    "study:closures": "tsx scripts/study-closures.ts && prettier --write docs/research/phoenix-closed-market-study.md"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
