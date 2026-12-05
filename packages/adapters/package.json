@@ -1,0 +1,14 @@
+{
+  "name": "@preflyt/adapters",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Data access layer: Phoenix API clients and fixture loaders behind typed interfaces.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

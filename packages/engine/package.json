@@ -1,0 +1,14 @@
+{
+  "name": "@preflyt/engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pure domain logic: sessions, liquidation, exposure, gaps, survival and reports. No network, no UI.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}
