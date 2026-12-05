@@ -70,6 +70,8 @@ export const MarketViewSchema = z.object({
     .object({
       name: z.string().nullish(),
       assetClass: z.string().nullish(),
+      /** Phoenix's own tags, such as "featured" or "etf". */
+      classifications: z.array(z.string()).nullish(),
       earningsDatesV2: z.array(EarningsDateSchema).nullish(),
       calendar: MarketCalendarRefSchema.nullish(),
     })

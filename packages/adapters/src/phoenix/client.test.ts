@@ -40,6 +40,7 @@ describe("createPhoenixHttpClient", () => {
     expect(market.commodityMetadata?.lastKnownIndexPrice?.ui).toBe("133.660");
     expect(market.commodityMetadata?.markPriceBand?.min.ui).toBe("126.980");
     expect(market.metadata?.calendar?.id).toBe("us_equities_extended");
+    expect(market.metadata?.classifications).toEqual(["featured"]);
     expect(market.metadata?.earningsDatesV2?.[0]).toEqual({ date: "2027-02-24", time: "amc" });
   });
 
