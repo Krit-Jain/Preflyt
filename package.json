@@ -21,7 +21,8 @@
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
     "record:phoenix": "tsx scripts/record-phoenix.ts",
     "verdict": "tsx scripts/verdict.ts",
-    "build:closures": "tsx scripts/build-closure-dataset.ts"
+    "build:closures": "tsx scripts/build-closure-dataset.ts",
+    "study:closures": "tsx scripts/study-closures.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
