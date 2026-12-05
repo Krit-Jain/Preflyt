@@ -65,3 +65,21 @@ One entry per significant choice: what, why, and the alternatives considered.
 - **What:** `scripts/*.ts` run with `tsx`.
 - **Why:** Runs TypeScript directly, including workspace packages that export source.
 - **Alternatives:** compiling scripts with `tsc` first.
+
+## D-009 decimal.js for prices, margins and fractions
+
+- **What:** All engine arithmetic on money, prices and fractions uses `decimal.js`. Conversion to
+  `number` happens only at the display edge.
+- **Why:** Liquidation and band-edge comparisons must be exact. With floats, `0.1 + 0.2 !== 0.3`
+  can flip a verdict at the boundary. decimal.js is small, dependency-free and mature.
+- **Alternatives:** scaled `bigint` (manual scaling for every division); big.js (no `toFraction` or
+  rounding-mode controls we may need).
+
+## D-010 Luxon for time zones
+
+- **What:** Session logic converts Phoenix's ET wall-clock windows to UTC instants with Luxon in the
+  IANA zone `America/New_York`.
+- **Why:** Correct across DST changes (8 Mar and 1 Nov 2026) with a clear API. It uses the platform
+  `Intl` time-zone data, so there is no bundled tz database.
+- **Alternatives:** date-fns-tz (more manual wall-time handling); the Temporal API (not yet available
+  in every target browser without a large polyfill).
