@@ -31,6 +31,8 @@ export interface HistoryRow {
 
 export interface HistoryView {
   readonly retrievedAt: string;
+  /** The liquidation distance the counts were made for. */
+  readonly adverseDistance: Dec;
   readonly count: CrossingCount;
   readonly rows: readonly HistoryRow[];
 }
@@ -57,6 +59,7 @@ export function historyFor(dataset: ClosureDataset, side: Side, adverseDistance:
   });
   return {
     retrievedAt: dataset.source.retrievedAt,
+    adverseDistance,
     count: countCrossings(side, adverseDistance, observations),
     rows,
   };
