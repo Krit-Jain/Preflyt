@@ -54,3 +54,11 @@ export {
   type SurvivableLeverage,
   type SurvivableOptions,
 } from "./survival.js";
+export {
+  MAX_REPORT_FRAGMENT_LENGTH,
+  ReportFormatError,
+  decodeReport,
+  encodeReport,
+  type ReportMarketSnapshot,
+  type ShareableReport,
+} from "./report.js";
