@@ -1,7 +1,7 @@
 /**
  * Records Phoenix market session state across a closed period and its reopen.
  *
- *   pnpm record:phoenix                       # default markets, stops 90 min after reopen
+ *   pnpm record:phoenix                       # every equity and ETF perp, stops 90 min after reopen
  *   pnpm record:phoenix --symbols NVDA,TSLA --until 2026-12-07T02:30:00Z
  *
  * Writes one JSON line per market per poll to <out>/<SYMBOL>.jsonl. Polls every
@@ -15,12 +15,13 @@ import { parseArgs } from "node:util";
 import { ApiError, createPhoenixHttpClient } from "@preflyt/adapters";
 import { nextDelayMs, toSnapshotRow } from "./lib/market-snapshot.js";
 
-const DEFAULT_SYMBOLS = "NVDA,TSLA,AAPL,MSFT,AMZN,GOOGL,META,AMD,SPY,QQQ";
+/** Records every market whose Phoenix asset class is "equities" (stocks and ETFs). */
+const ALL_EQUITIES = "equities";
 const MINUTE_MS = 60_000;
 
 const { values } = parseArgs({
   options: {
-    symbols: { type: "string", default: DEFAULT_SYMBOLS },
+    symbols: { type: "string", default: ALL_EQUITIES },
     out: { type: "string" },
     interval: { type: "string", default: "300" },
     "burst-interval": { type: "string", default: "15" },
@@ -35,7 +36,9 @@ function positiveNumber(name: string, raw: string | undefined): number {
   return value;
 }
 
-const symbols = (values.symbols ?? DEFAULT_SYMBOLS).split(",").map((s) => s.trim().toUpperCase());
+const symbolArg = values.symbols ?? ALL_EQUITIES;
+const fixedSymbols =
+  symbolArg === ALL_EQUITIES ? null : symbolArg.split(",").map((s) => s.trim().toUpperCase());
 const timing = {
   baseIntervalMs: positiveNumber("interval", values.interval) * 1000,
   burstIntervalMs: positiveNumber("burst-interval", values["burst-interval"]) * 1000,
@@ -71,6 +74,11 @@ async function pollOnce(now: Date): Promise<Date[]> {
   const marketBySymbol = new Map(markets.map((m) => [m.symbol, m]));
   const statsBySymbol = new Map(stats.map((s) => [s.symbol, s]));
 
+  // The equity list is re-read every poll, so a market listed mid-weekend is picked up.
+  const symbols =
+    fixedSymbols ??
+    markets.filter((m) => m.metadata?.assetClass === ALL_EQUITIES).map((m) => m.symbol);
+
   const transitions: Date[] = [];
   let recorded = 0;
   let summary = "";
@@ -97,7 +105,7 @@ async function resolveStopTime(): Promise<Date> {
     if (Number.isNaN(until.getTime())) throw new Error("--until must be an ISO timestamp");
     return until;
   }
-  const next = await client.getNextTransition(symbols[0] ?? "NVDA");
+  const next = await client.getNextTransition(fixedSymbols?.[0] ?? "NVDA");
   return new Date(new Date(next.utcNextTransition).getTime() + 90 * MINUTE_MS);
 }
 
@@ -106,9 +114,11 @@ async function main(): Promise<void> {
   const stopAt = await resolveStopTime();
   await writeFile(
     join(outDir, "meta.json"),
-    `${JSON.stringify({ startedAt: startedAt.toISOString(), stopAt: stopAt.toISOString(), symbols, ...timing, source: "https://perp-api.phoenix.trade" }, null, 2)}\n`,
+    `${JSON.stringify({ startedAt: startedAt.toISOString(), stopAt: stopAt.toISOString(), symbols: fixedSymbols ?? ALL_EQUITIES, ...timing, source: "https://perp-api.phoenix.trade" }, null, 2)}\n`,
   );
-  console.log(`Recording ${symbols.join(", ")} to ${outDir} until ${stopAt.toISOString()}`);
+  console.log(
+    `Recording ${fixedSymbols?.join(", ") ?? "all equity and ETF perps"} to ${outDir} until ${stopAt.toISOString()}`,
+  );
 
   let transitions: Date[] = [];
   while (!stopping && Date.now() < stopAt.getTime()) {
