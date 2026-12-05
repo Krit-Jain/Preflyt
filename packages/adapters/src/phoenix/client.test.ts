@@ -128,10 +128,11 @@ describe("createPhoenixHttpClient", () => {
 
     expect(requested[0]).toBe(`https://perp-api.phoenix.trade/v1/view/trader/${SYSTEM_PROGRAM}`);
     expect(view?.positions.map((p) => [p.symbol, p.positionSize, p.liquidationPrice])).toEqual([
-      ["NVDA", "10", "127.04"],
-      ["TSLA-PERP", "-2.000000", "420.500000"],
+      ["NVDA", "10", "121.81"],
+      ["TSLA-PERP", "-2.000000", "463.880000"],
       ["AAPL", "0", "-1"],
-      ["SPY", "1.5", "-1"],
+      ["SPY", "1.5", "647.15"],
+      ["SOL", "3", "-1"],
     ]);
   });
 

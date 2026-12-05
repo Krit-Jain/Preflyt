@@ -97,22 +97,67 @@ export interface VenuePosition {
   readonly liquidationPriceUsd: string | null;
 }
 
+/** A position with the margin figures the account check needs. */
+export interface AccountPosition extends VenuePosition {
+  readonly positionValueUsd: string;
+  readonly maintenanceMarginUsd: string;
+  /** Phoenix's best stop-loss trigger price, or null when none is set. */
+  readonly stopLossPriceUsd: string | null;
+}
+
+/** A trader account's margin state as Phoenix reports it. */
+export interface VenueAccount {
+  /** Phoenix's own word: healthy, unhealthy, underwater or zeroCollateralNoPositions. */
+  readonly riskState: string;
+  readonly effectiveCollateralUsd: string;
+  readonly maintenanceMarginUsd: string;
+  readonly positions: readonly AccountPosition[];
+}
+
+function positivePrice(value: string | null | undefined): string | null {
+  if (value === null || value === undefined) return null;
+  const price = new Dec(value);
+  return price.gt(0) ? price.toString() : null;
+}
+
 /**
- * Open positions from a trader view. Symbols are matched to market symbols; the
- * published spec's example uses a "-PERP" suffix that market symbols do not have.
+ * Open positions and margin figures from a trader view. Symbols are matched to
+ * market symbols; the published spec's example uses a "-PERP" suffix that market
+ * symbols do not have.
  */
-export function toVenuePositions(view: TraderView): VenuePosition[] {
-  return view.positions
+export function toVenueAccount(view: TraderView): VenueAccount {
+  const positions = view.positions
     .filter((p) => !new Dec(p.positionSize).isZero())
-    .map((p) => {
+    .map((p): AccountPosition => {
       const size = new Dec(p.positionSize);
-      const liquidation = new Dec(p.liquidationPrice);
       return {
         symbol: p.symbol.replace(/-PERP$/, ""),
         side: size.isNeg() ? "short" : "long",
         sizeBase: size.abs().toString(),
         entryPriceUsd: new Dec(p.entryPrice).toString(),
-        liquidationPriceUsd: liquidation.gt(0) ? liquidation.toString() : null,
+        liquidationPriceUsd: positivePrice(p.liquidationPrice),
+        positionValueUsd: new Dec(p.positionValue).abs().toString(),
+        maintenanceMarginUsd: new Dec(p.maintenanceMargin).toString(),
+        stopLossPriceUsd: positivePrice(p.stopLossPrice),
       };
     });
+  return {
+    riskState: view.riskState,
+    effectiveCollateralUsd: new Dec(view.effectiveCollateral).toString(),
+    maintenanceMarginUsd: new Dec(view.maintenanceMargin).toString(),
+    positions,
+  };
+}
+
+/** The open positions alone, in the form a shared link can carry. */
+export function toVenuePositions(view: TraderView): VenuePosition[] {
+  return toVenueAccount(view).positions.map(
+    ({ symbol, side, sizeBase, entryPriceUsd, liquidationPriceUsd }) => ({
+      symbol,
+      side,
+      sizeBase,
+      entryPriceUsd,
+      liquidationPriceUsd,
+    }),
+  );
 }

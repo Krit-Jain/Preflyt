@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { createPhoenixHttpClient, type MarketCalendar } from "./client.js";
 import { MarketViewSchema, TraderViewSchema, type MarketView } from "./schemas.js";
-import { toMarketContext, toVenuePositions } from "./to-engine.js";
+import { toMarketContext, toVenueAccount, toVenuePositions } from "./to-engine.js";
 
 const dir = fileURLToPath(new URL("../../../../fixtures/phoenix/2026-12-05/", import.meta.url));
 const read = (name: string) => readFileSync(`${dir}${name}`, "utf8");
@@ -60,23 +60,49 @@ describe("toVenuePositions", () => {
         side: "long",
         sizeBase: "10",
         entryPriceUsd: "133.66",
-        liquidationPriceUsd: "127.04",
+        liquidationPriceUsd: "121.81",
       },
       {
         symbol: "TSLA",
         side: "short",
         sizeBase: "2",
         entryPriceUsd: "400",
-        liquidationPriceUsd: "420.5",
+        liquidationPriceUsd: "463.88",
       },
-      // Phoenix reports "-1": no boundary, and no modelled substitute.
       {
         symbol: "SPY",
         side: "long",
         sizeBase: "1.5",
         entryPriceUsd: "680.25",
+        liquidationPriceUsd: "647.15",
+      },
+      // Not a stock perp: the adapter keeps it; the app decides what to check. Phoenix
+      // reports "-1" (no boundary), which maps to null with no modelled substitute.
+      {
+        symbol: "SOL",
+        side: "long",
+        sizeBase: "3",
+        entryPriceUsd: "150",
         liquidationPriceUsd: null,
       },
+    ]);
+  });
+
+  it("keeps the account's margin figures and each position's stop loss", () => {
+    const account = toVenueAccount(view);
+    expect(account).toMatchObject({
+      riskState: "healthy",
+      effectiveCollateralUsd: "200",
+      maintenanceMarginUsd: "85.49",
+    });
+    expect(
+      account.positions.map((p) => [p.symbol, p.maintenanceMarginUsd, p.stopLossPriceUsd]),
+    ).toEqual([
+      ["NVDA", "33.39", "125.5"],
+      ["TSLA", "20.4", "420"],
+      // No stop-loss field at all is the same as none configured.
+      ["SPY", "27.2", null],
+      ["SOL", "4.5", null],
     ]);
   });
 });

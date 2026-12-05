@@ -1,19 +1,20 @@
 {
   "_label": "SYNTHETIC",
-  "_note": "Invented trader view in the shape of GET /v1/view/trader/{pubkey}. The live API returns numbers as {value, decimals, ui} objects (seen 6 Dec 2026); the published spec types them as strings, so both forms appear here. Not a recorded response and not a real account.",
+  "_note": "Invented trader view in the shape of GET /v1/view/trader/{pubkey}, built to be internally consistent with Phoenix's margin rules at the 5 Dec 2026 recorded marks (NVDA 133.55, TSLA 408.02, SPY 725.45): maintenance is 2.5% of notional (20x, 50% of initial), account maintenance is the sum of its positions', and each liquidation price is where effective collateral meets maintenance with the other positions held. The live API returns numbers as {value, decimals, ui} objects (seen 6 Dec 2026); the published spec types them as strings, so both forms appear here. Not a recorded response and not a real account.",
   "authority": "11111111111111111111111111111111",
   "slot": 477917668,
-  "effectiveCollateral": "500.000000",
-  "maintenanceMargin": "45.120000",
+  "effectiveCollateral": "200.000000",
+  "maintenanceMargin": "85.490000",
   "riskState": "healthy",
   "positions": [
     {
       "symbol": "NVDA",
       "positionSize": "10",
       "entryPrice": "133.66",
-      "positionValue": "1336.60",
-      "maintenanceMargin": "33.42",
-      "liquidationPrice": "127.04"
+      "positionValue": "1335.50",
+      "maintenanceMargin": "33.39",
+      "liquidationPrice": "121.81",
+      "stopLossPrice": "125.50"
     },
     {
       "symbol": "TSLA-PERP",
@@ -28,19 +29,24 @@
         "ui": "400.000000"
       },
       "positionValue": {
-        "value": 800000000,
+        "value": 816040000,
         "decimals": 6,
-        "ui": "800.000000"
+        "ui": "816.040000"
       },
       "maintenanceMargin": {
-        "value": 20000000,
+        "value": 20400000,
         "decimals": 6,
-        "ui": "20.000000"
+        "ui": "20.400000"
       },
       "liquidationPrice": {
-        "value": 420500000,
+        "value": 463880000,
         "decimals": 6,
-        "ui": "420.500000"
+        "ui": "463.880000"
+      },
+      "stopLossPrice": {
+        "value": 420000000,
+        "decimals": 6,
+        "ui": "420.000000"
       }
     },
     {
@@ -49,15 +55,25 @@
       "entryPrice": "0",
       "positionValue": "0",
       "maintenanceMargin": "0",
-      "liquidationPrice": "-1"
+      "liquidationPrice": "-1",
+      "stopLossPrice": null
     },
     {
       "symbol": "SPY",
       "positionSize": "1.5",
       "entryPrice": "680.25",
-      "positionValue": "1020.375",
-      "maintenanceMargin": "25.51",
-      "liquidationPrice": "-1"
+      "positionValue": "1088.18",
+      "maintenanceMargin": "27.20",
+      "liquidationPrice": "647.15"
+    },
+    {
+      "symbol": "SOL",
+      "positionSize": "3",
+      "entryPrice": "150.00",
+      "positionValue": "450.00",
+      "maintenanceMargin": "4.50",
+      "liquidationPrice": "-1",
+      "stopLossPrice": null
     }
   ]
 }

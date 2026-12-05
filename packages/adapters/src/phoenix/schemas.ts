@@ -189,6 +189,8 @@ const TraderPositionSchema = z.object({
   maintenanceMargin: ApiDecimalSchema,
   /** Estimated liquidation price; "-1" when Phoenix cannot compute a boundary. */
   liquidationPrice: ApiDecimalSchema,
+  /** Best stop-loss trigger price, if one is configured. */
+  stopLossPrice: ApiDecimalSchema.nullish(),
 });
 export type TraderPosition = z.infer<typeof TraderPositionSchema>;
 
