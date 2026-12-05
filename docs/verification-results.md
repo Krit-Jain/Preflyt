@@ -1,0 +1,100 @@
+# Gate V: verification results
+
+Run on **Saturday 5 Dec 2026**, during a live Phoenix closed period (all equity markets
+`afterHours`). No keys or authentication were used. Every endpoint below is a public `GET`. Raw
+responses are kept in `fixtures/phoenix/2026-12-05/`.
+
+Environment: Node 24.13, `@ellipsis-labs/rise` 0.13.0 on npm (inspected, not installed), API base
+`https://perp-api.phoenix.trade`, docs `https://docs.phoenix.trade/llms-full.txt` and the OpenAPI
+spec `https://docs.phoenix.trade/openapi/phoenix-public-api.json`.
+
+## Summary
+
+| #   | Check                                  | Result                           | Notes                                                                                                                                |
+| --- | -------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| V1  | Market params for an equity perp       | **Pass**                         | Leverage tiers, `riskFactors.maintenanceBps`, and the live closed-period band (`afterHoursRadius`, `markPriceBand`) are all returned |
+| V2  | Candles across a weekend               | **Pass**                         | Hourly and daily candles with trade **and mark** OHLC; weekend hours present. Real trading history starts June 2026 (see below)      |
+| V3  | Trader state by public address         | **Pass (schema)**                | `snapshot.subaccounts[].margin.positions[symbol].liquidationPrice` per the OpenAPI spec. Not yet run against a funded address        |
+| V4  | Rules confirmed in Phoenix docs        | **Pass, pending human sign-off** | Session window, band = 1/max leverage applied to mark, instant reopen snap, holiday calendar; see `phoenix-closed-market-rules.md`   |
+| V5  | Daily stock history, permitted source  | **Open (human)**                 | Phoenix's own history is short for some names; a licensed daily source is still needed for multi-year gaps                           |
+| V6  | No existing per-position session check | **Open (human)**                 | Public search found none on Phoenix; the human must check the Phoenix, Solflare and Phantom order forms                              |
+| —   | Browser CORS                           | **Pass**                         | `access-control-allow-origin: *` on GET and preflight; no proxy needed                                                               |
+
+## V1: market parameters
+
+`GET /v1/view/exchange/market/NVDA` (HTTP 200), relevant fields:
+
+```json
+{
+  "symbol": "NVDA",
+  "commodityMetadata": {
+    "isReopen": false,
+    "isAfterHours": true,
+    "status": "afterHours",
+    "afterHoursRadius": { "value": 6680, "decimals": 3, "ui": "6.680" },
+    "lastKnownIndexPrice": { "value": 133660, "decimals": 3, "ui": "133.660" },
+    "markPriceBand": { "min": { "ui": "126.980" }, "max": { "ui": "140.340" } },
+    "executionPriceBand": { "min": { "ui": "126.980" }, "max": { "ui": "140.340" } }
+  },
+  "metadata": {
+    "earningsDatesV2": [{ "date": "2027-02-24", "time": "amc" }],
+    "assetClass": "equities",
+    "calendar": { "id": "us_equities_extended", "nextMarketTransitionUtc": "2026-12-07T01:00:00Z" }
+  },
+  "leverageTiers": [{ "maxLeverage": 20.0, "maxSizeBaseLots": 31975443 }, "..."],
+  "riskFactors": {
+    "maintenanceBps": 5000,
+    "backstopBps": 2000,
+    "highRiskBps": 1000,
+    "cancelOrderBps": 7500
+  }
+}
+```
+
+- Radius / last index = 6.680 / 133.660 = 4.998%, which matches the documented 5% bound for 20x.
+- Across all 52 equity markets: `maintenanceBps` is 5000 for every one; first-tier max leverage is
+  20, 15, 10 or 5.
+- `GET /v1/view/exchange/markets` returns all 115 markets. All parse with our schemas once
+  `baseLotsDecimals` is allowed to be negative (it is for some crypto markets).
+- **Bonus:** `metadata.earningsDatesV2` provides earnings dates per market, so no separate earnings
+  source is needed for Phoenix-listed names.
+
+## V2: candles
+
+`GET /v1/candles/{symbol}?timeframe=1h&startTime=<ms>&endTime=<ms>` (HTTP 200) returns bars with
+`time, open, high, low, close, markOpen, markHigh, markLow, markClose, volume, volumeQuote,
+tradeCount`. A 10-day hourly request returned 240 bars, including weekend hours.
+
+Real history depth (first bar with `tradeCount > 0`, daily timeframe). Before that date the API pads
+with flat zero-volume bars, which must be excluded:
+
+| Market                | First traded day | Approx. weekends |
+| --------------------- | ---------------- | ---------------- |
+| NVDA, AAPL            | 2026-06-10       | 25               |
+| TSLA, GOOGL           | 2026-06-17       | 24               |
+| MSFT, AMZN, META, AMD | 2026-06-23       | 23               |
+| SPY, QQQ              | 2026-09-09       | 12               |
+
+## V3: trader state
+
+`GET /v1/trader/state/{authority_pubkey}` is public per the OpenAPI spec. The response
+`TraderStateSnapshotResponse` contains, per subaccount, `margin.positions[symbol]` with `positionValue,
+initialMargin, maintenanceMargin, liquidationPrice` (`"-1"` when no boundary can be computed). It has
+not been exercised against a funded account. Per AGENTS.md section 10, that needs the human's own
+address or none.
+
+## V4: rules
+
+Confirmed in the docs and, where possible, in live data. Full table with sources:
+`docs/phoenix-closed-market-rules.md`. **Change to the plan:** the liquidation formula in `PLAN.md` C2
+is replaced by Phoenix's documented one (maintenance = 50% of initial margin at tier max leverage).
+
+## Other findings
+
+- **Rate limits:** ten markets polled with 20 parallel requests every 8 s returned HTTP 429.
+  `GET /v1/markets/stats/latest` returns mark and oracle prices for all markets in one call; the
+  recorder uses that.
+- **Oracle during closure:** `oracle_price` in market stats is the internal impact-priced index while
+  closed (NVDA 5 Dec: oracle 132.51, mark 132.62, last external 133.66).
+- **SDK:** `@ellipsis-labs/rise` 0.13.0 exists. It is 14.6 MB unpacked and depends on `@solana/kit`,
+  `xstate` and `zustand`. See `DECISIONS.md` D-003.
