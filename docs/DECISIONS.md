@@ -27,7 +27,7 @@ One entry per significant choice: what, why, and the alternatives considered.
   The endpoints and fields used are the same ones the SDK wraps, as listed in the official OpenAPI
   spec.
 - **Alternatives:** the Rise SDK (heavier bundle, signing surface we must not use); raw `fetch` without
-  validation (violates AGENTS.md section 10).
+  validation (external data must be shape-checked before use).
 
 ## D-004 Liquidation price follows Phoenix's documented margin model
 
@@ -56,7 +56,7 @@ One entry per significant choice: what, why, and the alternatives considered.
 ## D-007 zod for external-data validation
 
 - **What:** zod 4 in `packages/adapters`.
-- **Why:** Shape-checks every external response (AGENTS.md section 10) and is the library Phoenix's
+- **Why:** Shape-checks every external response before use, and is the library Phoenix's
   own SDK uses for its route schemas.
 - **Alternatives:** hand-written guards (more code, weaker error paths).
 

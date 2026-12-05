@@ -16,8 +16,8 @@ spec `https://docs.phoenix.trade/openapi/phoenix-public-api.json`.
 | V2  | Candles across a weekend               | **Pass**                         | Hourly and daily candles with trade **and mark** OHLC; weekend hours present. Real trading history starts June 2026 (see below)      |
 | V3  | Trader state by public address         | **Pass (schema)**                | `snapshot.subaccounts[].margin.positions[symbol].liquidationPrice` per the OpenAPI spec. Not yet run against a funded address        |
 | V4  | Rules confirmed in Phoenix docs        | **Pass, pending human sign-off** | Session window, band = 1/max leverage applied to mark, instant reopen snap, holiday calendar; see `phoenix-closed-market-rules.md`   |
-| V5  | Daily stock history, permitted source  | **Open (human)**                 | Phoenix's own history is short for some names; a licensed daily source is still needed for multi-year gaps                           |
-| V6  | No existing per-position session check | **Open (human)**                 | Public search found none on Phoenix; the human must check the Phoenix, Solflare and Phantom order forms                              |
+| V5  | Daily stock history, permitted source  | **Open**                         | Phoenix's own history is short for some names; a licensed daily source is still needed for multi-year gaps                           |
+| V6  | No existing per-position session check | **Open**                         | Public search found none on Phoenix; the Phoenix, Solflare and Phantom order forms still need a manual check                         |
 | —   | Browser CORS                           | **Pass**                         | `access-control-allow-origin: *` on GET and preflight; no proxy needed                                                               |
 
 ## V1: market parameters
@@ -80,14 +80,14 @@ with flat zero-volume bars, which must be excluded:
 `GET /v1/trader/state/{authority_pubkey}` is public per the OpenAPI spec. The response
 `TraderStateSnapshotResponse` contains, per subaccount, `margin.positions[symbol]` with `positionValue,
 initialMargin, maintenanceMargin, liquidationPrice` (`"-1"` when no boundary can be computed). It has
-not been exercised against a funded account. Per AGENTS.md section 10, that needs the human's own
-address or none.
+not been exercised against a funded account. Testing it needs an address the
+maintainer owns; third-party wallets are never used.
 
 ## V4: rules
 
 Confirmed in the docs and, where possible, in live data. Full table with sources:
-`docs/phoenix-closed-market-rules.md`. **Change to the plan:** the liquidation formula in `PLAN.md` C2
-is replaced by Phoenix's documented one (maintenance = 50% of initial margin at tier max leverage).
+`docs/phoenix-closed-market-rules.md`. **Consequence:** Preflyt's liquidation formula uses Phoenix's documented margin model
+(maintenance = 50% of initial margin at tier max leverage), not a generic isolated-margin formula.
 
 ## Other findings
 

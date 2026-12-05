@@ -53,5 +53,4 @@ so it cannot be liquidated during the closed period, only at the reopen snap. A 
 weekend. The crossover is `1/ℓ = 1 − (1 − b)(1 − f/L)`, which is **13.56x for longs** and, from
 `1/ℓ = (1 + b)(1 + f/L) − 1`, **13.11x for shorts**.
 
-This supersedes the formula in `docs/PLAN.md` C2, which used a standalone maintenance-margin rate.
-Phoenix has none: maintenance is a fraction of initial margin. See `docs/DECISIONS.md` D-004.
+Phoenix has no standalone maintenance-margin rate: maintenance is a fraction of initial margin. See `docs/DECISIONS.md` D-004.

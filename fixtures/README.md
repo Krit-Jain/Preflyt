@@ -1,7 +1,13 @@
 # Fixtures
 
 Every file here is data the app or tests can run on without a network connection. Each entry states
-where it came from, when, and its provenance label (see `docs/PLAN.md` B2).
+where it came from, when, and its provenance label:
+
+- `LIVE`: fetched from Phoenix just now, with the fetch time.
+- `RECORDED`: a saved Phoenix response, with its capture time.
+- `MODELLED`: computed by Preflyt's formulas, with the assumptions shown.
+- `HISTORICAL`: a count over past data, with source, range and sample size.
+- `SYNTHETIC`: invented example data, never presented as real.
 
 | Path                                           | Label      | Source                                                                  | Captured                                     |
 | ---------------------------------------------- | ---------- | ----------------------------------------------------------------------- | -------------------------------------------- |
