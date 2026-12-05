@@ -10,6 +10,7 @@ where it came from, when, and its provenance label (see `docs/PLAN.md` B2).
 | `phoenix/2026-12-05/market-calendar-NVDA.json` | `RECORDED` | `GET /v1/market/NVDA/market-calendar` (calendar `us_equities_extended`) | 2026-12-05                                   |
 | `phoenix/2026-12-05/next-transition-NVDA.json` | `RECORDED` | `GET /v1/market/NVDA/next-market-calendar-transition`                   | 2026-12-05                                   |
 | `phoenix/2026-12-05/candles-1h-NVDA.json`      | `RECORDED` | `GET /v1/candles/NVDA?timeframe=1h`, last 6 bars only                   | 2026-12-05                                   |
+| `phoenix/2026-12-05/markets-stats-latest.json` | `RECORDED` | `GET /v1/markets/stats/latest` (all markets)                            | 2026-12-05                                   |
 
 ## Rules
 

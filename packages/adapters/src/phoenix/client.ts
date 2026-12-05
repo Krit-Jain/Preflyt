@@ -4,12 +4,14 @@ import {
   CandleListSchema,
   MarketCalendarResponseSchema,
   MarketListSchema,
+  MarketStatsListSchema,
   MarketViewSchema,
   MarkPriceSchema,
   NextTransitionSchema,
   TraderStateSchema,
   type CalendarDocument,
   type Candle,
+  type MarketStats,
   type MarketView,
   type MarkPrice,
   type NextTransition,
@@ -41,6 +43,8 @@ export interface PhoenixClient {
   listMarkets(): Promise<MarketView[]>;
   getMarket(symbol: string): Promise<MarketView>;
   getMarkPrice(symbol: string): Promise<MarkPrice>;
+  /** Latest stats for every market in one request; prefer it to per-market polling. */
+  listLatestMarketStats(): Promise<MarketStats[]>;
   getCandles(query: CandleQuery): Promise<Candle[]>;
   getMarketCalendar(symbol: string): Promise<MarketCalendar>;
   getNextTransition(symbol: string): Promise<NextTransition>;
@@ -72,6 +76,9 @@ export function createPhoenixHttpClient(options: Partial<HttpOptions> = {}): Pho
 
     getMarkPrice: (symbol) =>
       getJson(`/v1/market/${assertSymbol(symbol)}/mark-price`, MarkPriceSchema),
+
+    listLatestMarketStats: async () =>
+      (await getJson("/v1/markets/stats/latest", MarketStatsListSchema)).markets,
 
     getCandles: ({ symbol, timeframe, startTimeMs, endTimeMs, limit }) => {
       const params = new URLSearchParams({

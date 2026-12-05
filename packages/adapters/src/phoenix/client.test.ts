@@ -83,6 +83,18 @@ describe("createPhoenixHttpClient", () => {
     expect((await client.getMarkPrice("NVDA")).markPrice.price).toBeGreaterThan(0);
   });
 
+  it("lists latest stats for every market in one request", async () => {
+    const { fetchImpl, requested } = fakeFetch({
+      "/v1/markets/stats/latest": fixture("markets-stats-latest.json"),
+    });
+    const stats = await createPhoenixHttpClient({ fetch: fetchImpl }).listLatestMarketStats();
+
+    expect(requested).toHaveLength(1);
+    const nvda = stats.find((s) => s.symbol === "NVDA");
+    expect(nvda?.mark_price).toBeGreaterThan(0);
+    expect(nvda?.oracle_price).toBeGreaterThan(0);
+  });
+
   it("rejects malformed symbols and public keys before any request", async () => {
     const { fetchImpl, requested } = fakeFetch({});
     const client = createPhoenixHttpClient({ fetch: fetchImpl });

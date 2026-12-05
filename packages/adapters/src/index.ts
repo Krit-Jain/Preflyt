@@ -10,6 +10,7 @@ export {
 export type {
   CalendarDocument,
   Candle,
+  MarketStats,
   MarketView,
   MarkPrice,
   NextTransition,

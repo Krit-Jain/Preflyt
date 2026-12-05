@@ -58,7 +58,8 @@ const MarketCalendarRefSchema = z.object({
 export const MarketViewSchema = z.object({
   symbol: z.string(),
   marketStatus: z.string(),
-  baseLotsDecimals: z.number().int().nonnegative(),
+  // Negative for some markets (e.g. kPEPE), where one lot is many base units.
+  baseLotsDecimals: z.number().int(),
   takerFee: z.number().nonnegative(),
   makerFee: z.number(),
   isolatedOnly: z.boolean(),
@@ -84,6 +85,21 @@ export const MarkPriceSchema = z.object({
   markPrice: z.object({ price: z.number(), slot: z.number().int() }),
 });
 export type MarkPrice = z.infer<typeof MarkPriceSchema>;
+
+/**
+ * Latest per-market stats. During a closed period `oracle_price` is Phoenix's
+ * internal impact-priced index, not an external feed.
+ */
+export const MarketStatsSchema = z.object({
+  symbol: z.string(),
+  timestamp_ms: z.string().regex(/^\d+$/),
+  mark_price: z.number(),
+  oracle_price: z.number(),
+  prev_day_mark_price: z.number().nullish(),
+  open_interest: z.number().nullish(),
+});
+export type MarketStats = z.infer<typeof MarketStatsSchema>;
+export const MarketStatsListSchema = z.object({ markets: z.array(MarketStatsSchema) });
 
 /** One OHLCV bar. `time` is the bar open in Unix milliseconds. `mark*` are mark-price OHLC. */
 export const CandleSchema = z.object({
