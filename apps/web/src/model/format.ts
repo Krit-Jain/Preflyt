@@ -9,6 +9,14 @@ export function usd(value: Dec): string {
   })}`;
 }
 
+/** Large totals: "$7.80M", "$41.7k"; below $1 000 as usd(). */
+export function usdShort(value: Dec): string {
+  const abs = value.abs();
+  if (abs.gte(1_000_000)) return `$${value.div(1_000_000).toFixed(2)}M`;
+  if (abs.gte(1_000)) return `$${value.div(1_000).toFixed(1)}k`;
+  return usd(value);
+}
+
 export function pct(fraction: Dec, digits = 2): string {
   return `${fraction.times(100).toFixed(digits)}%`;
 }

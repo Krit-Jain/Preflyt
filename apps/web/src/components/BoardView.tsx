@@ -7,6 +7,7 @@ import { pct, usd } from "../model/format.js";
 import { Dec } from "@preflyt/engine";
 import { IMPACT } from "../data/impact.js";
 import { pricePull, type PricePull } from "../model/pull.js";
+import { ExchangeCard } from "./ExchangeCard.js";
 import { Label } from "./Label.js";
 import { useAllBooks } from "./useAllBooks.js";
 
@@ -242,6 +243,8 @@ export function BoardView({ snapshot, at, onOpen }: Props) {
           </table>
         </div>
       </section>
+
+      <ExchangeCard />
     </>
   );
 }

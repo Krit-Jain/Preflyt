@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { Dec } from "@preflyt/engine";
-import { duration, etTime, pct, until, usd } from "./format.js";
+import { duration, etTime, pct, until, usd, usdShort } from "./format.js";
 
 describe("format", () => {
+  it("shortens large totals", () => {
+    expect(usdShort(new Dec("7798791.47"))).toBe("$7.80M");
+    expect(usdShort(new Dec("41712"))).toBe("$41.7k");
+    expect(usdShort(new Dec("2.17"))).toBe("$2.17");
+  });
+
   it("rounds only for display", () => {
     expect(usd(new Dec("130.232820512"))).toBe("$130.23");
     expect(usd(new Dec("1336.6"))).toBe("$1,336.60");
