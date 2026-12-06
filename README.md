@@ -50,16 +50,26 @@ closures across 47 markets, from Phoenix's public price history
 ## What it does
 
 - **Verdict per position:** _exposed during the closed period_, _exposed at the reopen only_,
-  _exposed continuously_ (external prices live), or _already liquidatable_.
-- **Session timeline** from Phoenix's own calendar, including holidays, early closes and DST.
-- **Liquidation price** modelled from Phoenix's documented margin rules for a typed position, or
-  Phoenix's own estimate for a public address. Address mode reads positions from Phoenix's
-  documented trader view; a real open position has not been checked yet (see `docs/UNVERIFIED.md`).
+  _exposed continuously_ (external prices live), or _already liquidatable_, with a checklist that
+  includes the position's stop loss against the bounds.
+- **Whole accounts from a wallet address:** every cross-margin account and isolated subaccount read
+  from Phoenix's trader state. Each account is stressed with every stock position at its worst
+  bound at once, and **replayed over every past closure**: each closure's real moves applied to all
+  positions together, through Phoenix's tiers (liquidatable, backstop takeover, ADL-eligible), while
+  closed and at the reopen.
+- **Where the weekend price is heading:** while closed, Phoenix moves each stock's price toward a
+  target set by a $1,000 trade on its own public order book. Preflyt applies that documented formula
+  to the live book, at the speed it measured (a 30-minute time constant, against 60 documented), and
+  shows the pull, the price in 30 and 60 minutes if the book holds, and whether the pull reaches the
+  position's liquidation price.
+- **All markets:** every stock perp's price inside its bounds, its live book pull, and how often past
+  reopens landed nearer Phoenix's weekend price than Friday's close (539 of 788).
+- **Phoenix rule check:** live bounds against the documented rule, and Phoenix's holiday calendar
+  against NYSE's schedule.
 - **Crossover leverage:** the single number above which a position can be liquidated while the
   market is closed. For NVDA (20x tier, 5% band) it is **13.56x for longs and 13.11x for shorts**.
 - **Closure history:** of the past N closures of that market, how many would have crossed your
-  liquidation price, and through which channel, from Phoenix's own price history. The engine and the
-  dataset are complete, and the web app shows it per position.
+  liquidation price, and through which channel, from Phoenix's own price history.
 - **Provenance on every number:** `LIVE`, `RECORDED`, `MODELLED`, `HISTORICAL` or `SYNTHETIC`.
 
 It is not a trading tool. It holds no keys, signs nothing and gives no advice.
@@ -215,15 +225,17 @@ already past their liquidation price. Expected values are worked out by hand in 
 
 ## Documentation
 
-| Document                                                                                       | Contents                                               |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| [`docs/phoenix-closed-market-rules.md`](docs/phoenix-closed-market-rules.md)                   | The Phoenix rules applied, with sources                |
-| [`docs/verification-results.md`](docs/verification-results.md)                                 | API and docs verification, with requests and responses |
-| [`docs/research/phoenix-closed-market-study.md`](docs/research/phoenix-closed-market-study.md) | Every past Phoenix equity closure, measured            |
-| [`fixtures/README.md`](fixtures/README.md)                                                     | Every data file, its source and its label              |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md)                                                       | Architecture and dependency decisions                  |
-| [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md)                                                   | What Preflyt does not do                               |
-| [`docs/UNVERIFIED.md`](docs/UNVERIFIED.md)                                                     | Open questions and how they will be checked            |
+| Document                                                                                       | Contents                                                     |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| [`docs/phoenix-closed-market-rules.md`](docs/phoenix-closed-market-rules.md)                   | The Phoenix rules applied, with sources                      |
+| [`docs/verification-results.md`](docs/verification-results.md)                                 | API and docs verification, with requests and responses       |
+| [`docs/research/phoenix-closed-market-study.md`](docs/research/phoenix-closed-market-study.md) | Every past Phoenix equity closure, measured                  |
+| [`docs/research/phoenix-impact-pricing.md`](docs/research/phoenix-impact-pricing.md)           | How Phoenix's closed-market price follows its book, measured |
+| [`docs/research/phoenix-findings.md`](docs/research/phoenix-findings.md)                       | Where Phoenix's live data and docs differ                    |
+| [`fixtures/README.md`](fixtures/README.md)                                                     | Every data file, its source and its label                    |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md)                                                       | Architecture and dependency decisions                        |
+| [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md)                                                   | What Preflyt does not do                                     |
+| [`docs/UNVERIFIED.md`](docs/UNVERIFIED.md)                                                     | Open questions and how they will be checked                  |
 
 ## License
 

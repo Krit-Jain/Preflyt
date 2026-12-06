@@ -34,3 +34,13 @@ Plain statements of what Preflyt does not do. Kept current at every gate.
   without closed-market bounds (crypto, for example) are held at today's price.
 - **Stop status not interpreted.** Phoenix does not document the values of a stop trigger's
   `status`, so every stop listed for a position is treated as set.
+
+- **The replay is a historical simulation, not a forecast.** It applies each past closure's measured
+  moves to today's positions. The worst mark of each position during a closure need not have
+  coincided, so the closed-period result is an upper bound. Funding, fees, resting orders and
+  liquidation partial fills are not modelled, and backstop and high-risk thresholds are read as
+  fractions of initial margin (see UNVERIFIED U11). Fewer than 20 closures are flagged.
+- **The weekend price model assumes the book holds still.** It shows where Phoenix's index is being
+  pulled under its documented formula at the measured speed. Books change, and the mark used for
+  liquidation is a median that leans on this index and the book; it is not modelled separately.
+  Order books are read live only, so this part is absent in offline mode.

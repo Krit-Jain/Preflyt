@@ -159,3 +159,33 @@ One entry per significant choice: what, why, and the alternatives considered.
   (docs/research/phoenix-findings.md). Phoenix's weekend price is also useful on its own: across 788
   past closures the reopen landed nearer to it than to Friday's close 539 times.
 - **Alternatives:** keep findings in a report only (stale as soon as Phoenix changes a value).
+
+## D-018 Replay accounts over every past closure, through Phoenix's risk tiers
+
+- **What:** Each margin account is replayed over every past closure that priced all of its stock
+  positions: that closure's worst mark against each position (held to today's bounds) and then its
+  reopen gap, applied to all positions together from today's band centre. The outcome is Phoenix's
+  tier: above maintenance, liquidatable, backstop, high risk (ADL-eligible) or no collateral left.
+  Thresholds come from each market's published `riskFactors`.
+- **Why:** The worst-bound stress says what the rules allow; the replay says what Phoenix's own
+  history did. Keeping each closure's moves together keeps the correlation between stocks (one bad
+  weekend for every chip stock) without a model of it. Tiers beyond liquidation matter because a
+  reopen gap can skip past them in one step, and the high-risk tier is where profitable traders on
+  the other side can be auto-deleveraged.
+- **Alternatives:** a parametric model of joint moves (assumes a distribution Phoenix's 26 closures
+  cannot support); per-position counts only (misses shared collateral).
+
+## D-019 Model Phoenix's closed-market price from its order book
+
+- **What:** Phoenix's documented impact pricing (target from a $1 000 fill against its book, a
+  continuous EMA toward it, held to the bounds) is implemented in the engine and applied to the
+  live book: where the weekend price is being pulled, where it would be in 30 and 60 minutes if the
+  book held, and whether that pull reaches a position's liquidation price. The time constant is the
+  one measured by `pnpm study:impact` from a recording of all 52 books; the documented default is
+  shown beside it.
+- **Why:** While closed, the liquidation-relevant price is made on Phoenix's own book, which is
+  public. The recording showed the documented formula explains the moves almost exactly
+  (correlation about 0.99) at a 30-minute time constant rather than the documented 60.
+- **Alternatives:** documented constant only (predicts half the observed speed); no model (leaves the
+  most predictable part of the weekend unused). Books are read live only; they are not part of the
+  offline recording.

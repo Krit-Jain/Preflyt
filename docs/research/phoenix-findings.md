@@ -43,7 +43,17 @@ Each finding gives the evidence and how to reproduce it. Preflyt shows the first
   live API returns `{value, decimals, ui}` objects.
 - The spec's examples use `NVDA-PERP`-style symbols; live responses use `NVDA`.
 
-## 5. What held exactly
+## 5. The closed-market price moves about twice as fast as documented
+
+Phoenix documents a default 1-hour time constant for the EMA that moves a closed market's index
+toward its order-book target. A recording of all 52 stock perps' order books with their index
+prices on 6 Dec 2026 fits the documented formula closely (correlation about 0.99 between predicted
+and observed moves) but at a time constant of about 30 minutes. The method and every number are in
+`docs/research/phoenix-impact-pricing.md`, reproducible with `pnpm record:books` and
+`pnpm study:impact`. If 30 minutes is the configured value, the docs could say so; it changes how
+fast a closed-market price can reach a liquidation price.
+
+## 6. What held exactly
 
 - Every five minutes through the 5 Dec closure, each equity market's mark stayed inside its published
   `markPriceBand` (no exceptions across 52 markets).
