@@ -272,3 +272,6 @@ tr.current td:first-child {
   font: 11px var(--mono);
   fill: var(--ink-3);
 }
+.books-bar {
+  margin: 0 0 12px;
+}

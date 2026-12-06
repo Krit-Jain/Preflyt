@@ -4,7 +4,11 @@ import { loadAllClosureDatasets } from "../data/history.js";
 import { boardRows, weekendTrack, type BoardRow, type WeekendTrack } from "../model/board.js";
 import type { ClosureDataset } from "../model/history.js";
 import { pct, usd } from "../model/format.js";
+import { Dec } from "@preflyt/engine";
+import { IMPACT } from "../data/impact.js";
+import { pricePull, type PricePull } from "../model/pull.js";
 import { Label } from "./Label.js";
+import { useAllBooks } from "./useAllBooks.js";
 
 interface Props {
   readonly snapshot: MarketSnapshot;
@@ -27,6 +31,28 @@ function BoundBar({ row }: { row: BoardRow }) {
       <line x1="50" x2="50" y1="1" y2="11" className="centre" />
       <circle cx={x * 100} cy="6" r="3.2" className={pinned ? "dot pinned" : "dot"} />
     </svg>
+  );
+}
+
+// Pulls under 0.05% are within a few ticks of the price: shown as no pull.
+const STILL = new Dec("0.0005");
+
+function boundedPull(pull: PricePull): Dec {
+  return pull.boundedTargetUsd.div(pull.oracleUsd).minus(1);
+}
+
+function PullCell({ pull }: { pull: PricePull | undefined }) {
+  if (!pull) return <span className="faint">…</span>;
+  const f = boundedPull(pull);
+  return (
+    <span title={`Pulled toward ${usd(pull.boundedTargetUsd)} by Phoenix's impact pricing`}>
+      {f.abs().lt(STILL) ? "–" : `${f.gt(0) ? "↑ +" : "↓ "}${pct(f)}`}
+      {pull.thinSide && (
+        <span className="flag" title="A side of the book cannot fill the trade that sets the price">
+          {pull.thinSide === "both" ? "empty" : `no ${pull.thinSide}`}
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -58,6 +84,28 @@ export function BoardView({ snapshot, at, onOpen }: Props) {
   const tracks = new Map(datasets?.map((d) => [d.symbol, weekendTrack(d)]));
   const total = sum([...tracks.values()]);
   const mode = snapshot.mode;
+  const [readBooks, setReadBooks] = useState(false);
+  const canReadBooks = closed && mode === "LIVE";
+  const all = useAllBooks(
+    rows.map((r) => r.symbol),
+    readBooks && canReadBooks,
+  );
+  const pulls = new Map<string, PricePull>();
+  for (const r of rows) {
+    const book = all.books.get(r.symbol);
+    const oracle = snapshot.stats.get(r.symbol)?.oracle_price;
+    if (!book || oracle === undefined) continue;
+    const band = {
+      minUsd: r.referenceUsd.times(new Dec(1).minus(r.boundFraction)),
+      maxUsd: r.referenceUsd.times(new Dec(1).plus(r.boundFraction)),
+    };
+    pulls.set(r.symbol, pricePull(book, new Dec(oracle), band, IMPACT, []));
+  }
+  const pulled = [...pulls.values()];
+  const upCount = pulled.filter((p) => boundedPull(p).gt(STILL)).length;
+  const downCount = pulled.filter((p) => boundedPull(p).lt(STILL.neg())).length;
+  const thinCount = pulled.filter((p) => p.thinSide !== null).length;
+  const notional = IMPACT.notionalUsd.toLocaleString("en-US");
 
   return (
     <>
@@ -94,6 +142,25 @@ export function BoardView({ snapshot, at, onOpen }: Props) {
             ? "Each stock's price on Phoenix against its last real-market price, inside the bounds the mark cannot leave until the reopen. Sorted by how much of the bound is used. Choose a row to check a position."
             : "The market is open, so prices follow the real market. Bounds shown are Phoenix's documented rule around today's price."}
         </p>
+        {canReadBooks && (
+          <div className="books-bar">
+            {!readBooks ? (
+              <button className="btn" type="button" onClick={() => setReadBooks(true)}>
+                Read all {rows.length} order books (about a minute)
+              </button>
+            ) : (
+              <p className="small" style={{ margin: 0 }} aria-live="polite">
+                {all.running ? `Reading order books: ${all.done} of ${all.total}. ` : ""}
+                Phoenix&apos;s books are pulling <strong className="num">{upCount}</strong> up and{" "}
+                <strong className="num">{downCount}</strong> down by more than 0.05%
+                {thinCount > 0
+                  ? `; ${thinCount} have a side too thin for the $${notional} trade that sets the price`
+                  : ""}
+                . <Label kind="LIVE" /> <Label kind="MODELLED" />
+              </p>
+            )}
+          </div>
+        )}
         <div className="table-scroll">
           <table className="board">
             <thead>
@@ -104,6 +171,11 @@ export function BoardView({ snapshot, at, onOpen }: Props) {
                 <th className="r">Move</th>
                 <th>Inside the bounds</th>
                 <th className="r">Bound</th>
+                {readBooks && canReadBooks && (
+                  <th className="r">
+                    Book pull <Label kind="MODELLED" />
+                  </th>
+                )}
                 <th className="r">
                   Reopened nearer Phoenix <Label kind="HISTORICAL" />
                 </th>
@@ -148,6 +220,11 @@ export function BoardView({ snapshot, at, onOpen }: Props) {
                         </span>
                       )}
                     </td>
+                    {readBooks && canReadBooks && (
+                      <td className="r num">
+                        <PullCell pull={pulls.get(r.symbol)} />
+                      </td>
+                    )}
                     <td className="r num">
                       {t && t.sampleSize > 0
                         ? `${String(t.closerToWeekend)} of ${String(t.sampleSize)}`
