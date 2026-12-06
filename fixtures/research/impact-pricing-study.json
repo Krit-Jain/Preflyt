@@ -2,9 +2,9 @@
   "label": "MODELLED",
   "recording": {
     "firstUtc": "2026-12-06T12:42:21.471Z",
-    "lastUtc": "2026-12-06T12:55:06.702Z",
+    "lastUtc": "2026-12-06T21:07:52.880Z",
     "markets": 52,
-    "steps": 468
+    "steps": 18148
   },
   "documented": {
     "_label": "RECORDED",
@@ -19,36 +19,40 @@
   "fit": {
     "timeConstantMs": 1800000,
     "fullSampleTimeConstantMs": 1800000,
-    "trainSteps": 234,
-    "correlation": 0.9902807274677986,
-    "slopeAtDocumented": 1.974877994540596,
-    "perMarketMedianMs": null,
-    "perMarketCount": 0
+    "trainSteps": 9074,
+    "correlation": 0.970652511572219,
+    "slopeAtDocumented": 1.9482748775947256,
+    "perMarketMedianMs": 1860000,
+    "perMarketQuartilesMs": [
+      1800000,
+      1860000
+    ],
+    "perMarketCount": 49
   },
   "horizons": [
     {
       "horizonMs": 900000,
-      "n": 0,
-      "modelMaeFraction": null,
-      "holdMaeFraction": null,
-      "directionHits": 0,
-      "directionN": 0
+      "n": 8657,
+      "modelMaeFraction": 0.00026763146976534706,
+      "holdMaeFraction": 0.000529777957806395,
+      "directionHits": 5111,
+      "directionN": 6032
     },
     {
       "horizonMs": 1800000,
-      "n": 0,
-      "modelMaeFraction": null,
-      "holdMaeFraction": null,
-      "directionHits": 0,
-      "directionN": 0
+      "n": 8242,
+      "modelMaeFraction": 0.0006638274350237337,
+      "holdMaeFraction": 0.0010277077447688678,
+      "directionHits": 5029,
+      "directionN": 6659
     },
     {
       "horizonMs": 3600000,
-      "n": 0,
-      "modelMaeFraction": null,
-      "holdMaeFraction": null,
-      "directionHits": 0,
-      "directionN": 0
+      "n": 7149,
+      "modelMaeFraction": 0.0014566386922747353,
+      "holdMaeFraction": 0.0018965157319918305,
+      "directionHits": 4271,
+      "directionN": 6313
     }
   ]
 }

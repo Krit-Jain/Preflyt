@@ -46,9 +46,11 @@ Each finding gives the evidence and how to reproduce it. Preflyt shows the first
 ## 5. The closed-market price moves about twice as fast as documented
 
 Phoenix documents a default 1-hour time constant for the EMA that moves a closed market's index
-toward its order-book target. A recording of all 52 stock perps' order books with their index
-prices on 6 Dec 2026 fits the documented formula closely (correlation about 0.99 between predicted
-and observed moves) but at a time constant of about 30 minutes. The method and every number are in
+toward its order-book target. An eight-hour recording of all 52 stock perps' order books with their
+index prices on 6 Dec 2026 fits the documented formula closely (correlation 0.97 between predicted
+and observed moves over about 18 000 moves) but at a time constant of 30 minutes, and the same 30
+minutes holds market by market (the middle half of 49 per-market fits lies between 30 and 31
+minutes). The method and every number are in
 `docs/research/phoenix-impact-pricing.md`, reproducible with `pnpm record:books` and
 `pnpm study:impact`. If 30 minutes is the configured value, the docs could say so; it changes how
 fast a closed-market price can reach a liquidation price.

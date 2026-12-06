@@ -165,8 +165,8 @@ export function PricePull({ source, summary, oracleUsd, book, position }: Props)
         </a>{" "}
         at the speed we measured: a {Math.round(IMPACT.timeConstantMs / MIN)}-minute time constant,
         where Phoenix documents {Math.round(IMPACT.documentedTimeConstantMs / MIN)} minutes as its
-        default. Over {IMPACT.measured.steps} short recorded steps, each from one reading of the
-        book to the next, the formula&apos;s moves correlate{" "}
+        default. Over {IMPACT.measured.steps.toLocaleString("en-US")} short recorded steps, each
+        from one reading of the book to the next, the formula&apos;s moves correlate{" "}
         {IMPACT.measured.correlation.toFixed(2)} with what happened (
         <a href={STUDY_URL} rel="noreferrer">
           the study
