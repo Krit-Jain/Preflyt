@@ -6,7 +6,10 @@ import { buildCheck } from "../model/check.js";
 import type { ItemStatus } from "../model/checklist.js";
 import { usd } from "../model/format.js";
 import { marketSummary } from "../model/market.js";
+import { replayVenueAccount } from "../model/replay.js";
 import { Label } from "./Label.js";
+import { ReplayStrip } from "./ReplayStrip.js";
+import { useScenarios } from "./useScenarios.js";
 import { StatusMark } from "./Verdict.js";
 
 interface Props {
@@ -41,6 +44,9 @@ export function AccountPanel({ account, snapshot, at, source, selected, onPick }
     if (summary) bands.set(p.symbol, summary);
   }
   const stress = stressAtBounds(account, bands);
+  const scenarios = useScenarios();
+  const replay =
+    scenarios === "loading" ? "loading" : replayVenueAccount(account, snapshot, scenarios, at);
   const stockPositions = account.positions.filter((p) => bands.has(p.symbol));
   const cross = account.subaccountIndex === 0;
 
@@ -102,6 +108,12 @@ export function AccountPanel({ account, snapshot, at, source, selected, onPick }
                 ` ${stress.unpriced.join(", ")} ${stress.unpriced.length === 1 ? "is" : "are"} not a stock perp and stay${stress.unpriced.length === 1 ? "s" : ""} at today's price.`}
             </p>
           </div>
+        </div>
+      )}
+
+      {replay && (
+        <div className="stress" style={{ marginTop: 10, gridTemplateColumns: "1fr" }}>
+          <ReplayStrip replay={replay} />
         </div>
       )}
 

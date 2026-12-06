@@ -186,3 +186,56 @@ tr.current td:first-child {
   font-size: 11px;
   color: var(--critical);
 }
+
+/* Account replay: one column per past closure, coloured by Phoenix's risk tier. */
+.replay-strip {
+  display: block;
+  margin: 4px 0 6px;
+  overflow: visible;
+}
+.replay-row,
+.replay-axis {
+  font: 11px var(--sans);
+  fill: var(--ink-3);
+}
+.tier.healthy {
+  fill: color-mix(in srgb, var(--good) 55%, var(--surface));
+  background: color-mix(in srgb, var(--good) 55%, var(--surface));
+}
+.tier.liquidatable {
+  fill: var(--warning);
+  background: var(--warning);
+}
+.tier.backstop {
+  fill: var(--serious);
+  background: var(--serious);
+}
+.tier.highRisk,
+.tier.underwater {
+  fill: var(--critical);
+  background: var(--critical);
+}
+.tier.underwater {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.replay-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.replay-legend .swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+.replay-legend .swatch.underwater {
+  outline: 1.5px solid var(--ink);
+}
