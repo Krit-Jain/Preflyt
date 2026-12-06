@@ -1,15 +1,21 @@
 import { useState } from "react";
-import { toVenueAccount, type TraderView, type VenueAccount } from "@preflyt/adapters";
-import { loadSyntheticTraderView, loadTraderView, type DataMode } from "../data/source.js";
+import {
+  toVenueAccounts,
+  type MarketView,
+  type TraderState,
+  type VenueAccount,
+} from "@preflyt/adapters";
+import { loadSyntheticTraderState, loadTraderStates, type DataMode } from "../data/source.js";
 
 interface Props {
   readonly mode: DataMode;
-  readonly equitySymbols: ReadonlySet<string>;
+  /** The stock perp markets; positions elsewhere are named but not checked. */
+  readonly markets: readonly MarketView[];
   /**
-   * Called with an account that holds stock positions, or null when a lookup
-   * starts or finds none. `synthetic` marks the invented example account.
+   * Called with the margin accounts that hold stock positions (empty when a
+   * lookup starts or finds none). `synthetic` marks the invented example.
    */
-  readonly onAccount: (account: VenueAccount | null, synthetic: boolean) => void;
+  readonly onAccounts: (accounts: readonly VenueAccount[], synthetic: boolean) => void;
 }
 
 type State =
@@ -21,20 +27,18 @@ type State =
 const PUBKEY = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 /** Reads a public address's positions from Phoenix. Nothing is signed or stored. */
-export function WalletLookup({ mode, equitySymbols, onAccount }: Props) {
+export function WalletLookup({ mode, markets, onAccounts }: Props) {
   const [address, setAddress] = useState("");
   const [state, setState] = useState<State>({ status: "idle" });
 
-  function show(view: TraderView, synthetic: boolean) {
-    const account = toVenueAccount(view);
-    const stocks = account.positions.filter((p) => equitySymbols.has(p.symbol));
-    setState({
-      status: "done",
-      count: stocks.length,
-      other: account.positions.length - stocks.length,
-      synthetic,
-    });
-    onAccount(stocks.length > 0 ? account : null, synthetic);
+  function show(states: readonly TraderState[], synthetic: boolean) {
+    const decimals = (symbol: string) => markets.find((m) => m.symbol === symbol)?.baseLotsDecimals;
+    const all = states.flatMap((state) => toVenueAccounts(state, decimals));
+    const withStocks = all.filter((a) => a.positions.length > 0);
+    const count = withStocks.reduce((n, a) => n + a.positions.length, 0);
+    const other = all.reduce((n, a) => n + a.otherSymbols.length, 0);
+    setState({ status: "done", count, other, synthetic });
+    onAccounts(withStocks, synthetic);
   }
 
   async function lookUp() {
@@ -44,10 +48,10 @@ export function WalletLookup({ mode, equitySymbols, onAccount }: Props) {
       return;
     }
     setState({ status: "loading" });
-    onAccount(null, false);
+    onAccounts([], false);
     try {
-      const view = await loadTraderView(trimmed);
-      if (view) show(view, false);
+      const states = await loadTraderStates(trimmed);
+      if (states.length > 0) show(states, false);
       else setState({ status: "error", message: "This address has no Phoenix account." });
     } catch {
       setState({ status: "error", message: "Phoenix did not answer. Try again in a moment." });
@@ -56,7 +60,7 @@ export function WalletLookup({ mode, equitySymbols, onAccount }: Props) {
 
   async function tryExample() {
     setState({ status: "loading" });
-    show(await loadSyntheticTraderView(), true);
+    show([await loadSyntheticTraderState()], true);
   }
 
   return (

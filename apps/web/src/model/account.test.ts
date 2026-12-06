@@ -3,8 +3,9 @@ import { Dec } from "@preflyt/engine";
 import type { VenueAccount } from "@preflyt/adapters";
 import { stopReach, stressAtBounds } from "./account.js";
 
-// Synthetic account in the shape toVenueAccount returns.
+// Synthetic account in the shape toVenueAccounts returns.
 const account: VenueAccount = {
+  subaccountIndex: 0,
   riskState: "healthy",
   effectiveCollateralUsd: "500",
   maintenanceMarginUsd: "45.12",
@@ -40,6 +41,7 @@ const account: VenueAccount = {
       stopLossPriceUsd: null,
     },
   ],
+  otherSymbols: ["BTC"],
 };
 
 const band = (mark: string, min: string, max: string) => ({
@@ -80,7 +82,8 @@ describe("stressAtBounds", () => {
 
   it("holds positions without a closed-market band at today's price and names them", () => {
     expect(stress.lines.map((l) => l.symbol)).toEqual(["NVDA", "TSLA"]);
-    expect(stress.unpriced).toEqual(["SOL"]);
+    // Unsized positions (BTC) are named too.
+    expect(stress.unpriced).toEqual(["BTC", "SOL"]);
   });
 
   it("fails when the combined move uses up the collateral", () => {

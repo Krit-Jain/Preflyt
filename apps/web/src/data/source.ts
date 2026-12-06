@@ -4,8 +4,8 @@ import {
   type MarketStats,
   type MarketView,
   type PhoenixClient,
-  type TraderView,
-  TraderViewSchema,
+  type TraderState,
+  TraderStateSchema,
 } from "@preflyt/adapters";
 
 /** Provenance of a whole snapshot; every number shown from it carries this label. */
@@ -94,16 +94,24 @@ export async function loadRecordedSnapshot(): Promise<MarketSnapshot> {
   return loadSnapshot(recorded, "RECORDED", RECORDED_AT);
 }
 
-/** Positions for a wallet. Live only: wallets are never recorded. */
-export function loadTraderView(address: string): Promise<TraderView | null> {
-  return liveClient.getTraderView(address);
+/**
+ * Every trader account of a wallet, live only: wallets are never recorded. An
+ * authority can hold more than one trader account (PDA index 0 and 1 are read);
+ * an empty list means Phoenix has none for it.
+ */
+export async function loadTraderStates(address: string): Promise<TraderState[]> {
+  const found = await Promise.all([
+    liveClient.getTraderState(address),
+    liveClient.getTraderState(address, 1),
+  ]);
+  return found.filter((s): s is TraderState => s !== null);
 }
 
 /**
- * An invented account, for trying the account check without a Phoenix account or
- * a network. Everything computed from it is labelled SYNTHETIC.
+ * An invented trader state, for trying the account check without a Phoenix
+ * account or a network. Everything computed from it is labelled SYNTHETIC.
  */
-export async function loadSyntheticTraderView(): Promise<TraderView> {
-  const raw = await import("../../../../fixtures/phoenix/synthetic/trader-view.json?raw");
-  return TraderViewSchema.parse(JSON.parse(raw.default));
+export async function loadSyntheticTraderState(): Promise<TraderState> {
+  const raw = await import("../../../../fixtures/phoenix/synthetic/trader-state.json?raw");
+  return TraderStateSchema.parse(JSON.parse(raw.default));
 }

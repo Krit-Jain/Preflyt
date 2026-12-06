@@ -58,7 +58,7 @@ export function App() {
     sharedInput?.kind === "wallet" ? sharedInput.position : null,
   );
   const [account, setAccount] = useState<{
-    readonly value: VenueAccount;
+    readonly values: readonly VenueAccount[];
     readonly synthetic: boolean;
   } | null>(null);
 
@@ -219,12 +219,10 @@ export function App() {
                 ) : (
                   <WalletLookup
                     mode={snapshot.mode}
-                    equitySymbols={new Set(snapshot.markets.map((m) => m.symbol))}
-                    onAccount={(a, synthetic) => {
-                      setAccount(a ? { value: a, synthetic } : null);
-                      const first = a?.positions.find((p) =>
-                        snapshot.markets.some((m) => m.symbol === p.symbol),
-                      );
+                    markets={snapshot.markets}
+                    onAccounts={(found, synthetic) => {
+                      setAccount(found.length > 0 ? { values: found, synthetic } : null);
+                      const first = found[0]?.positions[0];
                       if (first) {
                         setWalletPosition(first);
                         setSymbol(first.symbol);
@@ -245,21 +243,23 @@ export function App() {
             </aside>
 
             <main>
-              {tab === "wallet" && account && (
-                <AccountPanel
-                  account={account.value}
-                  source={account.synthetic ? "SYNTHETIC" : "LIVE"}
-                  snapshot={snapshot}
-                  at={at}
-                  selected={
-                    walletPosition && "stopLossPriceUsd" in walletPosition ? walletPosition : null
-                  }
-                  onPick={(p) => {
-                    setWalletPosition(p);
-                    setSymbol(p.symbol);
-                  }}
-                />
-              )}
+              {tab === "wallet" &&
+                account?.values.map((a) => (
+                  <AccountPanel
+                    key={a.subaccountIndex}
+                    account={a}
+                    source={account.synthetic ? "SYNTHETIC" : "LIVE"}
+                    snapshot={snapshot}
+                    at={at}
+                    selected={
+                      walletPosition && "stopLossPriceUsd" in walletPosition ? walletPosition : null
+                    }
+                    onPick={(p) => {
+                      setWalletPosition(p);
+                      setSymbol(p.symbol);
+                    }}
+                  />
+                ))}
               {result ? (
                 <Verdict result={result} items={items} />
               ) : (

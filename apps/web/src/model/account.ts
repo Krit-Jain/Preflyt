@@ -40,7 +40,7 @@ export function stressAtBounds(
   markets: ReadonlyMap<string, BandOf>,
 ): AccountStress {
   const lines: StressLine[] = [];
-  const unpriced: string[] = [];
+  const unpriced: string[] = [...account.otherSymbols];
   for (const p of account.positions) {
     const market = markets.get(p.symbol);
     if (!market) {

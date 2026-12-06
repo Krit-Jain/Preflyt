@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { toVenueAccount } from "@preflyt/adapters";
-import { loadRecordedSnapshot, loadSyntheticTraderView } from "../data/source.js";
+import { toVenueAccounts } from "@preflyt/adapters";
+import { loadRecordedSnapshot, loadSyntheticTraderState } from "../data/source.js";
 import { stressAtBounds, type BandOf } from "./account.js";
 import { buildCheck } from "./check.js";
 import { marketSummary } from "./market.js";
@@ -8,7 +8,12 @@ import { marketSummary } from "./market.js";
 // The invented example account against the 5 Dec recording, as the app shows it offline.
 const snapshot = await loadRecordedSnapshot();
 const at = new Date(snapshot.retrievedAt);
-const account = toVenueAccount(await loadSyntheticTraderView());
+const accounts = toVenueAccounts(
+  await loadSyntheticTraderState(),
+  (symbol) => snapshot.markets.find((m) => m.symbol === symbol)?.baseLotsDecimals,
+);
+const account = accounts[0];
+if (!account) throw new Error("the example has no cross account");
 const bands = new Map<string, BandOf>();
 for (const p of account.positions) {
   const summary = marketSummary(snapshot, p.symbol, at);
@@ -16,6 +21,13 @@ for (const p of account.positions) {
 }
 
 describe("the example account", () => {
+  it("has a cross account and one isolated AAPL position", () => {
+    expect(accounts.map((a) => [a.subaccountIndex, a.positions.map((p) => p.symbol)])).toEqual([
+      [0, ["NVDA", "TSLA", "SPY"]],
+      [1, ["AAPL"]],
+    ]);
+  });
+
   it("has no single liquidation price inside its bounds", () => {
     const exposures = account.positions
       .filter((p) => bands.has(p.symbol))

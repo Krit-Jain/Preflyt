@@ -42,11 +42,18 @@ export function AccountPanel({ account, snapshot, at, source, selected, onPick }
   }
   const stress = stressAtBounds(account, bands);
   const stockPositions = account.positions.filter((p) => bands.has(p.symbol));
+  const cross = account.subaccountIndex === 0;
 
   return (
-    <section className="card" id="account" aria-labelledby="account-title">
-      <p className="eyebrow" id="account-title">
-        Account · all stock positions together
+    <section
+      className="card"
+      id={`account-${account.subaccountIndex}`}
+      aria-labelledby={`account-title-${account.subaccountIndex}`}
+    >
+      <p className="eyebrow" id={`account-title-${account.subaccountIndex}`}>
+        {account.subaccountIndex === 0
+          ? "Cross-margin account · all its stock positions together"
+          : `Isolated margin · subaccount ${account.subaccountIndex}`}
       </p>
       <div className="facts" style={{ marginBottom: 18 }}>
         <div className="fact">
@@ -74,20 +81,23 @@ export function AccountPanel({ account, snapshot, at, source, selected, onPick }
           <StatusMark status={stress.holds ? "pass" : "fail"} />
           <div>
             <p className="stress-title">
-              {stress.holds
-                ? "Stays above maintenance with every stock position at its worst bound"
-                : "Falls to maintenance with every stock position at its worst bound"}{" "}
+              {stress.holds ? "Stays above maintenance" : "Falls to maintenance"}{" "}
+              {cross
+                ? "with every stock position at its worst bound"
+                : "at the worst closed-market bound"}{" "}
               <Label kind="MODELLED" />
             </p>
             <p className="small muted" style={{ margin: 0 }}>
-              Cross margin shares one pool of collateral, and while the market is closed every stock
-              perp is bounded at once. Moving all {stress.lines.length} to the bound against them
-              together leaves equity of{" "}
+              {cross
+                ? `Cross margin shares one pool of collateral, and while the market is closed every stock perp is bounded at once. Moving all ${String(stress.lines.length)} to the bound against them together leaves equity of `
+                : "This subaccount's collateral backs this position alone. At the bound against it, equity is "}
               <strong className="num">{usd(stress.equityAtBoundsUsd)}</strong> against maintenance
               of <strong className="num">{usd(stress.maintenanceAtBoundsUsd)}</strong>
               {stress.holds
-                ? ", so the closed-market mark alone cannot liquidate the account."
-                : ": the closed-market mark can liquidate the account even if no single position's liquidation price is inside its bounds."}
+                ? ", so the closed-market mark alone cannot liquidate it."
+                : cross
+                  ? ": the closed-market mark can liquidate the account even if no single position's liquidation price is inside its bounds."
+                  : ": the closed-market mark can liquidate it."}
               {stress.unpriced.length > 0 &&
                 ` ${stress.unpriced.join(", ")} ${stress.unpriced.length === 1 ? "is" : "are"} not a stock perp and stay${stress.unpriced.length === 1 ? "s" : ""} at today's price.`}
             </p>
@@ -115,7 +125,7 @@ export function AccountPanel({ account, snapshot, at, source, selected, onPick }
               at,
             );
             const exposure = outcome.ok ? EXPOSURE[outcome.result.verdict.closure.exposure] : null;
-            const current = selected?.symbol === p.symbol && selected.side === p.side;
+            const current = selected === p;
             return (
               <tr
                 key={`${p.symbol}-${p.side}`}
