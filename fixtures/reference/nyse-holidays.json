@@ -1,0 +1,35 @@
+{
+  "_label": "RECORDED",
+  "_note": "NYSE holiday and early-close schedule as published on the NYSE hours and calendars page. Early closes end the regular session at 13:00 ET.",
+  "source": {
+    "url": "https://www.nyse.com/markets/hours-calendars",
+    "retrievedAt": "2026-12-06"
+  },
+  "closed": [
+    { "date": "2026-01-01", "name": "New Year's Day" },
+    { "date": "2026-01-19", "name": "Martin Luther King, Jr. Day" },
+    { "date": "2026-02-16", "name": "Washington's Birthday" },
+    { "date": "2026-04-03", "name": "Good Friday" },
+    { "date": "2026-05-25", "name": "Memorial Day" },
+    { "date": "2026-06-19", "name": "Juneteenth" },
+    { "date": "2026-07-03", "name": "Independence Day (observed)" },
+    { "date": "2026-09-07", "name": "Labor Day" },
+    { "date": "2026-11-26", "name": "Thanksgiving Day" },
+    { "date": "2026-12-25", "name": "Christmas Day" },
+    { "date": "2027-01-01", "name": "New Year's Day" },
+    { "date": "2027-01-18", "name": "Martin Luther King, Jr. Day" },
+    { "date": "2027-02-15", "name": "Washington's Birthday" },
+    { "date": "2027-03-26", "name": "Good Friday" },
+    { "date": "2027-05-31", "name": "Memorial Day" },
+    { "date": "2027-06-18", "name": "Juneteenth (observed)" },
+    { "date": "2027-07-05", "name": "Independence Day (observed)" },
+    { "date": "2027-09-06", "name": "Labor Day" },
+    { "date": "2027-11-25", "name": "Thanksgiving Day" },
+    { "date": "2027-12-24", "name": "Christmas Day (observed)" }
+  ],
+  "earlyClose": [
+    { "date": "2026-11-27", "name": "Day after Thanksgiving" },
+    { "date": "2026-12-24", "name": "Christmas Eve" },
+    { "date": "2027-11-26", "name": "Day after Thanksgiving" }
+  ]
+}
