@@ -31,7 +31,7 @@ export const IMPACT: ImpactModel & {
 
 const bookClient = createPhoenixHttpClient({ retries: 1, backoffMs: 1500, timeoutMs: 8_000 });
 
-/** The live order book of one market; books are never recorded into the offline snapshot. */
+/** The live order book of one market; offline mode uses the books captured with the snapshot. */
 export function loadLiveOrderbook(symbol: string): Promise<Orderbook> {
   return bookClient.getOrderbook(symbol);
 }

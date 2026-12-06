@@ -43,4 +43,10 @@ Plain statements of what Preflyt does not do. Kept current at every gate.
 - **The weekend price model assumes the book holds still.** It shows where Phoenix's index is being
   pulled under its documented formula at the measured speed. Books change, and the mark used for
   liquidation is a median that leans on this index and the book; it is not modelled separately.
-  Order books are read live only, so this part is absent in offline mode.
+  Offline mode uses the 52 books captured with the 6 Dec snapshot, labelled `RECORDED`.
+
+- **The exchange-wide scan is a snapshot of active traders.** It covers the accounts in Phoenix's
+  trader index at the time of the scan, as Phoenix's API reports them. Positions held through
+  market-maker liquidity outside trader accounts are not seen, so the totals are compared with
+  Phoenix's published open interest rather than claimed to be complete. Accounts holding a market
+  that no past closure priced in full are counted as not replayed.

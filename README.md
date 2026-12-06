@@ -64,6 +64,10 @@ closures across 47 markets, from Phoenix's public price history
   position's liquidation price.
 - **All markets:** every stock perp's price inside its bounds, its live book pull, and how often past
   reopens landed nearer Phoenix's weekend price than Friday's close (539 of 788).
+- **Across Phoenix:** every active trader's stock-perp positions, found through Phoenix's on-chain
+  trader index and run through the same rules: how much can be liquidated while closed, how much
+  only at the reopen and how big a gap each needs, and how many accounts past closures would have
+  pushed below maintenance. Totals only; no address is kept. Rerun with `pnpm scan:exchange`.
 - **Phoenix rule check:** live bounds against the documented rule, and Phoenix's holiday calendar
   against NYSE's schedule.
 - **Crossover leverage:** the single number above which a position can be liquidated while the

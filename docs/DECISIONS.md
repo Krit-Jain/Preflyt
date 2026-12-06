@@ -187,5 +187,23 @@ One entry per significant choice: what, why, and the alternatives considered.
   public. The recording showed the documented formula explains the moves almost exactly
   (correlation about 0.99) at a 30-minute time constant rather than the documented 60.
 - **Alternatives:** documented constant only (predicts half the observed speed); no model (leaves the
-  most predictable part of the weekend unused). Books are read live only; they are not part of the
-  offline recording.
+  most predictable part of the weekend unused). Offline mode uses books captured with the
+  snapshot.
+
+## D-020 Exchange-wide scan from public chain state, totals only
+
+- **What:** `pnpm scan:exchange` reads Phoenix's trader index account (its address from
+  `/v1/exchange/snapshot`) from Solana, decodes it and each indexed trader account with
+  `@ellipsis-labs/rise`, then reads each owner's state from Phoenix's public API and runs the app's
+  own model over all of them: when each stock position can be liquidated, the worst-bound stress, and
+  the replay over past closures. Only totals are written, to `fixtures/research/exchange-scan.json`.
+- **Why:** A single position's check says nothing about how the closed-market rules bear on the
+  exchange as a whole. The trader index is public chain state, so anyone can repeat the count; that
+  is what Solana offers here that an off-chain venue does not. The SDK decodes Phoenix's own account
+  layouts, so no layout is guessed. It is a dev dependency of the web package used by the script
+  only; the browser bundle does not import it (D-003 stands for the app).
+- **Privacy:** no address, wallet or single account's figures are stored, logged or shown.
+- **Alternatives:** the active-trader buffer alone (found fewer accounts with stock positions than
+  the API: 23 against 29 on 6 Dec); `getProgramAccounts` over every trader account (heavy on public
+  RPCs, and the index already lists the active ones); uniform price shocks as other tools use
+  (ignores the bounds and the reopen, which are the point here).
