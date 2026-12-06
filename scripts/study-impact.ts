@@ -4,7 +4,10 @@
  * fixtures/research/impact-pricing-study.json and
  * docs/research/phoenix-impact-pricing.md. Every number in both comes from here.
  *
- *   pnpm study:impact --recording recordings-local/books-2026-12-06
+ *   pnpm study:impact --recording recordings-local/books-2026-12-06 --until 2026-12-07T01:00:00Z
+ *
+ * --until drops everything from that time on: after the reopen the price follows
+ * the real market, not the book.
  */
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -21,9 +24,13 @@ import {
 } from "./lib/impact-study.js";
 import { renderImpactStudy, type ImpactStudy } from "./lib/impact-report.js";
 
-const { values } = parseArgs({ options: { recording: { type: "string" } } });
+const { values } = parseArgs({
+  options: { recording: { type: "string" }, until: { type: "string" } },
+});
 if (!values.recording) throw new Error("--recording is required");
 const dir = values.recording;
+const untilMs = values.until ? Date.parse(values.until) : Infinity;
+if (Number.isNaN(untilMs)) throw new Error("--until must be an ISO timestamp");
 
 const MIN = 60_000;
 // One oracle sample per recording round; a longer gap means the recorder stalled.
@@ -58,6 +65,7 @@ for (const line of (await lines("stats.jsonl")) as StatsLine[]) {
   for (const m of line.markets) {
     const list = series.get(m.s) ?? [];
     const timeMs = Number(m.t);
+    if (timeMs >= untilMs) continue;
     if (list.at(-1)?.timeMs !== timeMs) list.push({ timeMs, oracleUsd: m.oracle });
     series.set(m.s, list);
   }
@@ -70,11 +78,9 @@ for (const file of (await readdir(dir)).filter(
   const symbol = file.replace(".jsonl", "");
   const s = series.get(symbol);
   if (!s) continue;
-  const books = ((await lines(file)) as BookLine[]).map((b) => ({
-    timeMs: Date.parse(b.recordedAt),
-    bids: b.bids,
-    asks: b.asks,
-  }));
+  const books = ((await lines(file)) as BookLine[])
+    .map((b) => ({ timeMs: Date.parse(b.recordedAt), bids: b.bids, asks: b.asks }))
+    .filter((b) => b.timeMs < untilMs);
   data.push({ symbol, series: s, books });
 }
 
@@ -125,6 +131,13 @@ const study: ImpactStudy = {
     ),
     slopeAtDocumented: slope,
     perMarketMedianMs: perMarket[Math.floor(perMarket.length / 2)] ?? null,
+    perMarketQuartilesMs:
+      perMarket.length >= 4
+        ? [
+            perMarket[Math.floor(perMarket.length / 4)] ?? 0,
+            perMarket[Math.floor((perMarket.length * 3) / 4)] ?? 0,
+          ]
+        : null,
     perMarketCount: perMarket.length,
   },
   horizons: HORIZONS_MS.map((h) =>
