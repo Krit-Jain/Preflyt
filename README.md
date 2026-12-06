@@ -59,8 +59,9 @@ closures across 47 markets, from Phoenix's public price history
   closed and at the reopen.
 - **Where the weekend price is heading:** while closed, Phoenix moves each stock's price toward a
   target set by a $1,000 trade on its own public order book. Preflyt applies that documented formula
-  to the live book, at the speed it measured (a 30-minute time constant, against 60 documented), and
-  shows the pull, the price in 30 and 60 minutes if the book holds, and whether the pull reaches the
+  to the live book, at the speed it measured over short steps (a 30-minute time constant, against 60
+  documented), and shows the pull, a labelled fixed-book scenario for 30 and 60 minutes (not a
+  forecast; its out-of-sample test is shown beside it), and whether the pull reaches the
   position's liquidation price.
 - **All markets:** every stock perp's price inside its bounds, its live book pull, and how often past
   reopens landed nearer Phoenix's weekend price than Friday's close (539 of 788).

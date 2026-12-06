@@ -37,7 +37,7 @@ function reachText(reach: Reach, liq: Dec): string {
     case "falls-short":
       return `The pull stops short of your liquidation price, ${usd(liq)}: if the book holds, the price levels off before it.`;
     case "reaches":
-      return `If the book holds, Phoenix's price reaches your liquidation price, ${usd(liq)}, in ${minutes(reach.afterMs)}. The mark used for liquidation follows it.`;
+      return `Scenario: if the book stayed exactly as it is, Phoenix's price would reach your liquidation price, ${usd(liq)}, in ${minutes(reach.afterMs)}. Books change, so this is a measure of how close the pull is, not a prediction of when.`;
   }
 }
 
@@ -79,6 +79,7 @@ export function PricePull({ source, summary, oracleUsd, book, position }: Props)
   const x = (v: Dec) =>
     PAD + Dec.min(Dec.max(v.minus(lo).div(span), 0), 1).toNumber() * (W - 2 * PAD);
   const now = x(pull.oracleUsd);
+  const tested = IMPACT.horizons.filter((h) => h.n > 0 && h.horizonMs <= Math.max(...HORIZONS));
   const to = x(pull.boundedTargetUsd);
 
   return (
@@ -139,7 +140,7 @@ export function PricePull({ source, summary, oracleUsd, book, position }: Props)
         {pull.projections.map((p) => (
           <div className="fact" key={p.afterMs}>
             <div className="k">
-              In {p.afterMs / MIN} min, if the book holds <Label kind="MODELLED" />
+              Scenario: in {p.afterMs / MIN} min, book unchanged <Label kind="MODELLED" />
             </div>
             <div className="v">{usd(p.priceUsd)}</div>
           </div>
@@ -164,12 +165,23 @@ export function PricePull({ source, summary, oracleUsd, book, position }: Props)
         </a>{" "}
         at the speed we measured: a {Math.round(IMPACT.timeConstantMs / MIN)}-minute time constant,
         where Phoenix documents {Math.round(IMPACT.documentedTimeConstantMs / MIN)} minutes as its
-        default. On {IMPACT.measured.steps} recorded moves the model&apos;s predictions correlate{" "}
+        default. Over {IMPACT.measured.steps} short recorded steps, each from one reading of the
+        book to the next, the formula&apos;s moves correlate{" "}
         {IMPACT.measured.correlation.toFixed(2)} with what happened (
         <a href={STUDY_URL} rel="noreferrer">
           the study
         </a>
-        ). Books change; this is where the price heads if they do not, not a forecast.
+        ).
+      </p>
+      <p className="small faint" style={{ margin: "8px 0 0" }}>
+        {tested.length === 0
+          ? "Not yet tested over 30 or 60 minutes: the recording behind the measured speed is too short. Read the scenario as the direction and strength of the pull only."
+          : `Tested against what happened next: ${tested
+              .map(
+                (h) =>
+                  `over ${h.horizonMs / MIN} min (${h.n} cases) the scenario missed by ${pct(new Dec(h.modelMaeFraction ?? 0))} on average, against ${pct(new Dec(h.holdMaeFraction ?? 0))} for assuming no change`,
+              )
+              .join("; ")}. A scenario, not a forecast.`}
       </p>
     </section>
   );

@@ -58,7 +58,9 @@ export function History({ summary, side, dataset, view, currentLeverage, onUseLe
       {head}
       <p className="lede">
         {n} closures of {summary.symbol} on Phoenix, {first} to {last}, measured from Phoenix&apos;s
-        own index and mark history. Counts of the past, not a forecast.
+        own index and mark history. Counts of the past, not a forecast: a short history may hold no
+        crash or extreme gap, so &ldquo;none crossed&rdquo; is an observation, not a guarantee.
+        Today&apos;s bounds and margin rules are applied to every past closure.
       </p>
       {view && (
         <p style={{ fontSize: 18, margin: "0 0 6px", letterSpacing: "-0.2px" }}>

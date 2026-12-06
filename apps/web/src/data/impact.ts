@@ -16,6 +16,13 @@ export const IMPACT: ImpactModel & {
     readonly correlation: number;
     readonly steps: number;
   };
+  /** Out-of-sample checks of the fixed-book projection; n is 0 until a long recording is studied. */
+  readonly horizons: readonly {
+    readonly horizonMs: number;
+    readonly n: number;
+    readonly modelMaeFraction: number | null;
+    readonly holdMaeFraction: number | null;
+  }[];
 } = {
   notionalUsd: documented.notionalUsd,
   timeConstantMs: study.fit.timeConstantMs,
@@ -27,6 +34,7 @@ export const IMPACT: ImpactModel & {
     correlation: study.fit.correlation,
     steps: study.recording.steps,
   },
+  horizons: study.horizons,
 };
 
 const bookClient = createPhoenixHttpClient({ retries: 1, backoffMs: 1500, timeoutMs: 8_000 });

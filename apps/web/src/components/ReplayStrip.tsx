@@ -147,6 +147,7 @@ export function ReplayStrip({ replay }: { replay: AccountReplay | "loading" }) {
       <p className="small faint" style={{ margin: "8px 0 0" }}>
         Each column is one past closure: every stock position takes that closure&apos;s worst mark
         against it (held to today&apos;s bounds), then that closure&apos;s reopen move, together.
+        Today&apos;s risk factors are used throughout; Phoenix may have used others then.
         {n < 20 ? " Fewer than 20 closures: read it lightly." : ""}
         {result.incomplete.length > 0
           ? ` ${result.incomplete.length} earlier closure${result.incomplete.length === 1 ? " is" : "s are"} left out because a market was not listed yet.`

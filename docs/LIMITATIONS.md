@@ -50,3 +50,12 @@ Plain statements of what Preflyt does not do. Kept current at every gate.
   market-maker liquidity outside trader accounts are not seen, so the totals are compared with
   Phoenix's published open interest rather than claimed to be complete. Accounts holding a market
   that no past closure priced in full are counted as not replayed.
+
+- **History is short and uses today's rules.** Phoenix's own history starts in mid-2026, so each
+  market has at most a few dozen closures, and the period may contain no crash, earnings shock of
+  record size or long liquidity failure. That no past reopen move went past a given level is an
+  observation over that period, not evidence that it cannot happen. Past closures are judged with
+  today's bounds and risk factors; Phoenix may have used different ones at the time.
+- **The weekend-price scenario is not a tested forecast until the study says so.** The time constant
+  was fitted on short steps between book readings. The 30 and 60 minute figures assume the book does
+  not change; the card shows whether they have been tested against what happened next, and how well.
