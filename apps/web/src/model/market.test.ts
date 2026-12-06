@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { loadRecordedSnapshot } from "../data/source.js";
 import { marketSummary } from "./market.js";
 
-const snapshot = await loadRecordedSnapshot();
+const snapshot = await loadRecordedSnapshot("2026-12-05");
 
 describe("marketSummary", () => {
   it("uses Phoenix's live band while the market is closed", () => {

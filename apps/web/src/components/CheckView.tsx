@@ -25,7 +25,7 @@ import { ShareButton } from "./ShareButton.js";
 import { Timeline } from "./Timeline.js";
 import { useClosureDataset } from "./useClosureDataset.js";
 import { PricePull } from "./PricePull.js";
-import { useOrderbook } from "./useOrderbook.js";
+import { useOrderbook, type BookState } from "./useOrderbook.js";
 import { Verdict } from "./Verdict.js";
 import { WalletLookup } from "./WalletLookup.js";
 
@@ -54,9 +54,17 @@ export function CheckView({ snapshot, at, symbol, onSymbol: setSymbol, sharedInp
 
   const summary = marketSummary(snapshot, symbol, at);
   const dataset = useClosureDataset(symbol);
-  // The book sets Phoenix's price only while closed, and books are never recorded.
-  const closedLive = snapshot.mode === "LIVE" && summary?.regime.regime === "CLOSED";
-  const book = useOrderbook(symbol, closedLive);
+  // The book sets Phoenix's price only while closed; offline, the recording's books are used.
+  const closed = summary?.regime.regime === "CLOSED";
+  const recordedBook = snapshot.books?.get(symbol);
+  const liveBook = useOrderbook(symbol, closed && snapshot.mode === "LIVE");
+  const book: BookState =
+    snapshot.mode === "LIVE"
+      ? liveBook
+      : recordedBook
+        ? { status: "ready", book: recordedBook, at: new Date(snapshot.retrievedAt) }
+        : { status: "off" };
+  const showPull = closed && book.status !== "off";
   const oracle = snapshot.stats.get(symbol)?.oracle_price;
 
   useEffect(() => {
@@ -214,8 +222,9 @@ export function CheckView({ snapshot, at, symbol, onSymbol: setSymbol, sharedInp
               </p>
             </section>
           )}
-          {closedLive && summary && oracle !== undefined && (
+          {showPull && summary && oracle !== undefined && (
             <PricePull
+              source={snapshot.mode}
               summary={summary}
               oracleUsd={new Dec(oracle)}
               book={book}

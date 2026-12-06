@@ -3,7 +3,7 @@ import { loadRecordedSnapshot } from "../data/source.js";
 import { boardRows, weekendTrack } from "./board.js";
 import type { ClosureDataset } from "./history.js";
 
-const snapshot = await loadRecordedSnapshot();
+const snapshot = await loadRecordedSnapshot("2026-12-05");
 const rows = boardRows(snapshot, new Date(snapshot.retrievedAt));
 const row = (symbol: string) => {
   const r = rows.find((x) => x.symbol === symbol);

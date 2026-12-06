@@ -66,7 +66,7 @@ describe("scenariosFrom", () => {
 });
 
 describe("the example account over every past closure", async () => {
-  const snapshot = await loadRecordedSnapshot();
+  const snapshot = await loadRecordedSnapshot("2026-12-05");
   const at = new Date(snapshot.retrievedAt);
   const accounts = toVenueAccounts(
     await loadSyntheticTraderState(),

@@ -3,7 +3,7 @@ import holidays from "../../../../fixtures/reference/nyse-holidays.json";
 import { loadRecordedSnapshot } from "../data/source.js";
 import { checkHolidays } from "./rules.js";
 
-const snapshot = await loadRecordedSnapshot();
+const snapshot = await loadRecordedSnapshot("2026-12-05");
 const calendar = snapshot.calendars.get("us_equities_extended")?.document;
 if (!calendar) throw new Error("no recorded calendar");
 

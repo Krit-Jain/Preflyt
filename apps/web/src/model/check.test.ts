@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { loadRecordedSnapshot } from "../data/source.js";
 import { buildCheck, type PositionDraft } from "./check.js";
 
-const snapshot = await loadRecordedSnapshot();
+const snapshot = await loadRecordedSnapshot("2026-12-05");
 // Saturday 5 Dec 2026, 16:00 ET: inside the weekend closed period.
 const at = new Date("2026-12-05T21:00:00Z");
 const draft: PositionDraft = {

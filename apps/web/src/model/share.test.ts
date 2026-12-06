@@ -4,7 +4,7 @@ import { loadRecordedSnapshot } from "../data/source.js";
 import { buildCheck } from "./check.js";
 import { inputFromReport, plain, reportFor, shareFragment } from "./share.js";
 
-const snapshot = await loadRecordedSnapshot();
+const snapshot = await loadRecordedSnapshot("2026-12-05");
 const at = new Date("2026-12-05T21:00:00Z");
 
 describe("plain", () => {

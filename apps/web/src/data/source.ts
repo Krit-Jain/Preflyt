@@ -3,6 +3,8 @@ import {
   type MarketCalendar,
   type MarketStats,
   type MarketView,
+  type Orderbook,
+  OrderbookSchema,
   type PhoenixClient,
   type TraderState,
   TraderStateSchema,
@@ -12,7 +14,14 @@ import {
 export type DataMode = "LIVE" | "RECORDED";
 
 /** When the bundled snapshot was fetched (fixtures/README.md). */
-export const RECORDED_AT = "2026-12-05T20:59:34Z";
+export const RECORDINGS = {
+  "2026-12-05": "2026-12-05T20:59:34Z",
+  // The stats were fetched first; the 52 books followed within 90 seconds.
+  "2026-12-06": "2026-12-06T13:02:33Z",
+} as const;
+export type RecordingId = keyof typeof RECORDINGS;
+/** The recording the app's offline mode shows. */
+export const LATEST_RECORDING: RecordingId = "2026-12-06";
 
 export interface MarketSnapshot {
   readonly mode: DataMode;
@@ -25,6 +34,8 @@ export interface MarketSnapshot {
   readonly calendars: ReadonlyMap<string, MarketCalendar>;
   /** Every Phoenix market's published risk factors, crypto included, for cross-margin accounts. */
   readonly riskFactors: ReadonlyMap<string, MarketView["riskFactors"]>;
+  /** Order books recorded with the snapshot; live books are read separately. */
+  readonly books?: ReadonlyMap<string, Orderbook>;
 }
 
 /** Calendar id Phoenix uses when a market does not name one (all equities name it today). */
@@ -70,11 +81,17 @@ export function loadLiveSnapshot(): Promise<MarketSnapshot> {
  * The bundled recording, parsed by the same client and schemas as live data so a
  * recorded value is validated exactly like a live one. No network is used.
  */
-export async function loadRecordedSnapshot(): Promise<MarketSnapshot> {
+export async function loadRecordedSnapshot(
+  id: RecordingId = LATEST_RECORDING,
+): Promise<MarketSnapshot> {
   // Loaded on demand: the recording is only downloaded when it is used.
   const [markets, stats, calendar] = await Promise.all([
-    import("../../../../fixtures/phoenix/snapshot-2026-12-05/markets.json?raw"),
-    import("../../../../fixtures/phoenix/snapshot-2026-12-05/markets-stats-latest.json?raw"),
+    id === "2026-12-05"
+      ? import("../../../../fixtures/phoenix/snapshot-2026-12-05/markets.json?raw")
+      : import("../../../../fixtures/phoenix/snapshot-2026-12-06/markets.json?raw"),
+    id === "2026-12-05"
+      ? import("../../../../fixtures/phoenix/snapshot-2026-12-05/markets-stats-latest.json?raw")
+      : import("../../../../fixtures/phoenix/snapshot-2026-12-06/markets-stats-latest.json?raw"),
     import("../../../../fixtures/phoenix/2026-12-05/market-calendar-NVDA.json?raw"),
   ]);
   const recorded = createPhoenixHttpClient({
@@ -94,7 +111,15 @@ export async function loadRecordedSnapshot(): Promise<MarketSnapshot> {
       );
     },
   });
-  return loadSnapshot(recorded, "RECORDED", RECORDED_AT);
+  const snapshot = await loadSnapshot(recorded, "RECORDED", RECORDINGS[id]);
+  if (id === "2026-12-05") return snapshot;
+  const file = await import("../../../../fixtures/phoenix/snapshot-2026-12-06/orderbooks.json?raw");
+  const { books } = JSON.parse(file.default) as { books: Record<string, unknown> };
+  // Validated with the same schema as a live book.
+  const parsed = new Map(
+    Object.entries(books).map(([symbol, book]) => [symbol, OrderbookSchema.parse(book)]),
+  );
+  return { ...snapshot, books: parsed };
 }
 
 /**

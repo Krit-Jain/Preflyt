@@ -5,7 +5,7 @@ import { buildCheck } from "./check.js";
 import { crossoverFor, probePrice } from "./explore.js";
 import { marketSummary } from "./market.js";
 
-const snapshot = await loadRecordedSnapshot();
+const snapshot = await loadRecordedSnapshot("2026-12-05");
 const at = new Date("2026-12-05T21:00:00Z");
 const draft = {
   side: "long" as const,

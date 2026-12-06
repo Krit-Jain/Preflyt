@@ -6,7 +6,7 @@ import { buildCheck } from "./check.js";
 import { marketSummary } from "./market.js";
 
 // The invented example account against the 5 Dec recording, as the app shows it offline.
-const snapshot = await loadRecordedSnapshot();
+const snapshot = await loadRecordedSnapshot("2026-12-05");
 const at = new Date(snapshot.retrievedAt);
 const accounts = toVenueAccounts(
   await loadSyntheticTraderState(),

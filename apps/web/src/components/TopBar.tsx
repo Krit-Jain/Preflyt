@@ -1,4 +1,11 @@
-import type { DataMode } from "../data/source.js";
+import { LATEST_RECORDING, RECORDINGS, type DataMode } from "../data/source.js";
+
+// The offline recording's day in US Eastern time, e.g. "6 Dec".
+const RECORDED_DAY = new Date(RECORDINGS[LATEST_RECORDING]).toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "short",
+  timeZone: "America/New_York",
+});
 
 export type Theme = "day" | "night";
 
@@ -45,7 +52,7 @@ export function TopBar({ mode, onMode, theme, onTheme, retrievedAt }: Props) {
             className={`live-dot${mode === "RECORDED" ? " recorded" : ""}`}
             aria-hidden="true"
           />
-          {mode === "LIVE" ? `Live${time ? ` · ${time}` : ""}` : "Recorded 5 Dec"}
+          {mode === "LIVE" ? `Live${time ? ` · ${time}` : ""}` : `Recorded ${RECORDED_DAY}`}
         </span>
         <div className="seg" role="group" aria-label="Data source">
           <button
@@ -60,7 +67,7 @@ export function TopBar({ mode, onMode, theme, onTheme, retrievedAt }: Props) {
             type="button"
             aria-pressed={mode === "RECORDED"}
             onClick={() => onMode("RECORDED")}
-            title="Saved Phoenix data from 5 Dec 2026; works offline"
+            title={`Saved Phoenix data from ${RECORDED_DAY} 2026; works offline`}
           >
             Recorded
           </button>

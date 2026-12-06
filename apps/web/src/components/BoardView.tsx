@@ -85,11 +85,16 @@ export function BoardView({ snapshot, at, onOpen }: Props) {
   const total = sum([...tracks.values()]);
   const mode = snapshot.mode;
   const [readBooks, setReadBooks] = useState(false);
-  const canReadBooks = closed && mode === "LIVE";
-  const all = useAllBooks(
+  const recorded = snapshot.books;
+  const canReadBooks = closed && (mode === "LIVE" || recorded !== undefined);
+  const live = useAllBooks(
     rows.map((r) => r.symbol),
-    readBooks && canReadBooks,
+    readBooks && closed && mode === "LIVE",
   );
+  const all = recorded
+    ? { books: recorded, done: recorded.size, total: rows.length, running: false }
+    : live;
+  const showBooks = canReadBooks && (readBooks || recorded !== undefined);
   const pulls = new Map<string, PricePull>();
   for (const r of rows) {
     const book = all.books.get(r.symbol);
@@ -144,7 +149,7 @@ export function BoardView({ snapshot, at, onOpen }: Props) {
         </p>
         {canReadBooks && (
           <div className="books-bar">
-            {!readBooks ? (
+            {!showBooks ? (
               <button className="btn" type="button" onClick={() => setReadBooks(true)}>
                 Read all {rows.length} order books (about a minute)
               </button>
@@ -156,7 +161,7 @@ export function BoardView({ snapshot, at, onOpen }: Props) {
                 {thinCount > 0
                   ? `; ${thinCount} have a side too thin for the $${notional} trade that sets the price`
                   : ""}
-                . <Label kind="LIVE" /> <Label kind="MODELLED" />
+                . <Label kind={mode} /> <Label kind="MODELLED" />
               </p>
             )}
           </div>
@@ -171,7 +176,7 @@ export function BoardView({ snapshot, at, onOpen }: Props) {
                 <th className="r">Move</th>
                 <th>Inside the bounds</th>
                 <th className="r">Bound</th>
-                {readBooks && canReadBooks && (
+                {showBooks && (
                   <th className="r">
                     Book pull <Label kind="MODELLED" />
                   </th>
@@ -220,7 +225,7 @@ export function BoardView({ snapshot, at, onOpen }: Props) {
                         </span>
                       )}
                     </td>
-                    {readBooks && canReadBooks && (
+                    {showBooks && (
                       <td className="r num">
                         <PullCell pull={pulls.get(r.symbol)} />
                       </td>

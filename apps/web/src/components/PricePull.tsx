@@ -7,6 +7,8 @@ import { Label } from "./Label.js";
 import type { BookState } from "./useOrderbook.js";
 
 interface Props {
+  /** LIVE book, or the one recorded with the offline snapshot. */
+  readonly source: "LIVE" | "RECORDED";
   readonly summary: MarketSummary;
   /** Phoenix's index price now: its internal, impact-priced value while closed. */
   readonly oracleUsd: Dec;
@@ -40,11 +42,11 @@ function reachText(reach: Reach, liq: Dec): string {
 }
 
 /** Where Phoenix's own order book is pulling the closed-market price, from its documented formula. */
-export function PricePull({ summary, oracleUsd, book, position }: Props) {
+export function PricePull({ source, summary, oracleUsd, book, position }: Props) {
   const head = (
     <>
       <p className="eyebrow">
-        Weekend price <Label kind="LIVE" /> <Label kind="MODELLED" />
+        Weekend price <Label kind={source} /> <Label kind="MODELLED" />
       </p>
       <h2 id="pull-title">Where Phoenix&apos;s order book is pulling {summary.symbol}</h2>
     </>
@@ -130,7 +132,7 @@ export function PricePull({ summary, oracleUsd, book, position }: Props) {
       <div className="facts">
         <div className="fact">
           <div className="k">
-            Phoenix&apos;s price now <Label kind="LIVE" />
+            Phoenix&apos;s price {source === "LIVE" ? "now" : "then"} <Label kind={source} />
           </div>
           <div className="v">{usd(pull.oracleUsd)}</div>
         </div>

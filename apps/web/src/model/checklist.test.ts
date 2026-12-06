@@ -6,7 +6,7 @@ import { buildChecklist } from "./checklist.js";
 import { upcomingClosures } from "./timeline.js";
 import { loadNvdaCalendar } from "../../../../packages/engine/src/test-support.js";
 
-const snapshot = await loadRecordedSnapshot();
+const snapshot = await loadRecordedSnapshot("2026-12-05");
 const at = new Date("2026-12-05T21:00:00Z");
 const first = upcomingClosures(loadNvdaCalendar(), at, 7)[0];
 if (!first) throw new Error("no closure in the test calendar");
