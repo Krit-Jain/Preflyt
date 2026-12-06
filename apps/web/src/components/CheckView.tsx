@@ -24,6 +24,8 @@ import { SessionClock } from "./SessionClock.js";
 import { ShareButton } from "./ShareButton.js";
 import { Timeline } from "./Timeline.js";
 import { useClosureDataset } from "./useClosureDataset.js";
+import { PricePull } from "./PricePull.js";
+import { useOrderbook } from "./useOrderbook.js";
 import { Verdict } from "./Verdict.js";
 import { WalletLookup } from "./WalletLookup.js";
 
@@ -52,6 +54,10 @@ export function CheckView({ snapshot, at, symbol, onSymbol: setSymbol, sharedInp
 
   const summary = marketSummary(snapshot, symbol, at);
   const dataset = useClosureDataset(symbol);
+  // The book sets Phoenix's price only while closed, and books are never recorded.
+  const closedLive = snapshot.mode === "LIVE" && summary?.regime.regime === "CLOSED";
+  const book = useOrderbook(symbol, closedLive);
+  const oracle = snapshot.stats.get(symbol)?.oracle_price;
 
   useEffect(() => {
     if (summary && draft.entryPriceUsd === "")
@@ -207,6 +213,21 @@ export function CheckView({ snapshot, at, symbol, onSymbol: setSymbol, sharedInp
                     : "Enter a position to run the check."}
               </p>
             </section>
+          )}
+          {closedLive && summary && oracle !== undefined && (
+            <PricePull
+              summary={summary}
+              oracleUsd={new Dec(oracle)}
+              book={book}
+              position={
+                result
+                  ? {
+                      side: result.position.side,
+                      liquidationUsd: result.verdict.liquidationPriceUsd,
+                    }
+                  : null
+              }
+            />
           )}
           {result && summary && <PriceExplorer result={result} summary={summary} />}
           {summary && (

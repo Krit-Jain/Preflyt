@@ -1,0 +1,54 @@
+{
+  "label": "MODELLED",
+  "recording": {
+    "firstUtc": "2026-12-06T12:42:21.471Z",
+    "lastUtc": "2026-12-06T12:55:06.702Z",
+    "markets": 52,
+    "steps": 468
+  },
+  "documented": {
+    "_label": "RECORDED",
+    "_note": "Phoenix's impact pricing for real-world-asset perps while the external market is closed, as documented. Both values are documented defaults that Phoenix says may change; the study measures the time constant in force.",
+    "source": {
+      "url": "https://docs.phoenix.trade/phoenix/real-world-assets/impact-pricing",
+      "retrievedAt": "2026-12-06"
+    },
+    "notionalUsd": 1000,
+    "timeConstantMs": 3600000
+  },
+  "fit": {
+    "timeConstantMs": 1800000,
+    "fullSampleTimeConstantMs": 1800000,
+    "trainSteps": 234,
+    "correlation": 0.9902807274677986,
+    "slopeAtDocumented": 1.974877994540596,
+    "perMarketMedianMs": null,
+    "perMarketCount": 0
+  },
+  "horizons": [
+    {
+      "horizonMs": 900000,
+      "n": 0,
+      "modelMaeFraction": null,
+      "holdMaeFraction": null,
+      "directionHits": 0,
+      "directionN": 0
+    },
+    {
+      "horizonMs": 1800000,
+      "n": 0,
+      "modelMaeFraction": null,
+      "holdMaeFraction": null,
+      "directionHits": 0,
+      "directionN": 0
+    },
+    {
+      "horizonMs": 3600000,
+      "n": 0,
+      "modelMaeFraction": null,
+      "holdMaeFraction": null,
+      "directionHits": 0,
+      "directionN": 0
+    }
+  ]
+}

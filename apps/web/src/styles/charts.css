@@ -239,3 +239,36 @@ tr.current td:first-child {
 .replay-legend .swatch.underwater {
   outline: 1.5px solid var(--ink);
 }
+
+/* Weekend price: the bounds, the price now, and where the book pulls it. */
+.pull-scale {
+  display: block;
+  width: 100%;
+  max-width: 620px;
+  margin: 6px 0 14px;
+}
+.pull-band {
+  fill: var(--band-fill);
+  stroke: var(--band-edge);
+}
+.pull-now {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.pull-arrow {
+  stroke: var(--series-closure);
+  stroke-width: 2.5;
+}
+.pull-head {
+  fill: var(--series-closure);
+}
+.pull-liq {
+  stroke: var(--critical);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}
+.pull-tick {
+  font: 11px var(--mono);
+  fill: var(--ink-3);
+}
