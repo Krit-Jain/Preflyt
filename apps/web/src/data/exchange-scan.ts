@@ -1,4 +1,5 @@
 import { toVenueAccounts, type TraderState } from "@preflyt/adapters";
+import { checkAgainstPhoenix, type MarginAgreement } from "../model/agreement.js";
 import { summarizeExchange, type ExchangeSummary } from "../model/exchange.js";
 import { scenariosFrom } from "../model/replay.js";
 import { loadAllClosureDatasets } from "./history.js";
@@ -8,6 +9,8 @@ export interface ScanResult {
   /** When Phoenix's markets were read for the bounds. */
   readonly snapshotAt: string;
   readonly summary: ExchangeSummary;
+  /** Preflyt's margin model against Phoenix's own figures on the same positions. */
+  readonly agreement: MarginAgreement;
 }
 
 /**
@@ -25,5 +28,6 @@ export async function summarizeTraderStates(states: readonly TraderState[]): Pro
   return {
     snapshotAt: snapshot.retrievedAt,
     summary: summarizeExchange(accounts, snapshot, scenarios, at),
+    agreement: checkAgainstPhoenix(accounts, snapshot.riskFactors),
   };
 }

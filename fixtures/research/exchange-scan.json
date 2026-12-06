@@ -1,25 +1,25 @@
 {
   "label": "RECORDED",
   "note": "Positions and margins as Phoenix reported them; replay tiers are MODELLED. Totals only.",
-  "scannedAt": "2026-12-06T13:53:41.791Z",
-  "snapshotAt": "2026-12-06T13:53:38.085Z",
-  "slot": 478204510,
-  "traderAccountsIndexed": 171,
-  "traderOwners": 118,
-  "traderStatesRead": 118,
+  "scannedAt": "2026-12-06T20:58:18.651Z",
+  "snapshotAt": "2026-12-06T20:58:14.248Z",
+  "slot": 478323791,
+  "traderAccountsIndexed": 178,
+  "traderOwners": 122,
+  "traderStatesRead": 122,
   "summary": {
-    "accounts": 29,
-    "positions": 238,
-    "notionalUsd": "7797686.88",
-    "longNotionalUsd": "3589322.45",
-    "shortNotionalUsd": "4208364.43",
-    "openInterestUsd": "7453542.46",
-    "largerSideNotionalUsd": "6302543.36",
+    "accounts": 31,
+    "positions": 240,
+    "notionalUsd": "7863090.25",
+    "longNotionalUsd": "3640961.85",
+    "shortNotionalUsd": "4222128.40",
+    "openInterestUsd": "7498803.69",
+    "largerSideNotionalUsd": "6354522.10",
     "gapNeeded": [
       {
         "upToFraction": "0.1",
         "positions": 1,
-        "notionalUsd": "41814.30"
+        "notionalUsd": "41362.20"
       },
       {
         "upToFraction": "0.2",
@@ -29,12 +29,12 @@
       {
         "upToFraction": "0.5",
         "positions": 10,
-        "notionalUsd": "18948.48"
+        "notionalUsd": "19132.35"
       },
       {
         "upToFraction": null,
-        "positions": 101,
-        "notionalUsd": "4165181.73"
+        "positions": 102,
+        "notionalUsd": "4179641.48"
       }
     ],
     "nearestGapFraction": "0.052838",
@@ -44,43 +44,75 @@
         "notionalUsd": "0.00"
       },
       "EXPOSED_AT_REOPEN_ONLY": {
-        "positions": 114,
-        "notionalUsd": "4225946.68"
+        "positions": 115,
+        "notionalUsd": "4240138.20"
       },
       "ALREADY_LIQUIDATABLE": {
         "positions": 0,
         "notionalUsd": "0.00"
       },
       "NOT_LIQUIDATABLE_BY_PRICE": {
-        "positions": 124,
-        "notionalUsd": "3571740.21"
+        "positions": 125,
+        "notionalUsd": "3622952.05"
       }
     },
     "stress": {
-      "holds": 29,
+      "holds": 31,
       "fails": 0
     },
     "replay": {
-      "accounts": 24,
+      "accounts": 26,
       "noHistory": 5,
-      "thinHistory": 12,
+      "thinHistory": 13,
       "minSample": 3,
       "maxSample": 26,
       "worstDuring": {
-        "healthy": 24,
+        "healthy": 26,
         "liquidatable": 0,
         "backstop": 0,
         "highRisk": 0,
         "underwater": 0
       },
       "worstAtReopen": {
-        "healthy": 24,
+        "healthy": 26,
         "liquidatable": 0,
         "backstop": 0,
         "highRisk": 0,
         "underwater": 0
       },
       "worstClosure": null
+    }
+  },
+  "agreement": {
+    "liquidation": {
+      "compared": 68,
+      "withinTenthPct": 68,
+      "withinOnePct": 68,
+      "medianErrorFraction": "0.000001",
+      "maxErrorFraction": "0.000075"
+    },
+    "liquidationWithOrders": {
+      "compared": 44,
+      "withinTenthPct": 36,
+      "withinOnePct": 36,
+      "medianErrorFraction": "0.000000",
+      "maxErrorFraction": "1.989444"
+    },
+    "bothWithoutPrice": 125,
+    "oneWithoutPrice": 3,
+    "maintenance": {
+      "compared": 239,
+      "withinTenthPct": 239,
+      "withinOnePct": 239,
+      "medianErrorFraction": "0.000000",
+      "maxErrorFraction": "0.000000"
+    },
+    "backstop": {
+      "compared": 239,
+      "withinTenthPct": 239,
+      "withinOnePct": 239,
+      "medianErrorFraction": "0.000000",
+      "maxErrorFraction": "0.000000"
     }
   }
 }

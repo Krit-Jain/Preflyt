@@ -95,7 +95,7 @@ const vite = await createServer({
   server: { middlewareMode: true },
 });
 const module = (await vite.ssrLoadModule("/src/data/exchange-scan.ts")) as typeof ScanModule;
-const { snapshotAt, summary } = await module.summarizeTraderStates(states);
+const { snapshotAt, summary, agreement } = await module.summarizeTraderStates(states);
 await vite.close();
 
 const scan = {
@@ -109,6 +109,7 @@ const scan = {
   traderOwners: owners.size,
   traderStatesRead: states.length,
   summary,
+  agreement,
 };
 await writeFile(output, `${JSON.stringify(scan, null, 2)}\n`);
 console.log(

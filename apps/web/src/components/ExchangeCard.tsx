@@ -4,6 +4,8 @@ import { THIN_HISTORY, type GapBucket } from "../model/exchange.js";
 import { pct, shortDate, usdShort } from "../model/format.js";
 import { Label } from "./Label.js";
 
+const CHECK_URL =
+  "https://github.com/Krit-Jain/Preflyt/blob/main/docs/research/margin-model-check.md";
 const SCRIPT_URL =
   "https://github.com/Krit-Jain/Preflyt/blob/main/apps/web/scripts/scan-exchange.ts";
 
@@ -159,6 +161,25 @@ export function ExchangeCard() {
           </div>
         </div>
       </div>
+
+      <p style={{ margin: "16px 0 0" }}>
+        <strong>Checked against Phoenix.</strong> On these real accounts, Preflyt&apos;s margin
+        model gave the same liquidation price as Phoenix, within 0.1%, for{" "}
+        <span className="num">
+          {scan.agreement.liquidation.withinTenthPct} of {scan.agreement.liquidation.compared}
+        </span>{" "}
+        positions in accounts without resting orders, and{" "}
+        <span className="num">
+          {scan.agreement.liquidationWithOrders.withinTenthPct} of{" "}
+          {scan.agreement.liquidationWithOrders.compared}
+        </span>{" "}
+        with them. Phoenix&apos;s maintenance and backstop margin matched its published rules on{" "}
+        <span className="num">
+          {scan.agreement.backstop.withinTenthPct} of {scan.agreement.backstop.compared}
+        </span>{" "}
+        positions. <Label kind="RECORDED" /> <Label kind="MODELLED" />{" "}
+        <a href={CHECK_URL}>The check</a>.
+      </p>
 
       <p className="small muted" style={{ margin: "14px 0 0" }}>
         Read from Solana and Phoenix&apos;s public API at slot {scan.slot.toLocaleString("en-US")}:{" "}
