@@ -90,6 +90,17 @@ export const MarkPriceSchema = z.object({
 });
 export type MarkPrice = z.infer<typeof MarkPriceSchema>;
 
+const BookLevelSchema = z.tuple([z.number().positive(), z.number().nonnegative()]);
+
+/** GET /v1/view/orderbook/{symbol}: levels as [price USD, size in base units], best first. */
+export const OrderbookSchema = z.object({
+  slot: z.number().int(),
+  symbol: z.string(),
+  bids: z.array(BookLevelSchema),
+  asks: z.array(BookLevelSchema),
+});
+export type Orderbook = z.infer<typeof OrderbookSchema>;
+
 /**
  * Latest per-market stats. During a closed period `oracle_price` is Phoenix's
  * internal impact-priced index, not an external feed.

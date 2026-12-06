@@ -16,6 +16,7 @@ export type {
   MarketView,
   MarkPrice,
   NextTransition,
+  Orderbook,
   RwaSessionMetadata,
   ScaledDecimal,
   TraderState,
@@ -31,5 +32,5 @@ export {
   type ReferenceSource,
   type VenuePosition,
 } from "./phoenix/to-engine.js";
-export { MarketViewSchema, TraderStateSchema } from "./phoenix/schemas.js";
+export { MarketViewSchema, OrderbookSchema, TraderStateSchema } from "./phoenix/schemas.js";
 export { toVenueAccounts, type AccountPosition, type VenueAccount } from "./phoenix/accounts.js";

@@ -74,6 +74,23 @@ describe("createPhoenixHttpClient", () => {
     );
   });
 
+  it("parses an order book recorded while the market was closed", async () => {
+    const recorded = readFileSync(
+      fileURLToPath(
+        new URL("../../../../fixtures/phoenix/2026-12-06/orderbook-NVDA.json", import.meta.url),
+      ),
+      "utf8",
+    );
+    const { fetchImpl, requested } = fakeFetch({ "/v1/view/orderbook/NVDA": recorded });
+    const book = await createPhoenixHttpClient({ fetch: fetchImpl }).getOrderbook("NVDA");
+
+    expect(requested[0]).toBe("https://perp-api.phoenix.trade/v1/view/orderbook/NVDA");
+    expect(book.bids[0]).toEqual([135.77, 7.49]);
+    // Best first on both sides, and never crossed.
+    expect(book.bids[1]?.[0]).toBeLessThan(135.77);
+    expect(book.asks[0]?.[0]).toBeGreaterThan(135.77);
+  });
+
   it("parses next transition and mark price", async () => {
     const { fetchImpl } = fakeFetch({
       "/v1/market/NVDA/next-market-calendar-transition": fixture("next-transition-NVDA.json"),
