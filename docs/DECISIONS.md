@@ -147,3 +147,15 @@ One entry per significant choice: what, why, and the alternatives considered.
   answered 404 for real accounts (verification V7).
 - **Alternatives:** per-position checks only (misses the shared-collateral case); decoding Phoenix's
   on-chain trader accounts with the Rise SDK (a 14.6 MB dependency, D-003, for the same data).
+
+## D-017 Views for every market and for Phoenix's own rules
+
+- **What:** Besides the position check, an "All markets" view (where each stock perp's price sits
+  inside its bounds, and how often past reopens landed nearer Phoenix's weekend price than the last
+  real price) and a "Phoenix rule check" view (live bounds against the documented rule, the holiday
+  calendar against NYSE's published schedule). `?view=markets` and `?view=rules` open them directly.
+- **Why:** The closed-market rules decide every verdict, so their correctness is part of the
+  product. Checking them in the open found SNDK's bound and the missing 2027 holidays
+  (docs/research/phoenix-findings.md). Phoenix's weekend price is also useful on its own: across 788
+  past closures the reopen landed nearer to it than to Friday's close 539 times.
+- **Alternatives:** keep findings in a report only (stale as soon as Phoenix changes a value).

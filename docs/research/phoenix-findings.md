@@ -1,0 +1,52 @@
+# Findings for Phoenix: closed-market rules against live data
+
+Checked 5 to 6 December 2026 against Phoenix's public API, its documentation and the NYSE schedule.
+Each finding gives the evidence and how to reproduce it. Preflyt shows the first two live in its
+**Phoenix rule check** view.
+
+## 1. SNDK's closed-market bound is ±10%, not the documented 6.67%
+
+- **Docs:** _Market Specs_ lists `SNDK | 15x | 6.67% | Cross`
+  (docs.phoenix.trade/phoenix/real-world-assets/market-specs.md).
+- **Live:** `GET /v1/view/exchange/markets` on 5 and 6 Dec gives SNDK `leverageTiers[0].maxLeverage`
+  15 but `afterHoursRadius` 9.83 around `lastKnownIndexPrice` 98.38, a ±9.99% bound (88.55 to
+  108.21). Every other equity market's radius equals its last price / max leverage, rounded down to
+  the tick.
+- **Effect seen:** during the 5 Dec closure SNDK's mark reached 105.54, **7.28% above** the last
+  external price, beyond the documented 6.67%. A trader using the documentation would read a
+  short's liquidation price between those levels as reachable only at the reopen.
+- **Reproduce:** compare `afterHoursRadius / lastKnownIndexPrice` with `1 / maxLeverage` for each
+  market while closed.
+
+## 2. The holiday calendar ends on 25 December 2026
+
+- **Phoenix:** `us_equities_extended` (`GET /v1/market/{symbol}/market-calendar` and
+  phoenixcdn.trade/calendars/us_equities_extended.json, same content) has `date_overrides` up to
+  2026-12-25.
+- **NYSE:** closed on Fri 1 Jan, Mon 18 Jan, Mon 15 Feb and Fri 26 Mar 2027
+  (nyse.com/markets/hours-calendars, read 6 Dec 2026).
+- **Effect if unchanged:** those days would follow the weekly schedule, so equity perps would be in
+  external-price sessions with no closed-market bounds while the exchange is shut. For 1 Jan the
+  31 Dec evening session would also run as overnight trading instead of internal pricing (compare
+  the 2026-11-25 override before Thanksgiving).
+- Phoenix may add these dates before they arrive; Preflyt's check turns green when it does.
+
+## 3. The trader view answers 404 for live trading accounts
+
+- `GET /v1/view/trader/{pubkey}` returned HTTP 404 for three accounts with open positions, while
+  `GET /v1/trader/state/{authority}` returned 200 with a cross-margin subaccount and 17 to 18 isolated
+  subaccounts each. Tools that use the trader view to find positions report "no account" for them.
+
+## 4. Published API spec and live responses differ
+
+- The OpenAPI spec types numeric fields (e.g. `TraderPositionView.liquidationPrice`) as strings; the
+  live API returns `{value, decimals, ui}` objects.
+- The spec's examples use `NVDA-PERP`-style symbols; live responses use `NVDA`.
+
+## 5. What held exactly
+
+- Every five minutes through the 5 Dec closure, each equity market's mark stayed inside its published
+  `markPriceBand` (no exceptions across 52 markets).
+- `GET /v1/market/{symbol}/next-market-calendar-transition` gave the reopen as 2026-12-07T01:00:00Z,
+  the same time Preflyt computes from the calendar.
+- The 24 Dec 2026 early close (13:00 ET) and 25 Dec closure are in the calendar, matching NYSE.

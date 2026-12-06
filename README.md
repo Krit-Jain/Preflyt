@@ -100,6 +100,12 @@ pnpm test           # unit tests
 6. Copy a link to the check. The position travels in the link's `#` fragment, which browsers never
    send to a server.
 
+Two more views: **All markets** shows where every stock perp's price sits inside its closed-market
+bounds, and how often past reopens landed nearer Phoenix's weekend price than the last real price;
+**Phoenix rule check** compares Phoenix's live bounds with its documented rule and its holiday
+calendar with NYSE's (see [`docs/research/phoenix-findings.md`](docs/research/phoenix-findings.md)).
+`?view=markets` and `?view=rules` open them directly.
+
 Choosing a row in the leverage table applies that leverage. `?theme=day` or `?theme=night` sets the
 theme (otherwise the system setting is used and the choice is remembered).
 
