@@ -26,6 +26,7 @@
     "record:books": "tsx scripts/record-books.ts",
     "capture:snapshot": "tsx scripts/capture-snapshot.ts",
     "study:impact": "tsx scripts/study-impact.ts && prettier --write docs/research/phoenix-impact-pricing.md fixtures/research/impact-pricing-study.json",
+    "scan:exchange": "tsx apps/web/scripts/scan-exchange.ts && prettier --write fixtures/research/exchange-scan.json",
     "dev": "pnpm --filter @preflyt/web dev",
     "build": "pnpm --filter @preflyt/web build"
   },

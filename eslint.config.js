@@ -27,7 +27,7 @@ export default tseslint.config(
   },
   {
     // Command-line scripts report to the terminal by design.
-    files: ["scripts/**/*.ts"],
+    files: ["scripts/**/*.ts", "apps/web/scripts/**/*.ts"],
     rules: { "no-console": "off" },
   },
 );
