@@ -61,7 +61,6 @@ export interface PhoenixClient {
   getMarketStatsHistory(query: StatsHistoryQuery): Promise<MarketStatsPoint[]>;
   getMarketCalendar(symbol: string): Promise<MarketCalendar>;
   getNextTransition(symbol: string): Promise<NextTransition>;
-  /** Positions and margin for a wallet; null when it has no Phoenix trader account. */
   /** Every subaccount of the authority's trader account; null when it has none. */
   getTraderState(authority: string, traderPdaIndex?: number): Promise<TraderState | null>;
 }

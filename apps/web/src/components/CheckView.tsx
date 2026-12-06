@@ -1,0 +1,231 @@
+import { useEffect, useState } from "react";
+import {
+  toSessionCalendar,
+  type AccountPosition,
+  type VenueAccount,
+  type VenuePosition,
+} from "@preflyt/adapters";
+import { Dec } from "@preflyt/engine";
+import { calendarIdOf, type MarketSnapshot } from "../data/source.js";
+import { stopReach } from "../model/account.js";
+import { buildCheck, type CheckInput, type PositionDraft } from "../model/check.js";
+import { buildChecklist } from "../model/checklist.js";
+import { historyFor } from "../model/history.js";
+import { marketSummary } from "../model/market.js";
+import { plain, reportFor } from "../model/share.js";
+import { upcomingClosures } from "../model/timeline.js";
+import { DEFAULT_DRAFT } from "../start.js";
+import { AccountPanel } from "./AccountPanel.js";
+import { History } from "./History.js";
+import { MarketPicker } from "./MarketPicker.js";
+import { PositionForm } from "./PositionForm.js";
+import { PriceExplorer } from "./PriceExplorer.js";
+import { SessionClock } from "./SessionClock.js";
+import { ShareButton } from "./ShareButton.js";
+import { Timeline } from "./Timeline.js";
+import { useClosureDataset } from "./useClosureDataset.js";
+import { Verdict } from "./Verdict.js";
+import { WalletLookup } from "./WalletLookup.js";
+
+interface Props {
+  readonly snapshot: MarketSnapshot;
+  readonly at: Date;
+  readonly symbol: string;
+  readonly onSymbol: (symbol: string) => void;
+  /** A position opened from a shared link, if any. */
+  readonly sharedInput: CheckInput | null;
+}
+
+/** One position, or one wallet's accounts, checked against the next closure. */
+export function CheckView({ snapshot, at, symbol, onSymbol: setSymbol, sharedInput }: Props) {
+  const [tab, setTab] = useState<"manual" | "wallet">(sharedInput?.kind ?? "manual");
+  const [draft, setDraft] = useState<PositionDraft>(
+    sharedInput?.kind === "manual" ? sharedInput.draft : DEFAULT_DRAFT,
+  );
+  const [walletPosition, setWalletPosition] = useState<VenuePosition | AccountPosition | null>(
+    sharedInput?.kind === "wallet" ? sharedInput.position : null,
+  );
+  const [account, setAccount] = useState<{
+    readonly values: readonly VenueAccount[];
+    readonly synthetic: boolean;
+  } | null>(null);
+
+  const summary = marketSummary(snapshot, symbol, at);
+  const dataset = useClosureDataset(symbol);
+
+  useEffect(() => {
+    if (summary && draft.entryPriceUsd === "")
+      setDraft((d) => ({ ...d, entryPriceUsd: plain(summary.referenceUsd, 2) }));
+  }, [summary, draft.entryPriceUsd]);
+
+  const input =
+    tab === "wallet"
+      ? walletPosition && walletPosition.symbol === symbol
+        ? ({
+            kind: "wallet",
+            position: walletPosition,
+            synthetic: account?.synthetic ?? false,
+          } as const)
+        : null
+      : ({ kind: "manual", draft } as const);
+  const outcome = input ? buildCheck(snapshot, symbol, input, at) : null;
+  const result = outcome?.ok ? outcome.result : null;
+  const view = snapshot.markets.find((m) => m.symbol === symbol);
+  const rawCalendar = view && snapshot.calendars.get(calendarIdOf(view));
+  const calendar = rawCalendar ? toSessionCalendar(rawCalendar) : null;
+
+  const distance = result?.verdict.closure.adverseDistanceFraction ?? null;
+  const history =
+    result &&
+    distance &&
+    distance.gt(0) &&
+    dataset &&
+    dataset !== "loading" &&
+    dataset.closures.length > 0
+      ? historyFor(dataset, result.position.side, distance)
+      : null;
+  const closure = calendar ? upcomingClosures(calendar, at, 7)[0] : undefined;
+  const stopUsd =
+    tab === "wallet" && walletPosition && "stopLossPriceUsd" in walletPosition
+      ? walletPosition.stopLossPriceUsd
+      : null;
+  const stop =
+    result && summary && stopUsd
+      ? {
+          priceUsd: new Dec(stopUsd),
+          reach: stopReach(result.position.side, new Dec(stopUsd), summary),
+        }
+      : null;
+  const items =
+    result && closure
+      ? buildChecklist({ result, history: history?.count ?? null, closure, at, stop })
+      : [];
+
+  return (
+    <>
+      {summary && calendar && (
+        <SessionClock calendar={calendar} summary={summary} at={at} mode={snapshot.mode} />
+      )}
+      <div className="workspace" style={{ marginTop: 20 }}>
+        <aside>
+          <MarketPicker
+            markets={snapshot.markets}
+            symbol={symbol}
+            onSymbol={(s) => {
+              setSymbol(s);
+              setDraft((d) => ({ ...d, entryPriceUsd: "" }));
+            }}
+            summary={summary}
+            mode={snapshot.mode}
+          />
+          <section className="card" aria-labelledby="position-title">
+            <p className="eyebrow" id="position-title">
+              <b>02</b> Position
+            </p>
+            <div
+              className="seg block"
+              role="group"
+              aria-label="How to enter a position"
+              style={{ marginBottom: 16 }}
+            >
+              <button
+                type="button"
+                aria-pressed={tab === "manual"}
+                onClick={() => setTab("manual")}
+              >
+                Enter one
+              </button>
+              <button
+                type="button"
+                aria-pressed={tab === "wallet"}
+                onClick={() => setTab("wallet")}
+              >
+                From a wallet
+              </button>
+            </div>
+            {tab === "manual" ? (
+              <PositionForm
+                draft={draft}
+                onDraft={setDraft}
+                errors={outcome && !outcome.ok ? outcome.errors : {}}
+                summary={summary}
+              />
+            ) : (
+              <WalletLookup
+                mode={snapshot.mode}
+                markets={snapshot.markets}
+                onAccounts={(found, synthetic) => {
+                  setAccount(found.length > 0 ? { values: found, synthetic } : null);
+                  const first = found[0]?.positions[0];
+                  if (first) {
+                    setWalletPosition(first);
+                    setSymbol(first.symbol);
+                  }
+                }}
+              />
+            )}
+            {result && !(tab === "wallet" && account?.synthetic) && (
+              <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid var(--rule)" }}>
+                <ShareButton
+                  report={reportFor(symbol, result, snapshot.mode, snapshot.retrievedAt)}
+                />
+              </div>
+            )}
+          </section>
+        </aside>
+
+        <main>
+          {tab === "wallet" &&
+            account?.values.map((a) => (
+              <AccountPanel
+                key={a.subaccountIndex}
+                account={a}
+                source={account.synthetic ? "SYNTHETIC" : "LIVE"}
+                snapshot={snapshot}
+                at={at}
+                selected={
+                  walletPosition && "stopLossPriceUsd" in walletPosition ? walletPosition : null
+                }
+                onPick={(p) => {
+                  setWalletPosition(p);
+                  setSymbol(p.symbol);
+                }}
+              />
+            ))}
+          {result ? (
+            <Verdict result={result} items={items} />
+          ) : (
+            <section className="card">
+              <p className="eyebrow">
+                <b>03</b> Pre-flight check
+              </p>
+              <p className="muted" style={{ margin: 0 }}>
+                {outcome && !outcome.ok && outcome.errors.market
+                  ? outcome.errors.market
+                  : tab === "wallet"
+                    ? "Look up a wallet to check its stock perp positions."
+                    : "Enter a position to run the check."}
+              </p>
+            </section>
+          )}
+          {result && summary && <PriceExplorer result={result} summary={summary} />}
+          {summary && (
+            <History
+              summary={summary}
+              side={result?.position.side ?? draft.side}
+              dataset={dataset}
+              view={history}
+              currentLeverage={tab === "manual" ? Number(draft.leverage) : null}
+              onUseLeverage={
+                tab === "manual"
+                  ? (l) => setDraft((d) => ({ ...d, leverage: String(l) }))
+                  : undefined
+              }
+            />
+          )}
+          {calendar && <Timeline calendar={calendar} now={at} mode={snapshot.mode} />}
+        </main>
+      </div>
+    </>
+  );
+}

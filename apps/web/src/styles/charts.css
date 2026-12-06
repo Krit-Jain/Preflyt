@@ -153,3 +153,36 @@ tr.current td:first-child {
 .bar.now {
   background: var(--ink);
 }
+
+/* All-markets board */
+.table-scroll {
+  overflow-x: auto;
+}
+.board td {
+  white-space: nowrap;
+}
+.bound-bar {
+  width: 120px;
+  height: 12px;
+  display: block;
+}
+.bound-bar .track {
+  fill: var(--surface-2);
+  stroke: var(--rule);
+  stroke-width: 0.5;
+}
+.bound-bar .centre {
+  stroke: var(--ink-3);
+  stroke-width: 0.8;
+}
+.bound-bar .dot {
+  fill: var(--ink);
+}
+.bound-bar .dot.pinned {
+  fill: var(--critical);
+}
+.flag {
+  display: block;
+  font-size: 11px;
+  color: var(--critical);
+}

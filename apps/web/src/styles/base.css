@@ -189,3 +189,20 @@ a {
   gap: 16px;
   flex-wrap: wrap;
 }
+
+/* View switch and stacked views */
+.views {
+  margin: 18px 0 4px;
+}
+.stack {
+  display: grid;
+  gap: 20px;
+}
+.lede {
+  font-size: 17px;
+  line-height: 1.5;
+}
+.footer-links {
+  display: inline-flex;
+  gap: 16px;
+}

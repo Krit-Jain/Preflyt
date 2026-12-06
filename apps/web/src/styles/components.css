@@ -287,3 +287,23 @@
   height: 18px;
   font-size: 11px;
 }
+.check-row {
+  display: grid;
+  grid-template-columns: 22px 190px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 4px;
+  border-bottom: 1px dashed var(--rule);
+}
+.checklist li:last-child .check-row {
+  border-bottom: 0;
+}
+@media (max-width: 640px) {
+  .check-row {
+    grid-template-columns: 22px 1fr;
+  }
+  .check-row > .small,
+  .check-row > .word {
+    grid-column: 2;
+  }
+}
