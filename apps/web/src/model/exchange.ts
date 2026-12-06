@@ -24,6 +24,17 @@ export interface Bucket {
   readonly notionalUsd: string;
 }
 
+/** Below this many past closures a replay is flagged as thin. */
+export const THIN_HISTORY = 20;
+
+/** Upper edges of the adverse-move buckets, as fractions of the band centre. */
+const GAP_EDGES = ["0.1", "0.2", "0.5"] as const;
+
+export interface GapBucket extends Bucket {
+  /** The bucket's upper edge; null for the open-ended last bucket. */
+  readonly upToFraction: string | null;
+}
+
 export interface ClosureCount {
   readonly startUtc: string;
   /** Accounts below maintenance while closed or at the reopen of this closure. */
@@ -36,13 +47,28 @@ export interface ExchangeSummary {
   readonly accounts: number;
   readonly positions: number;
   readonly notionalUsd: string;
+  readonly longNotionalUsd: string;
+  readonly shortNotionalUsd: string;
+  /** Phoenix's published open interest across the same markets, at the mark. */
+  readonly openInterestUsd: string;
+  /** Per market, the larger of the long and short totals found, summed: comparable to open interest. */
+  readonly largerSideNotionalUsd: string;
   /** Stock positions by when Phoenix's closed-market rules let them be liquidated. */
   readonly exposure: Readonly<Record<ClosureExposure, Bucket>>;
+  /** Positions liquidatable at the reopen only, by the gap their liquidation needs. */
+  readonly gapNeeded: readonly GapBucket[];
+  /** The smallest such gap; null when there is none. */
+  readonly nearestGapFraction: string | null;
   /** Accounts whose stock positions all at their worst bound at once leave them liquidatable. */
   readonly stress: { readonly holds: number; readonly fails: number };
   readonly replay: {
+    /** Accounts replayed over at least one past closure. */
     readonly accounts: number;
-    /** The fewest past closures any account was replayed over. */
+    /** Accounts no past closure priced in full, so not replayed (e.g. a recently listed market). */
+    readonly noHistory: number;
+    /** Replayed accounts with fewer than THIN_HISTORY closures. */
+    readonly thinHistory: number;
+    /** The fewest past closures any replayed account was replayed over. */
     readonly minSample: number;
     readonly maxSample: number;
     /** Accounts by the worst tier any past closure would have put them in. */
@@ -74,9 +100,20 @@ export function summarizeExchange(
   let held = 0;
   let positions = 0;
   let notional = new Dec(0);
+  let longNotional = new Dec(0);
+  let shortNotional = new Dec(0);
+  const sides = new Map<string, { long: Dec; short: Dec }>();
   let holds = 0;
   let fails = 0;
   let replayed = 0;
+  let noHistory = 0;
+  let thinHistory = 0;
+  const gaps = [...GAP_EDGES, null].map((edge) => ({
+    edge: edge === null ? null : new Dec(edge),
+    positions: 0,
+    notional: new Dec(0),
+  }));
+  let nearest: Dec | null = null;
   let minSample = Infinity;
   let maxSample = 0;
   const worstDuring = emptyTiers();
@@ -90,15 +127,28 @@ export function summarizeExchange(
       const summary = marketSummary(snapshot, p.symbol, at);
       if (!summary) continue;
       bands.set(p.symbol, summary);
-      const { exposure: kind } = assessClosure({
+      const { exposure: kind, adverseDistanceFraction: distance } = assessClosure({
         side: p.side,
         liquidationPriceUsd: p.liquidationPriceUsd,
         referencePriceUsd: summary.referenceUsd,
         boundFraction: summary.boundFraction,
       });
       exposure[kind].positions += 1;
+      if (kind === "EXPOSED_AT_REOPEN_ONLY" && distance) {
+        const gap = gaps.find((g) => g.edge === null || distance.lte(g.edge));
+        if (gap) {
+          gap.positions += 1;
+          gap.notional = gap.notional.plus(p.positionValueUsd);
+        }
+        nearest = nearest === null ? distance : Dec.min(nearest, distance);
+      }
       exposure[kind].notional = exposure[kind].notional.plus(p.positionValueUsd);
       stockNotional = stockNotional.plus(p.positionValueUsd);
+      if (p.side === "long") longNotional = longNotional.plus(p.positionValueUsd);
+      else shortNotional = shortNotional.plus(p.positionValueUsd);
+      const side = sides.get(p.symbol) ?? { long: new Dec(0), short: new Dec(0) };
+      side[p.side] = side[p.side].plus(p.positionValueUsd);
+      sides.set(p.symbol, side);
       stockPositions += 1;
     }
     if (stockPositions === 0) continue;
@@ -110,9 +160,13 @@ export function summarizeExchange(
     else fails += 1;
 
     const replay = replayVenueAccount(account, snapshot, scenarios, at);
-    if (!replay) continue;
+    if (!replay || replay.result.sampleSize === 0) {
+      noHistory += 1;
+      continue;
+    }
     const { result } = replay;
     replayed += 1;
+    if (result.sampleSize < THIN_HISTORY) thinHistory += 1;
     minSample = Math.min(minSample, result.sampleSize);
     maxSample = Math.max(maxSample, result.sampleSize);
     worstDuring[result.worst.duringClosure ?? "healthy"] += 1;
@@ -135,6 +189,13 @@ export function summarizeExchange(
     }
   }
 
+  // Each contract has a long and a short side; open interest counts it once.
+  let openInterest = new Dec(0);
+  for (const stats of snapshot.stats.values()) {
+    if (!snapshot.markets.some((m) => m.symbol === stats.symbol)) continue;
+    openInterest = openInterest.plus(new Dec(stats.open_interest ?? 0).times(stats.mark_price));
+  }
+
   const bucket = (k: ClosureExposure): Bucket => ({
     positions: exposure[k].positions,
     notionalUsd: exposure[k].notional.toFixed(2),
@@ -143,6 +204,18 @@ export function summarizeExchange(
     accounts: held,
     positions,
     notionalUsd: notional.toFixed(2),
+    longNotionalUsd: longNotional.toFixed(2),
+    shortNotionalUsd: shortNotional.toFixed(2),
+    openInterestUsd: openInterest.toFixed(2),
+    largerSideNotionalUsd: [...sides.values()]
+      .reduce((sum, side) => sum.plus(Dec.max(side.long, side.short)), new Dec(0))
+      .toFixed(2),
+    gapNeeded: gaps.map((g) => ({
+      upToFraction: g.edge === null ? null : g.edge.toString(),
+      positions: g.positions,
+      notionalUsd: g.notional.toFixed(2),
+    })),
+    nearestGapFraction: nearest === null ? null : (nearest as Dec).toFixed(6),
     exposure: {
       EXPOSED_DURING_CLOSURE: bucket("EXPOSED_DURING_CLOSURE"),
       EXPOSED_AT_REOPEN_ONLY: bucket("EXPOSED_AT_REOPEN_ONLY"),
@@ -152,6 +225,8 @@ export function summarizeExchange(
     stress: { holds, fails },
     replay: {
       accounts: replayed,
+      noHistory,
+      thinHistory,
       minSample: replayed === 0 ? 0 : minSample,
       maxSample,
       worstDuring,
