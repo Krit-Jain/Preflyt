@@ -64,3 +64,26 @@ export {
   type ReportMarketSnapshot,
   type ShareableReport,
 } from "./report.js";
+export {
+  replayAccount,
+  tierFor,
+  type ReplayAccount,
+  type ReplayLine,
+  type ReplayResult,
+  type RiskFactors,
+  type RiskTier,
+  type Scenario,
+  type ScenarioMove,
+  type ScenarioOutcome,
+  type StateAt,
+  type Thresholds,
+} from "./replay.js";
+export {
+  averageFill,
+  emaToward,
+  impactTarget,
+  timeToReach,
+  type Book,
+  type BookLevel,
+  type ImpactTarget,
+} from "./impact.js";
