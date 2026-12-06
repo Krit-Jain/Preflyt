@@ -222,6 +222,22 @@ export function CheckView({ snapshot, at, symbol, onSymbol: setSymbol, sharedInp
               </p>
             </section>
           )}
+          {result && summary && <PriceExplorer result={result} summary={summary} />}
+          {summary && (
+            <History
+              summary={summary}
+              side={result?.position.side ?? draft.side}
+              dataset={dataset}
+              view={history}
+              currentLeverage={tab === "manual" ? Number(draft.leverage) : null}
+              onUseLeverage={
+                tab === "manual"
+                  ? (l) => setDraft((d) => ({ ...d, leverage: String(l) }))
+                  : undefined
+              }
+            />
+          )}
+          {/* A fixed-book scenario, so it follows the rules and the history it is weaker than. */}
           {showPull && summary && oracle !== undefined && (
             <PricePull
               source={snapshot.mode}
@@ -235,21 +251,6 @@ export function CheckView({ snapshot, at, symbol, onSymbol: setSymbol, sharedInp
                       liquidationUsd: result.verdict.liquidationPriceUsd,
                     }
                   : null
-              }
-            />
-          )}
-          {result && summary && <PriceExplorer result={result} summary={summary} />}
-          {summary && (
-            <History
-              summary={summary}
-              side={result?.position.side ?? draft.side}
-              dataset={dataset}
-              view={history}
-              currentLeverage={tab === "manual" ? Number(draft.leverage) : null}
-              onUseLeverage={
-                tab === "manual"
-                  ? (l) => setDraft((d) => ({ ...d, leverage: String(l) }))
-                  : undefined
               }
             />
           )}

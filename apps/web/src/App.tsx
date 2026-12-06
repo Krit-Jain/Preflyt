@@ -16,8 +16,8 @@ import { TopBar, type Theme } from "./components/TopBar.js";
 
 const INTRO: Record<View, { title: string; text: string }> = {
   check: {
-    title: "Can this position be liquidated while the market is closed?",
-    text: "Phoenix's stock perps trade all weekend, but the stocks do not. Preflyt applies Phoenix's closed-market rules and its own price history to your position: when it can be liquidated, how, and how past weekends treated positions like it.",
+    title: "A liquidation price says where a position breaks. Preflyt says when it can.",
+    text: "Phoenix's stock perps trade all weekend, but the stocks do not. Until the market reopens, Phoenix holds each price inside fixed bounds: a liquidation price outside them cannot be reached while closed, and at the reopen the price can jump straight past it. Preflyt applies those rules and Phoenix's own history to your position.",
   },
   markets: {
     title: "Every Phoenix stock perp, while Wall Street is closed",
