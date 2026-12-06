@@ -10,6 +10,7 @@ import {
   MarkPriceSchema,
   NextTransitionSchema,
   OrderbookSchema,
+  ExchangeSnapshotSchema,
   TraderStateSchema,
   type CalendarDocument,
   type Candle,
@@ -19,6 +20,7 @@ import {
   type MarkPrice,
   type NextTransition,
   type Orderbook,
+  type ExchangeSnapshot,
   type TraderState,
 } from "./schemas.js";
 
@@ -58,6 +60,8 @@ export interface PhoenixClient {
   getMarkPrice(symbol: string): Promise<MarkPrice>;
   /** The public order book; while closed it is what Phoenix's internal price is built from. */
   getOrderbook(symbol: string): Promise<Orderbook>;
+  /** The exchange's program and trader-index accounts, as Phoenix publishes them. */
+  getExchangeSnapshot(): Promise<ExchangeSnapshot>;
   /** Latest stats for every market in one request; prefer it to per-market polling. */
   listLatestMarketStats(): Promise<MarketStats[]>;
   getCandles(query: CandleQuery): Promise<Candle[]>;
@@ -97,6 +101,8 @@ export function createPhoenixHttpClient(options: Partial<HttpOptions> = {}): Pho
 
     getOrderbook: (symbol) =>
       getJson(`/v1/view/orderbook/${assertSymbol(symbol)}`, OrderbookSchema),
+
+    getExchangeSnapshot: () => getJson("/v1/exchange/snapshot", ExchangeSnapshotSchema),
 
     listLatestMarketStats: async () =>
       (await getJson("/v1/markets/stats/latest", MarketStatsListSchema)).markets,

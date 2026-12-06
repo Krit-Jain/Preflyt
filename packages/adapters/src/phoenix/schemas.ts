@@ -101,6 +101,19 @@ export const OrderbookSchema = z.object({
 });
 export type Orderbook = z.infer<typeof OrderbookSchema>;
 
+const PubkeySchema = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
+
+/** GET /v1/exchange/snapshot: only the exchange's own on-chain accounts are read. */
+export const ExchangeSnapshotSchema = z.object({
+  slot: z.number().int(),
+  exchange: z.object({
+    programId: PubkeySchema,
+    /** The accounts that index every trader account on the exchange. */
+    globalTraderIndex: z.array(PubkeySchema).min(1),
+  }),
+});
+export type ExchangeSnapshot = z.infer<typeof ExchangeSnapshotSchema>;
+
 /**
  * Latest per-market stats. During a closed period `oracle_price` is Phoenix's
  * internal impact-priced index, not an external feed.

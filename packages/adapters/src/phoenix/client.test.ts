@@ -91,6 +91,34 @@ describe("createPhoenixHttpClient", () => {
     expect(book.asks[0]?.[0]).toBeGreaterThan(135.77);
   });
 
+  it("reads the exchange's trader index from a recorded snapshot", async () => {
+    const recorded = readFileSync(
+      fileURLToPath(
+        new URL("../../../../fixtures/phoenix/2026-12-06/exchange-snapshot.json", import.meta.url),
+      ),
+      "utf8",
+    );
+    const { fetchImpl } = fakeFetch({ "/v1/exchange/snapshot": recorded });
+    const snapshot = await createPhoenixHttpClient({ fetch: fetchImpl }).getExchangeSnapshot();
+
+    expect(snapshot.exchange.programId).toBe("EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih");
+    expect(snapshot.exchange.globalTraderIndex).toEqual([
+      "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+    ]);
+  });
+
+  it("rejects a snapshot without a trader index", async () => {
+    const { fetchImpl } = fakeFetch({
+      "/v1/exchange/snapshot": JSON.stringify({
+        slot: 1,
+        exchange: { programId: SYSTEM_PROGRAM, globalTraderIndex: [] },
+      }),
+    });
+    await expect(
+      createPhoenixHttpClient({ fetch: fetchImpl }).getExchangeSnapshot(),
+    ).rejects.toThrow();
+  });
+
   it("parses next transition and mark price", async () => {
     const { fetchImpl } = fakeFetch({
       "/v1/market/NVDA/next-market-calendar-transition": fixture("next-transition-NVDA.json"),

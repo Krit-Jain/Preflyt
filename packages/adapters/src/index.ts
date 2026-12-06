@@ -15,6 +15,7 @@ export type {
   MarketStatsPoint,
   MarketView,
   MarkPrice,
+  ExchangeSnapshot,
   NextTransition,
   Orderbook,
   RwaSessionMetadata,
