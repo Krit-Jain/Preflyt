@@ -29,10 +29,10 @@ export const DEFAULT_DRAFT: PositionDraft = {
   leverage: "10",
 };
 
-export type View = "check" | "markets" | "rules";
+export type View = "check" | "markets" | "rules" | "verify";
 
-/** `?view=markets` or `?view=rules` opens that view directly, e.g. from a shared link. */
+/** `?view=markets`, `rules` or `verify` opens that view directly, e.g. from a shared link. */
 export function initialView(): View {
   const asked = new URLSearchParams(location.search).get("view");
-  return asked === "markets" || asked === "rules" ? asked : "check";
+  return asked === "markets" || asked === "rules" || asked === "verify" ? asked : "check";
 }

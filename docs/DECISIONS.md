@@ -207,3 +207,18 @@ One entry per significant choice: what, why, and the alternatives considered.
   the API: 23 against 29 on 6 Dec); `getProgramAccounts` over every trader account (heavy on public
   RPCs, and the index already lists the active ones); uniform price shocks as other tools use
   (ignores the bounds and the reopen, which are the point here).
+
+## D-021 A "Check it yourself" view that asks Solana directly
+
+- **What:** A fourth view lists the accounts Phoenix's API names (program, trader index, the chosen
+  market) with explorer links, and on request asks a Solana node, from the browser, who owns each
+  one. It also says which inputs come from the chain, which from Phoenix's API, and how to
+  reproduce every number.
+- **Why:** The question "why does this need Solana?" deserves a demonstration, not a claim. The
+  exchange-wide count and the margin check against real accounts are only possible because trader
+  accounts are public chain state; the page shows that and is plain about what stays off-chain.
+- **Node:** Solana's own public endpoint refuses web pages (HTTP 403 for any `Origin`), so the page
+  asks PublicNode's keyless endpoint and names it on screen; `VITE_SOLANA_RPC_URL` overrides it. The
+  request is `getMultipleAccounts` with a zero-length data slice: owner and size only.
+- **Alternatives:** a keyed RPC (a key in a web page is public); no live check (a claim only); an
+  on-chain program of our own (nothing to write; it would add a signing surface to a read-only tool).

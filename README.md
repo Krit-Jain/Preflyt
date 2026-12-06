@@ -69,6 +69,9 @@ closures across 47 markets, from Phoenix's public price history
   trader index and run through the same rules: how much can be liquidated while closed, how much
   only at the reopen and how big a gap each needs, and how many accounts past closures would have
   pushed below maintenance. Totals only; no address is kept. Rerun with `pnpm scan:exchange`.
+- **Check it yourself:** the accounts behind the numbers, confirmed live by asking a Solana node
+  who owns them, a plain list of what comes from the chain and what from Phoenix's API, and the
+  commands that reproduce every number.
 - **Phoenix rule check:** live bounds against the documented rule, and Phoenix's holiday calendar
   against NYSE's schedule.
 - **Crossover leverage:** the single number above which a position can be liquidated while the

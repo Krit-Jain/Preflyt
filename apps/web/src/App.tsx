@@ -11,6 +11,7 @@ import { BoardView } from "./components/BoardView.js";
 import { CheckView } from "./components/CheckView.js";
 import { Notices } from "./components/Notices.js";
 import { RulesView } from "./components/RulesView.js";
+import { VerifyView } from "./components/VerifyView.js";
 import { TopBar, type Theme } from "./components/TopBar.js";
 
 const INTRO: Record<View, { title: string; text: string }> = {
@@ -26,12 +27,17 @@ const INTRO: Record<View, { title: string; text: string }> = {
     title: "Do Phoenix's closed-market rules match its live data?",
     text: "Preflyt checks Phoenix's documented bounds against the bounds it publishes, and its holiday calendar against the exchange's. Anything that differs changes when a position can be liquidated.",
   },
+  verify: {
+    title: "Check it yourself, on Solana",
+    text: "Phoenix's trader accounts are public Solana accounts, so anyone can count what is at risk across the exchange and test Preflyt's numbers against Phoenix's. Here is what comes from the chain, what does not, and how to repeat every number.",
+  },
 };
 
 const VIEWS: readonly { id: View; label: string }[] = [
   { id: "check", label: "Check a position" },
   { id: "markets", label: "All markets" },
   { id: "rules", label: "Phoenix rule check" },
+  { id: "verify", label: "Check it yourself" },
 ];
 
 /** Opens this page inside Solflare's in-app browser on a phone (docs.solflare.com, browse deeplink). */
@@ -142,8 +148,10 @@ export function App() {
         <div className="stack">
           {view === "markets" ? (
             <BoardView snapshot={snapshot} at={at} onOpen={openCheck} />
-          ) : (
+          ) : view === "rules" ? (
             <RulesView snapshot={snapshot} at={at} onOpen={openCheck} />
+          ) : (
+            <VerifyView snapshot={snapshot} symbol={symbol} />
           )}
         </div>
       )}
