@@ -33,5 +33,19 @@ export {
   type ReferenceSource,
   type VenuePosition,
 } from "./phoenix/to-engine.js";
-export { MarketViewSchema, OrderbookSchema, TraderStateSchema } from "./phoenix/schemas.js";
+export {
+  ExchangeSnapshotSchema,
+  MarketViewSchema,
+  OrderbookSchema,
+  TraderStateSchema,
+} from "./phoenix/schemas.js";
 export { toVenueAccounts, type AccountPosition, type VenueAccount } from "./phoenix/accounts.js";
+export {
+  SOLANA_BROWSER_RPC_URL,
+  SOLANA_PUBLIC_RPC_URL,
+  createSolanaReader,
+  type AccountMeta,
+  type AccountsAt,
+  type PostLike,
+  type SolanaReader,
+} from "./solana/rpc.js";

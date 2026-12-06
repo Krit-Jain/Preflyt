@@ -59,6 +59,11 @@ const MarketCalendarRefSchema = z.object({
 
 export const MarketViewSchema = z.object({
   symbol: z.string(),
+  /** The market's account on Solana. */
+  marketPubkey: z
+    .string()
+    .regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/)
+    .optional(),
   marketStatus: z.string(),
   // Negative for some markets (e.g. kPEPE), where one lot is many base units.
   baseLotsDecimals: z.number().int(),

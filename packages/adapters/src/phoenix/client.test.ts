@@ -34,6 +34,7 @@ describe("createPhoenixHttpClient", () => {
     const market = await createPhoenixHttpClient({ fetch: fetchImpl }).getMarket("NVDA");
 
     expect(market.symbol).toBe("NVDA");
+    expect(market.marketPubkey).toBe("AzySnZQCNjkQMtm5ZDd2FjKYTjBoNb5Bv5Dsm3WyRkbj");
     expect(market.leverageTiers[0]?.maxLeverage).toBe(20);
     expect(market.riskFactors.maintenanceBps).toBe(5000);
     expect(market.commodityMetadata?.status).toBe("afterHours");
