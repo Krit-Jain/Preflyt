@@ -116,30 +116,40 @@ describe("createPhoenixHttpClient", () => {
     expect(atReopen).toMatchObject({ mark_price: 151.56, spot_price: 151.55 });
   });
 
-  it("reads a trader view in either decimal format", async () => {
+  it("reads every subaccount of a trader account", async () => {
     const body = readFileSync(
       fileURLToPath(
-        new URL("../../../../fixtures/phoenix/synthetic/trader-view.json", import.meta.url),
+        new URL("../../../../fixtures/phoenix/synthetic/trader-state.json", import.meta.url),
       ),
       "utf8",
     );
-    const { fetchImpl, requested } = fakeFetch({ [`/v1/view/trader/${SYSTEM_PROGRAM}`]: body });
-    const view = await createPhoenixHttpClient({ fetch: fetchImpl }).getTraderView(SYSTEM_PROGRAM);
+    const { fetchImpl, requested } = fakeFetch({ [`/v1/trader/state/${SYSTEM_PROGRAM}`]: body });
+    const client = createPhoenixHttpClient({ fetch: fetchImpl });
+    const state = await client.getTraderState(SYSTEM_PROGRAM);
 
-    expect(requested[0]).toBe(`https://perp-api.phoenix.trade/v1/view/trader/${SYSTEM_PROGRAM}`);
-    expect(view?.positions.map((p) => [p.symbol, p.positionSize, p.liquidationPrice])).toEqual([
-      ["NVDA", "10", "121.81"],
-      ["TSLA-PERP", "-2.000000", "463.880000"],
-      ["AAPL", "0", "-1"],
-      ["SPY", "1.5", "647.15"],
-      ["SOL", "3", "-1"],
+    expect(requested[0]).toBe(`https://perp-api.phoenix.trade/v1/trader/state/${SYSTEM_PROGRAM}`);
+    expect(
+      state?.snapshot.subaccounts.map((s) => [s.subaccountIndex, s.positions?.length]),
+    ).toEqual([
+      [0, 4],
+      [1, 1],
+      // An empty subaccount carries no margin or positions at all.
+      [2, undefined],
     ]);
+    expect(state?.snapshot.subaccounts[0]?.margin?.positions["NVDA"]?.liquidationPrice).toBe(
+      "121.810000",
+    );
+
+    await client.getTraderState(SYSTEM_PROGRAM, 1);
+    expect(requested[1]).toBe(
+      `https://perp-api.phoenix.trade/v1/trader/state/${SYSTEM_PROGRAM}?traderPdaIndex=1`,
+    );
   });
 
   it("returns null for a wallet without a Phoenix account (HTTP 404)", async () => {
     const { fetchImpl } = fakeFetch({});
     const client = createPhoenixHttpClient({ fetch: fetchImpl });
-    expect(await client.getTraderView(SYSTEM_PROGRAM)).toBeNull();
+    expect(await client.getTraderState(SYSTEM_PROGRAM)).toBeNull();
   });
 
   it("rejects malformed symbols and public keys before any request", async () => {
@@ -147,7 +157,8 @@ describe("createPhoenixHttpClient", () => {
     const client = createPhoenixHttpClient({ fetch: fetchImpl });
 
     expect(() => client.getMarket("NVDA/../x")).toThrow(RangeError);
-    expect(() => client.getTraderView("not-a-key")).toThrow(RangeError);
+    expect(() => client.getTraderState("not-a-key")).toThrow(RangeError);
+    expect(() => client.getTraderState(SYSTEM_PROGRAM, -1)).toThrow(RangeError);
     expect(requested).toHaveLength(0);
   });
 

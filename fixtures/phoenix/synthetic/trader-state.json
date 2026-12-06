@@ -1,0 +1,267 @@
+{
+  "_label": "SYNTHETIC",
+  "_note": "Invented trader state in the shape of GET /v1/trader/state/{authority} as seen on real accounts on 6 Dec 2026: one cross-margin subaccount (index 0) and one isolated subaccount (index 1). Figures are consistent with Phoenix's margin rules at the 5 Dec 2026 recorded marks (NVDA 133.55, TSLA 408.02, SPY 725.45, AAPL 346.77): maintenance is 2.5% of notional, each liquidation price is where effective collateral meets maintenance with the other positions held, and sizes are base lots (3 decimals for these equities, 2 for SOL). Not a recorded response and not a real account.",
+  "authority": "11111111111111111111111111111111",
+  "traderPdaIndex": 0,
+  "slot": 477917668,
+  "slotIndex": 0,
+  "snapshot": {
+    "version": 1,
+    "capabilities": {},
+    "makerFeeOverrideMultiplier": 1,
+    "takerFeeOverrideMultiplier": 1,
+    "subaccounts": [
+      {
+        "subaccountIndex": 0,
+        "sequence": "1",
+        "collateral": "0",
+        "spotCollaterals": [],
+        "lockedDeposit": null,
+        "escrowRequests": [],
+        "cooldownStatus": null,
+        "margin": {
+          "effectiveCollateral": {
+            "value": 200000000,
+            "decimals": 6,
+            "ui": "200.000000"
+          },
+          "maintenanceMargin": {
+            "value": 85490000,
+            "decimals": 6,
+            "ui": "85.490000"
+          },
+          "riskState": "healthy",
+          "riskTier": "safe",
+          "positions": {
+            "NVDA": {
+              "positionValue": {
+                "value": 1335500000,
+                "decimals": 6,
+                "ui": "1335.500000"
+              },
+              "maintenanceMargin": {
+                "value": 33390000,
+                "decimals": 6,
+                "ui": "33.390000"
+              },
+              "liquidationPrice": {
+                "value": 121810000,
+                "decimals": 6,
+                "ui": "121.810000"
+              }
+            },
+            "TSLA": {
+              "positionValue": {
+                "value": -816040000,
+                "decimals": 6,
+                "ui": "-816.040000"
+              },
+              "maintenanceMargin": {
+                "value": 20400000,
+                "decimals": 6,
+                "ui": "20.400000"
+              },
+              "liquidationPrice": {
+                "value": 463880000,
+                "decimals": 6,
+                "ui": "463.880000"
+              }
+            },
+            "SPY": {
+              "positionValue": {
+                "value": 1088180000,
+                "decimals": 6,
+                "ui": "1088.180000"
+              },
+              "maintenanceMargin": {
+                "value": 27200000,
+                "decimals": 6,
+                "ui": "27.200000"
+              },
+              "liquidationPrice": {
+                "value": 647150000,
+                "decimals": 6,
+                "ui": "647.150000"
+              }
+            },
+            "SOL": {
+              "positionValue": {
+                "value": 450000000,
+                "decimals": 6,
+                "ui": "450.000000"
+              },
+              "maintenanceMargin": {
+                "value": 4500000,
+                "decimals": 6,
+                "ui": "4.500000"
+              },
+              "liquidationPrice": {
+                "value": -1000000,
+                "decimals": 6,
+                "ui": "-1.000000"
+              }
+            }
+          }
+        },
+        "positions": [
+          {
+            "symbol": "NVDA",
+            "positionSequenceNumber": "1",
+            "basePositionLots": "10000",
+            "entryPriceTicks": "13366",
+            "entryPriceUsd": "133.66",
+            "virtualQuotePositionLots": "0",
+            "unsettledFundingQuoteLots": "0",
+            "accumulatedFundingQuoteLots": "0",
+            "takeProfitTriggers": [],
+            "stopLossTriggers": [
+              {
+                "stopLossId": "1",
+                "status": "active",
+                "trigger": {
+                  "triggerPriceTicks": "12550",
+                  "executionPriceTicks": "11295",
+                  "side": "ask",
+                  "kind": "ioc"
+                }
+              }
+            ],
+            "conditionalTakeProfitTriggers": [],
+            "conditionalStopLossTriggers": []
+          },
+          {
+            "symbol": "TSLA",
+            "positionSequenceNumber": "1",
+            "basePositionLots": "-2000",
+            "entryPriceTicks": "40000",
+            "entryPriceUsd": "400.00",
+            "virtualQuotePositionLots": "0",
+            "unsettledFundingQuoteLots": "0",
+            "accumulatedFundingQuoteLots": "0",
+            "takeProfitTriggers": [],
+            "stopLossTriggers": [
+              {
+                "stopLossId": "1",
+                "status": "active",
+                "trigger": {
+                  "triggerPriceTicks": "42000",
+                  "executionPriceTicks": "46200",
+                  "side": "bid",
+                  "kind": "ioc"
+                }
+              }
+            ],
+            "conditionalTakeProfitTriggers": [],
+            "conditionalStopLossTriggers": []
+          },
+          {
+            "symbol": "SPY",
+            "positionSequenceNumber": "1",
+            "basePositionLots": "1500",
+            "entryPriceTicks": "68025",
+            "entryPriceUsd": "680.25",
+            "virtualQuotePositionLots": "0",
+            "unsettledFundingQuoteLots": "0",
+            "accumulatedFundingQuoteLots": "0",
+            "takeProfitTriggers": [],
+            "stopLossTriggers": [],
+            "conditionalTakeProfitTriggers": [],
+            "conditionalStopLossTriggers": []
+          },
+          {
+            "symbol": "SOL",
+            "positionSequenceNumber": "1",
+            "basePositionLots": "300",
+            "entryPriceTicks": "15000",
+            "entryPriceUsd": "150.00",
+            "virtualQuotePositionLots": "0",
+            "unsettledFundingQuoteLots": "0",
+            "accumulatedFundingQuoteLots": "0",
+            "takeProfitTriggers": [],
+            "stopLossTriggers": [],
+            "conditionalTakeProfitTriggers": [],
+            "conditionalStopLossTriggers": []
+          }
+        ]
+      },
+      {
+        "subaccountIndex": 1,
+        "sequence": "1",
+        "collateral": "0",
+        "spotCollaterals": [],
+        "lockedDeposit": null,
+        "escrowRequests": [],
+        "cooldownStatus": null,
+        "margin": {
+          "effectiveCollateral": {
+            "value": 29440000,
+            "decimals": 6,
+            "ui": "29.440000"
+          },
+          "maintenanceMargin": {
+            "value": 8670000,
+            "decimals": 6,
+            "ui": "8.670000"
+          },
+          "riskState": "healthy",
+          "riskTier": "safe",
+          "positions": {
+            "AAPL": {
+              "positionValue": {
+                "value": 346770000,
+                "decimals": 6,
+                "ui": "346.770000"
+              },
+              "maintenanceMargin": {
+                "value": 8670000,
+                "decimals": 6,
+                "ui": "8.670000"
+              },
+              "liquidationPrice": {
+                "value": 325470000,
+                "decimals": 6,
+                "ui": "325.470000"
+              }
+            }
+          }
+        },
+        "positions": [
+          {
+            "symbol": "AAPL",
+            "positionSequenceNumber": "1",
+            "basePositionLots": "1000",
+            "entryPriceTicks": "34000",
+            "entryPriceUsd": "340.00",
+            "virtualQuotePositionLots": "0",
+            "unsettledFundingQuoteLots": "0",
+            "accumulatedFundingQuoteLots": "0",
+            "takeProfitTriggers": [],
+            "stopLossTriggers": [
+              {
+                "stopLossId": "1",
+                "status": "active",
+                "trigger": {
+                  "triggerPriceTicks": "33000",
+                  "executionPriceTicks": "29700",
+                  "side": "ask",
+                  "kind": "ioc"
+                }
+              }
+            ],
+            "conditionalTakeProfitTriggers": [],
+            "conditionalStopLossTriggers": []
+          }
+        ]
+      },
+      {
+        "subaccountIndex": 2,
+        "sequence": "1",
+        "collateral": "0",
+        "spotCollaterals": [],
+        "lockedDeposit": null,
+        "escrowRequests": [],
+        "cooldownStatus": null
+      }
+    ]
+  }
+}

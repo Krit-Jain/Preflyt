@@ -9,7 +9,7 @@ import {
   MarketViewSchema,
   MarkPriceSchema,
   NextTransitionSchema,
-  TraderViewSchema,
+  TraderStateSchema,
   type CalendarDocument,
   type Candle,
   type MarketStats,
@@ -17,7 +17,7 @@ import {
   type MarketView,
   type MarkPrice,
   type NextTransition,
-  type TraderView,
+  type TraderState,
 } from "./schemas.js";
 
 export const PHOENIX_API_BASE_URL = "https://perp-api.phoenix.trade";
@@ -62,7 +62,8 @@ export interface PhoenixClient {
   getMarketCalendar(symbol: string): Promise<MarketCalendar>;
   getNextTransition(symbol: string): Promise<NextTransition>;
   /** Positions and margin for a wallet; null when it has no Phoenix trader account. */
-  getTraderView(authority: string): Promise<TraderView | null>;
+  /** Every subaccount of the authority's trader account; null when it has none. */
+  getTraderState(authority: string, traderPdaIndex?: number): Promise<TraderState | null>;
 }
 
 const SYMBOL_PATTERN = /^[A-Za-z0-9]{1,16}$/;
@@ -136,10 +137,13 @@ export function createPhoenixHttpClient(options: Partial<HttpOptions> = {}): Pho
         NextTransitionSchema,
       ),
 
-    getTraderView: (authority) => {
-      const path = `/v1/view/trader/${assertPubkey(authority)}`;
-      return getJson(path, TraderViewSchema).catch((error: unknown) => {
-        // Phoenix answers 404 "Trader not found" for a wallet that never opened an account.
+    getTraderState: (authority, traderPdaIndex) => {
+      const index = traderPdaIndex === undefined ? "" : `?traderPdaIndex=${String(traderPdaIndex)}`;
+      if (traderPdaIndex !== undefined && (!Number.isInteger(traderPdaIndex) || traderPdaIndex < 0))
+        throw new RangeError("traderPdaIndex must be a non-negative integer");
+      const path = `/v1/trader/state/${assertPubkey(authority)}${index}`;
+      return getJson(path, TraderStateSchema).catch((error: unknown) => {
+        // Phoenix answers 404 for a wallet that never opened a trader account.
         if (error instanceof ApiError && error.status === 404) return null;
         throw error;
       });

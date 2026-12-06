@@ -180,27 +180,50 @@ const ApiDecimalSchema = z
   .transform((v) => (typeof v === "string" ? v : v.ui))
   .pipe(z.string().regex(/^-?\d+(\.\d+)?$/));
 
-const TraderPositionSchema = z.object({
+const StopLossTriggerSchema = z.object({
+  /** Status values are not documented; every listed trigger is treated as set. */
+  status: z.string(),
+  trigger: z.object({ triggerPriceTicks: z.string().regex(/^\d+$/) }),
+});
+
+const TraderStatePositionSchema = z.object({
   symbol: z.string(),
-  /** Net size in base units: positive long, negative short. */
-  positionSize: ApiDecimalSchema,
-  entryPrice: ApiDecimalSchema,
+  /** Signed size in base lots: positive long, negative short. */
+  basePositionLots: z.string().regex(/^-?\d+$/),
+  entryPriceTicks: z.string().regex(/^\d+$/),
+  entryPriceUsd: z.string().regex(/^\d+(\.\d+)?$/),
+  stopLossTriggers: z.array(StopLossTriggerSchema),
+  conditionalStopLossTriggers: z.array(StopLossTriggerSchema),
+});
+export type TraderStatePosition = z.infer<typeof TraderStatePositionSchema>;
+
+const PositionMarginSchema = z.object({
   positionValue: ApiDecimalSchema,
   maintenanceMargin: ApiDecimalSchema,
   /** Estimated liquidation price; "-1" when Phoenix cannot compute a boundary. */
   liquidationPrice: ApiDecimalSchema,
-  /** Best stop-loss trigger price, if one is configured. */
-  stopLossPrice: ApiDecimalSchema.nullish(),
 });
-export type TraderPosition = z.infer<typeof TraderPositionSchema>;
 
-/** `GET /v1/view/trader/{pubkey}`: the fields Preflyt uses. */
-export const TraderViewSchema = z.object({
-  authority: z.string(),
-  slot: z.number().int(),
-  effectiveCollateral: ApiDecimalSchema,
-  maintenanceMargin: ApiDecimalSchema,
-  riskState: z.string(),
-  positions: z.array(TraderPositionSchema),
+const SubaccountSchema = z.object({
+  /** 0 is the cross-margin account; every other index is one isolated position. */
+  subaccountIndex: z.number().int().nonnegative(),
+  margin: z
+    .object({
+      effectiveCollateral: ApiDecimalSchema,
+      maintenanceMargin: ApiDecimalSchema,
+      riskState: z.string(),
+      positions: z.record(z.string(), PositionMarginSchema),
+    })
+    .nullish(),
+  positions: z.array(TraderStatePositionSchema).nullish(),
 });
-export type TraderView = z.infer<typeof TraderViewSchema>;
+export type TraderSubaccount = z.infer<typeof SubaccountSchema>;
+
+/** `GET /v1/trader/state/{authority}`: every subaccount of one trader account. */
+export const TraderStateSchema = z.object({
+  authority: z.string(),
+  traderPdaIndex: z.number().int().nonnegative(),
+  slot: z.number().int(),
+  snapshot: z.object({ subaccounts: z.array(SubaccountSchema) }),
+});
+export type TraderState = z.infer<typeof TraderStateSchema>;
