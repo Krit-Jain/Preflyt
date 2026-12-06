@@ -6,6 +6,10 @@ import type { VenuePosition } from "./to-engine.js";
 export interface AccountPosition extends VenuePosition {
   readonly positionValueUsd: string;
   readonly maintenanceMarginUsd: string;
+  /** Phoenix's initial margin (resting orders included), the orders' share, and backstop margin. */
+  readonly initialMarginUsd?: string;
+  readonly limitOrderMarginUsd?: string;
+  readonly backstopMarginUsd?: string;
   /** The stop-loss that fires first, or null when none is set. */
   readonly stopLossPriceUsd: string | null;
 }
@@ -75,6 +79,15 @@ export function toVenueAccounts(
         positionValueUsd: new Dec(margin.positionValue).abs().toString(),
         maintenanceMarginUsd: new Dec(margin.maintenanceMargin).toString(),
         stopLossPriceUsd: firstStopUsd(p, !lots.isNeg()),
+        ...(margin.initialMargin === undefined
+          ? {}
+          : { initialMarginUsd: new Dec(margin.initialMargin).toString() }),
+        ...(margin.limitOrderMargin === undefined
+          ? {}
+          : { limitOrderMarginUsd: new Dec(margin.limitOrderMargin).toString() }),
+        ...(margin.backstopMargin === undefined
+          ? {}
+          : { backstopMarginUsd: new Dec(margin.backstopMargin).toString() }),
       });
     }
     return [

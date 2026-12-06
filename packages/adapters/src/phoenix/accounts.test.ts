@@ -49,6 +49,55 @@ describe("toVenueAccounts", () => {
     expect(tsla?.positionValueUsd).toBe("816.04");
   });
 
+  it("keeps Phoenix's initial, order and backstop margin when the answer carries them", () => {
+    const withTiers = TraderStateSchema.parse({
+      // The system program's key: valid in shape, nobody's wallet.
+      authority: "11111111111111111111111111111111",
+      traderPdaIndex: 0,
+      slot: 1,
+      snapshot: {
+        subaccounts: [
+          {
+            subaccountIndex: 0,
+            margin: {
+              effectiveCollateral: "100",
+              maintenanceMargin: "25",
+              riskState: "healthy",
+              positions: {
+                NVDA: {
+                  positionValue: "1000",
+                  initialMargin: { value: 50000000, decimals: 6, ui: "50.000000" },
+                  limitOrderMargin: "8",
+                  maintenanceMargin: "25",
+                  backstopMargin: "10",
+                  liquidationPrice: "-1",
+                },
+              },
+            },
+            positions: [
+              {
+                symbol: "NVDA",
+                basePositionLots: "7500",
+                entryPriceTicks: "13300",
+                entryPriceUsd: "133",
+                stopLossTriggers: [],
+                conditionalStopLossTriggers: [],
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const [p] = toVenueAccounts(withTiers, (s) => decimals[s])[0]?.positions ?? [];
+    expect([p?.initialMarginUsd, p?.limitOrderMarginUsd, p?.backstopMarginUsd]).toEqual([
+      "50",
+      "8",
+      "10",
+    ]);
+    // The synthetic example predates these fields; they stay absent rather than invented.
+    expect(accounts[0]?.positions[0]?.backstopMarginUsd).toBeUndefined();
+  });
+
   it("converts stop triggers from ticks with the position's own price per tick", () => {
     // 12 550 ticks × (133.66 / 13 366) = 125.50; TSLA 42 000 × (400 / 40 000) = 420.
     expect(accounts[0]?.positions.map((p) => p.stopLossPriceUsd)).toEqual(["125.5", "420", null]);

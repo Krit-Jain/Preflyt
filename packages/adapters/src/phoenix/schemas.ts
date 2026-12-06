@@ -226,6 +226,12 @@ export type TraderStatePosition = z.infer<typeof TraderStatePositionSchema>;
 const PositionMarginSchema = z.object({
   positionValue: ApiDecimalSchema,
   maintenanceMargin: ApiDecimalSchema,
+  /** Initial margin of the position and its resting orders together; absent from older answers. */
+  initialMargin: ApiDecimalSchema.optional(),
+  /** The resting orders' share of it. */
+  limitOrderMargin: ApiDecimalSchema.optional(),
+  /** Below this, Phoenix's backstop may take the position over. */
+  backstopMargin: ApiDecimalSchema.optional(),
   /** Estimated liquidation price; "-1" when Phoenix cannot compute a boundary. */
   liquidationPrice: ApiDecimalSchema,
 });
