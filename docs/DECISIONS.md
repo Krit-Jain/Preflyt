@@ -142,6 +142,8 @@ One entry per significant choice: what, why, and the alternatives considered.
   put, so an account can be liquidatable at the bounds even when no single liquidation price is
   inside them. Phoenix's docs confirm that stops trigger on the mark price, which is bounded while
   closed (rule R11).
-- **Alternatives:** per-position checks only (misses the shared-collateral case); reading
-  `/v1/trader/state` for all subaccounts (lot and tick encoding to decode, and no confirmed account
-  to test against, see U8).
+- **Source:** `GET /v1/trader/state/{authority}` for trader PDA index 0 and 1, one panel per margin
+  account (the cross account and each isolated subaccount). `/v1/view/trader` was dropped after it
+  answered 404 for real accounts (verification V7).
+- **Alternatives:** per-position checks only (misses the shared-collateral case); decoding Phoenix's
+  on-chain trader accounts with the Rise SDK (a 14.6 MB dependency, D-003, for the same data).

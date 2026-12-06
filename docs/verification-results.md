@@ -97,6 +97,28 @@ program address `11111111111111111111111111111111`, which is not a wallet:
   short). Preflyt's client parsed all 96 of the account's positions; its NVDA position had
   `liquidationPrice` `-1`, which Preflyt shows as "no liquidation price" rather than modelling one.
 
+## V7: every subaccount, from trader state
+
+Checked on 6 Dec 2026 with three trading accounts found the same way as in V3 (signers of recent
+public NVDA fills); their addresses were used only in memory and are not recorded.
+
+- `GET /v1/view/trader/{pubkey}` answered **HTTP 404** for all three, while
+  `GET /v1/trader/state/{authority}` answered 200 with 18 to 19 margin accounts each: subaccount 0
+  (cross margin, 92 to 98 positions) and 17 to 18 isolated subaccounts with one position each. A
+  wallet check built on `/v1/view/trader` would have reported "no Phoenix account" for them, so
+  Preflyt now reads `/v1/trader/state` (trader PDA index 0 and 1).
+- Each subaccount's `margin` carries `effectiveCollateral`, `maintenanceMargin`, `riskState` and,
+  per symbol, `positionValue`, `maintenanceMargin` and `liquidationPrice` (`{value, decimals, ui}`
+  objects). Empty subaccounts carry neither `margin` nor `positions`.
+- Position rows give `basePositionLots` (signed); dividing by 10^`baseLotsDecimals` of the market
+  matched Phoenix's `positionValue` at the current mark (e.g. 6 AAPL lots = 0.006 shares = $2.08).
+  `entryPriceTicks` and `entryPriceUsd` give the market's dollars per tick ($0.01 on AAPL, AMZN,
+  NVDA, SNDK and TSLA); stop triggers (`triggerPriceTicks`) are converted the same way. None of the
+  three accounts had a stop set, so the stop conversion is checked only against the entry price.
+- Preflyt's schema and mapping parsed all three accounts (110 to 115 positions each).
+- Solflare Perps runs on Phoenix with isolated margin (solflare.com/perps), so its users' positions
+  sit in isolated subaccounts.
+
 ## V4: rules
 
 Confirmed in the docs and, where possible, in live data. Full table with sources:
