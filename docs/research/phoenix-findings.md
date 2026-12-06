@@ -53,7 +53,16 @@ and observed moves) but at a time constant of about 30 minutes. The method and e
 `pnpm study:impact`. If 30 minutes is the configured value, the docs could say so; it changes how
 fast a closed-market price can reach a liquidation price.
 
-## 6. What held exactly
+## 6. Maintenance margin includes resting orders
+
+Phoenix's maintenance margin for a position is 5000 bps of its initial margin **including the margin
+of its resting orders** (`initialMargin` = `positionInitialMargin` + `limitOrderMargin`), and its
+backstop margin is 2000 bps of the same. This held exactly on every stock-perp position of every
+active trader at 20:58 UTC on 6 Dec 2026 (239 of 239; method in `docs/research/margin-model-check.md`). The docs
+describe maintenance in terms of the position; a trader with resting orders has a higher maintenance
+requirement, and so a nearer liquidation, than the position alone suggests.
+
+## 7. What held exactly
 
 - Every five minutes through the 5 Dec closure, each equity market's mark stayed inside its published
   `markPriceBand` (no exceptions across 52 markets).
