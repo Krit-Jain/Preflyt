@@ -44,6 +44,8 @@ const RiskFactorsSchema = z.object({
   maintenanceBps: z.number().int().nonnegative(),
   backstopBps: z.number().int().nonnegative(),
   highRiskBps: z.number().int().nonnegative(),
+  /** Share of positive unrealised PnL counted as collateral (10 000 = all of it). */
+  upnlBps: z.number().int().nonnegative(),
   cancelOrderBps: z.number().int().nonnegative(),
 });
 

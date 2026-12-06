@@ -23,6 +23,8 @@ export interface MarketSnapshot {
   readonly stats: ReadonlyMap<string, MarketStats>;
   /** Phoenix calendars by calendar id. */
   readonly calendars: ReadonlyMap<string, MarketCalendar>;
+  /** Every Phoenix market's published risk factors, crypto included, for cross-margin accounts. */
+  readonly riskFactors: ReadonlyMap<string, MarketView["riskFactors"]>;
 }
 
 /** Calendar id Phoenix uses when a market does not name one (all equities name it today). */
@@ -54,6 +56,7 @@ async function loadSnapshot(
     markets,
     stats: new Map(stats.map((s) => [s.symbol, s])),
     calendars,
+    riskFactors: new Map(all.map((m) => [m.symbol, m.riskFactors])),
   };
 }
 
