@@ -3,12 +3,15 @@
  * public chain state and Phoenix's public API, run through the app's own model.
  *
  *   pnpm scan:exchange
+ *   pnpm scan:exchange --out fixtures/research/exchange-scan-trading-day.json
  *
  * Only totals are written. No address, wallet or single account's figures
  * leave this process. SOLANA_RPC_URL may name a private RPC; it is never printed.
  */
 import { writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import { decodeGlobalTraderIndex, getTraderDecoder } from "@ellipsis-labs/rise";
 import { createPhoenixHttpClient, type TraderState } from "@preflyt/adapters";
 import { createServer } from "vite";
@@ -19,9 +22,11 @@ const PAUSE_MS = 1_200;
 // getMultipleAccounts takes at most 100 keys.
 const RPC_BATCH = 100;
 const webRoot = fileURLToPath(new URL("..", import.meta.url));
-const output = fileURLToPath(
-  new URL("../../../fixtures/research/exchange-scan.json", import.meta.url),
-);
+const { values } = parseArgs({ options: { out: { type: "string" } } });
+// --out is relative to where the command runs (the repo root for pnpm scripts).
+const output = values.out
+  ? resolve(values.out)
+  : fileURLToPath(new URL("../../../fixtures/research/exchange-scan.json", import.meta.url));
 
 interface AccountInfo {
   readonly data: readonly [string, string];

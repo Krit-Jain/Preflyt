@@ -27,7 +27,7 @@
     "capture:snapshot": "tsx scripts/capture-snapshot.ts",
     "study:reopen": "tsx scripts/study-reopen.ts",
     "study:impact": "tsx scripts/study-impact.ts",
-    "scan:exchange": "tsx apps/web/scripts/scan-exchange.ts && prettier --write fixtures/research/exchange-scan.json",
+    "scan:exchange": "tsx apps/web/scripts/scan-exchange.ts",
     "dev": "pnpm --filter @preflyt/web dev",
     "build": "pnpm --filter @preflyt/web build"
   },
