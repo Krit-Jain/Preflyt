@@ -4,6 +4,7 @@ import {
   type OpenSession,
   type ReopenSummary,
 } from "./reopen-study.js";
+import type { AgainstHistory } from "./reopen-history.js";
 
 export interface ReopenStudy {
   readonly label: "RECORDED";
@@ -16,6 +17,7 @@ export interface ReopenStudy {
     readonly burstWindowMs: number;
   };
   readonly summary: ReopenSummary;
+  readonly history: AgainstHistory;
   readonly openSession: OpenSession;
   readonly markets: readonly MarketReopen[];
 }
@@ -26,7 +28,7 @@ const minutes = (ms: number) => `${Math.round(ms / 60_000)} min`;
 
 /** The reopen study as a Markdown page; every number comes from `study`. */
 export function renderReopenStudy(study: ReopenStudy): string {
-  const { recording: r, summary: s, openSession: o } = study;
+  const { recording: r, summary: s, openSession: o, history: h } = study;
   const up = study.markets.filter((m) => m.weekendMoveFraction > 0).length;
   const down = study.markets.filter((m) => m.weekendMoveFraction < 0).length;
   const pinned = study.markets
@@ -65,6 +67,7 @@ These use Phoenix's index, as [the closure study](phoenix-closed-market-study.md
 
 - Whole move from Friday to the first open sample: median ${s.index.medianAbsGapFraction === null ? "–" : pct(s.index.medianAbsGapFraction)}.
 - Jump at the reopen itself: median ${s.index.medianAbsSnapFraction === null ? "–" : pct(s.index.medianAbsSnapFraction)}${s.index.largestSnap ? `, largest ${s.index.largestSnap.symbol} at ${signed(s.index.largestSnap.fraction)}` : ""}.
+- Against ${h.pastClosures} past closures (median jump ${h.pastMedianAbsSnapFraction === null ? "–" : pct(h.pastMedianAbsSnapFraction)}, largest ${h.pastLargestAbsSnapFraction === null ? "–" : pct(h.pastLargestAbsSnapFraction)}): in **${h.largerThanOwnHistory.length} of ${h.marketsWithHistory}** markets with a past closure, this jump was larger than every one of the market's own past jumps${h.largerThanAnyPast.length === 0 ? "" : `, and ${h.largerThanAnyPast.join(", ")} jumped further than any market had before`}.
 - Of ${s.index.pricedIn.considered} markets whose move from Friday was at least ${pct(PRICED_IN_MIN_GAP, 0)}, the index moved the same way while closed in ${s.index.pricedIn.sameDirection} and went further than the reopen in ${s.index.pricedIn.overshot}. The median share already priced in was ${s.index.pricedIn.medianShare === null ? "–" : pct(s.index.pricedIn.medianShare, 0)}; above 100% means the weekend price overshot.
 
 ## What Phoenix publishes while a market is open

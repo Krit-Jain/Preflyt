@@ -43,6 +43,45 @@
       }
     }
   },
+  "history": {
+    "pastClosures": 788,
+    "marketsWithHistory": 47,
+    "largerThanOwnHistory": [
+      "AMAT",
+      "AMD",
+      "ANT",
+      "ARM",
+      "ASML",
+      "AVGO",
+      "COIN",
+      "CRWV",
+      "GOOGL",
+      "IBM",
+      "INTC",
+      "KLAC",
+      "META",
+      "MRVL",
+      "MU",
+      "NBIS",
+      "NFLX",
+      "NVDA",
+      "ORCL",
+      "PANW",
+      "PLTR",
+      "QCOM",
+      "QQQ",
+      "SNDK",
+      "SPY",
+      "TSLA",
+      "TSM"
+    ],
+    "pastMedianAbsSnapFraction": 0.0035845,
+    "pastLargestAbsSnapFraction": 0.037112,
+    "largerThanAnyPast": [
+      "KLAC",
+      "SOXL"
+    ]
+  },
   "openSession": {
     "samples": 884,
     "statuses": [

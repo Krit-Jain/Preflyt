@@ -73,7 +73,9 @@ A recording of all 52 stock perps from 5 Dec 2026 to after the 7 Dec reopen
   Friday's price was nearer to the first open price than the weekend's last price in 38 of 52.
 - Measured as the closure study measures every past closure (index, 5 minutes after the reopen), the
   jump at the reopen had a median of 1.58%, against 0.36% over 788 past closures (90th percentile
-  1.21%), and SOXL's −3.91% was larger than any past jump (3.71%). Of the 9 markets whose reopen
+  1.21%). In 27 of the 47 markets with a past closure it was the largest jump in the market's own
+  history, and KLAC's (−3.79%) and SOXL's (−3.91%) were larger than any past jump of any market
+  (3.71%). Of the 9 markets whose reopen
   move from Friday was at least 1%, the weekend price went further than the reopen in 7 (median
   share priced in 196%, against 98% over past closures).
 - NVDA, SOXL and MSTR reached their closed-market bound and stayed there for a time. A short whose

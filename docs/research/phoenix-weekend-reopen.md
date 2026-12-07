@@ -22,6 +22,7 @@ These use Phoenix's index, as [the closure study](phoenix-closed-market-study.md
 
 - Whole move from Friday to the first open sample: median 0.43%.
 - Jump at the reopen itself: median 1.58%, largest SOXL at −3.91%.
+- Against 788 past closures (median jump 0.36%, largest 3.71%): in **27 of 47** markets with a past closure, this jump was larger than every one of the market's own past jumps, and KLAC, SOXL jumped further than any market had before.
 - Of 9 markets whose move from Friday was at least 1%, the index moved the same way while closed in 7 and went further than the reopen in 7. The median share already priced in was 196%; above 100% means the weekend price overshot.
 
 ## What Phoenix publishes while a market is open

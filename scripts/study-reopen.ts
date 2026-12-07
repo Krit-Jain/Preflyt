@@ -8,7 +8,9 @@
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { observationFromRecord, type ClosureRecord } from "@preflyt/engine";
 import type { MarketSnapshotRow } from "./lib/market-snapshot.js";
+import { againstHistory } from "./lib/reopen-history.js";
 import { renderReopenStudy, type ReopenStudy } from "./lib/reopen-report.js";
 import {
   openSession,
@@ -77,6 +79,25 @@ for (const file of files.sort()) {
 if (allRows.length === 0) throw new Error(`no rows in ${dir}`);
 
 const times = allRows.map((r) => r.recordedAt).sort();
+
+// Every past closure that reopened before the recording began, as the closure study measured it.
+const HISTORY_DIR = join("fixtures", "history", "phoenix-closures");
+const recordingStartMs = Date.parse(times[0] as string);
+const pastAbsSnaps = new Map<string, number[]>();
+for (const file of await readdir(HISTORY_DIR)) {
+  if (!file.endsWith(".json")) continue;
+  const dataset = JSON.parse(await readFile(join(HISTORY_DIR, file), "utf8")) as {
+    symbol: string;
+    closures: ClosureRecord[];
+  };
+  pastAbsSnaps.set(
+    dataset.symbol,
+    dataset.closures
+      .map(observationFromRecord)
+      .filter((o) => o.reopenUtc.getTime() < recordingStartMs)
+      .map((o) => Number(o.snapFraction.abs().toFixed(6))),
+  );
+}
 const study: ReopenStudy = {
   label: "RECORDED",
   recording: {
@@ -88,6 +109,7 @@ const study: ReopenStudy = {
     burstWindowMs: meta.burstWindowMs,
   },
   summary: summarizeReopen(markets),
+  history: againstHistory(markets, pastAbsSnaps),
   openSession: openSession(allRows),
   markets,
 };

@@ -56,8 +56,9 @@ Preflyt recorded every stock perp through the 5 to 7 Dec 2026 closure and its re
   SOXL and MSTR reached their bound and stopped there.
 - **The weekend price overshot.** It rose in 47 of 52 markets (median +1.75%) and fell back at the
   reopen. Friday's price was nearer the reopen than the weekend's last price in 38 of 52. The jump at
-  the reopen had a median of 1.58%, above 90% of past closures', and SOXL's 3.91% was larger than
-  any of the 788 before it. History is short: one weekend can fall outside it.
+  the reopen had a median of 1.58%, above 90% of past closures'. In 27 of 47 markets it was the
+  largest jump in the market's own history, and KLAC's and SOXL's were larger than any of the 788
+  before them. History is short: one weekend can fall outside it.
 
 ## What it does
 
