@@ -1,6 +1,6 @@
 # Findings for Phoenix: closed-market rules against live data
 
-Checked 5 to 6 December 2026 against Phoenix's public API, its documentation and the NYSE schedule.
+Checked 5 to 7 December 2026 against Phoenix's public API, its documentation and the NYSE schedule.
 Each finding gives the evidence and how to reproduce it. Preflyt shows the first two live in its
 **Phoenix rule check** view.
 
@@ -64,10 +64,32 @@ active trader at 20:58 UTC on 6 Dec 2026 (239 of 239; method in `docs/research/m
 describe maintenance in terms of the position; a trader with resting orders has a higher maintenance
 requirement, and so a nearer liquidation, than the position alone suggests.
 
-## 7. What held exactly
+## 7. On the first weekend recorded live, the weekend price overshot the reopen
 
-- Every five minutes through the 5 Dec closure, each equity market's mark stayed inside its published
-  `markPriceBand` (no exceptions across 52 markets).
+A recording of all 52 stock perps from 5 Dec 2026 to after the 7 Dec reopen
+(`docs/research/phoenix-weekend-reopen.md`, `pnpm study:reopen`):
+
+- The weekend price rose in 47 of 52 markets (median +1.75% by mark) and fell back at the reopen.
+  Friday's price was nearer to the first open price than the weekend's last price in 38 of 52.
+- Measured as the closure study measures every past closure (index, 5 minutes after the reopen), the
+  jump at the reopen had a median of 1.58%, against 0.36% over 788 past closures (90th percentile
+  1.21%), and SOXL's −3.91% was larger than any past jump (3.71%). Of the 9 markets whose reopen
+  move from Friday was at least 1%, the weekend price went further than the reopen in 7 (median
+  share priced in 196%, against 98% over past closures).
+- NVDA, SOXL and MSTR reached their closed-market bound and stayed there for a time. A short whose
+  liquidation price lay inside NVDA's 5% bound could have been liquidated over this weekend, by a
+  price set by Phoenix's book, while the stock reopened 1.8% above Friday.
+
+The weekend price follows Phoenix's own book ([§5](#5-the-closed-market-price-moves-about-twice-as-fast-as-documented)),
+which can lean one way for a whole weekend. Past closures alone understated how far it can lead the
+reopen astray.
+
+## 8. What held exactly
+
+- Every sample through the 5 Dec closure and the 5 to 7 Dec weekend (24,614 across 52 markets), each
+  equity market's mark stayed inside its published `markPriceBand`.
+- Once a market reopened, Phoenix published no mark band and a closed-market radius of zero: the
+  bounds apply only while the market is closed.
 - `GET /v1/market/{symbol}/next-market-calendar-transition` gave the reopen as 2026-12-07T01:00:00Z,
   the same time Preflyt computes from the calendar.
 - The 24 Dec 2026 early close (13:00 ET) and 25 Dec closure are in the calendar, matching NYSE.

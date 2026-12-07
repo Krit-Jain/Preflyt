@@ -18,6 +18,7 @@ spec `https://docs.phoenix.trade/openapi/phoenix-public-api.json`.
 | V4  | Rules confirmed in Phoenix docs        | **Pass, pending human sign-off** | Session window, band = 1/max leverage applied to mark, instant reopen snap, holiday calendar; see `phoenix-closed-market-rules.md`                                                       |
 | V5  | Daily stock history, permitted source  | **Open**                         | Phoenix's own history is short for some names; a licensed daily source is still needed for multi-year gaps                                                                               |
 | V6  | No existing per-position session check | **Pass**                         | Phoenix's order form shows the closed state, the bounds and an estimated liquidation price, but not whether that price is inside the bounds, the closure length or past closures; see V6 |
+| V8  | A closure and reopen, recorded         | **Pass**                         | 52 markets, 5 to 7 Dec 2026: no mark outside its band while closed; after the reopen `status` `active`, no band, radius 0; `isReopen` never seen true; see V8                            |
 | —   | Browser CORS                           | **Pass**                         | `access-control-allow-origin: *` on GET and preflight; no proxy needed                                                                                                                   |
 
 ## V1: market parameters
@@ -138,6 +139,25 @@ It does not say whether a position's liquidation price lies inside the bounds (s
 liquidated while closed) or outside them (only at reopen), the leverage at which that changes, how
 long the closure lasts across holidays, or how often past closures would have crossed. Those are
 what Preflyt adds. Solflare and Phantom were not checked; Phantom's stock perps are not on Phoenix.
+
+## V8: a closure and reopen, recorded
+
+`pnpm record:phoenix` polled `GET /v1/view/exchange/markets` and `GET /v1/markets/stats/latest` for
+all 52 equity markets from 2026-12-05T14:15Z to 2026-12-07T02:25Z: every 5 minutes, and every 15
+seconds in the 20 minutes before the reopen. `pnpm study:reopen` measures the recording; the results
+are in `docs/research/phoenix-weekend-reopen.md`.
+
+- **While closed** (24,614 samples): `status` `afterHours`, `isAfterHours` true, `markPriceBand`
+  and `afterHoursRadius` published; no mark outside its band. NVDA, SOXL and MSTR reached their bound.
+- **Reopen:** at 01:00:01Z every market still reported `afterHours` with
+  `nextMarketTransitionUtc` already moved to 2026-12-12T01:00:00Z; at 01:05:01Z every market
+  reported `active`.
+- **While open** (884 samples, 01:05Z to 02:25Z): `status` `active`, `isAfterHours` false, no
+  `markPriceBand` or `lastKnownIndexPrice`, `afterHoursRadius` 0.000.
+- **`isReopen`** was false in every sample.
+- **Not seen:** the minutes between 01:00:01Z and 01:05:01Z. The recorder's faster polling is keyed
+  to the next transition, which Phoenix moves forward at the reopen, so it stops at the reopen
+  rather than continuing after it.
 
 ## Other findings
 

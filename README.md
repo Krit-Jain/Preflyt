@@ -40,12 +40,24 @@ closures across 47 markets, from Phoenix's public price history
 ([study](docs/research/phoenix-closed-market-study.md), data retrieved 5 Dec 2026):
 
 - **The band held.** No reopen move went beyond the band.
-- **Phoenix's internal price tracks the reopen.** For reopen moves of 1% or more, the median share
-  already priced in before reopen was 98%. Across all closures, the jump at reopen itself had a
-  median of 0.36% and a largest of 3.71%.
+- **Phoenix's internal price usually moved toward the reopen.** For reopen moves of 1% or more, the
+  median share already priced in before reopen was 98%. Across all closures, the jump at reopen
+  itself had a median of 0.36% and a largest of 3.71%.
 - **Most crossings happen while the market is closed.** Across the leverage and side combinations
   tested (3x to 20x, long and short), 39 past crossings of liquidation happened _during_ the closure
   and 1 _only at reopen_: at a time when the underlying stock cannot be traded to hedge.
+
+### What the first weekend recorded live showed
+
+Preflyt recorded every stock perp through the 5 to 7 Dec 2026 closure and its reopen
+([study](docs/research/phoenix-weekend-reopen.md)):
+
+- **The bounds held, and bound.** None of 24,614 closed samples had a mark outside its band. NVDA,
+  SOXL and MSTR reached their bound and stopped there.
+- **The weekend price overshot.** It rose in 47 of 52 markets (median +1.75%) and fell back at the
+  reopen. Friday's price was nearer the reopen than the weekend's last price in 38 of 52. The jump at
+  the reopen had a median of 1.58%, above 90% of past closures', and SOXL's 3.91% was larger than
+  any of the 788 before it. History is short: one weekend can fall outside it.
 
 ## What it does
 
@@ -239,6 +251,7 @@ already past their liquidation price. Expected values are worked out by hand in 
 | [`docs/verification-results.md`](docs/verification-results.md)                                 | API and docs verification, with requests and responses       |
 | [`docs/research/phoenix-closed-market-study.md`](docs/research/phoenix-closed-market-study.md) | Every past Phoenix equity closure, measured                  |
 | [`docs/research/phoenix-impact-pricing.md`](docs/research/phoenix-impact-pricing.md)           | How Phoenix's closed-market price follows its book, measured |
+| [`docs/research/phoenix-weekend-reopen.md`](docs/research/phoenix-weekend-reopen.md)           | A recorded weekend and its reopen, measured                  |
 | [`docs/research/phoenix-findings.md`](docs/research/phoenix-findings.md)                       | Where Phoenix's live data and docs differ                    |
 | [`fixtures/README.md`](fixtures/README.md)                                                     | Every data file, its source and its label                    |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md)                                                       | Architecture and dependency decisions                        |

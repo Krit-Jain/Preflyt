@@ -1,0 +1,1460 @@
+{
+  "label": "RECORDED",
+  "recording": {
+    "firstUtc": "2026-12-05T14:15:48.398Z",
+    "lastUtc": "2026-12-07T02:25:09.416Z",
+    "source": "https://perp-api.phoenix.trade",
+    "baseIntervalMs": 300000,
+    "burstIntervalMs": 15000,
+    "burstWindowMs": 1200000
+  },
+  "summary": {
+    "markets": 52,
+    "closedSamples": 24614,
+    "outsideBand": 0,
+    "reachedBound": [
+      "MSTR",
+      "NVDA",
+      "SOXL"
+    ],
+    "reopened": 52,
+    "fridayNearer": 38,
+    "weekendNearer": 14,
+    "medianWeekendMoveFraction": 0.017541,
+    "medianAbsReopenFromWeekendFraction": 0.013454500000000001,
+    "medianAbsReopenFromFridayFraction": 0.0049745,
+    "largestReopenFromWeekend": {
+      "symbol": "SOXL",
+      "fraction": -0.045867
+    },
+    "maxReopenGapMs": 300425,
+    "index": {
+      "medianAbsGapFraction": 0.0043425,
+      "medianAbsSnapFraction": 0.0157875,
+      "largestSnap": {
+        "symbol": "SOXL",
+        "fraction": -0.039096
+      },
+      "pricedIn": {
+        "considered": 9,
+        "sameDirection": 7,
+        "overshot": 7,
+        "medianShare": 1.957124
+      }
+    }
+  },
+  "openSession": {
+    "samples": 884,
+    "statuses": [
+      "active"
+    ],
+    "withBands": 0,
+    "isReopenTrue": 0
+  },
+  "markets": [
+    {
+      "symbol": "AAPL",
+      "fridayIndexUsd": "344.910",
+      "boundFraction": 0.049984,
+      "closedSamples": 479,
+      "outsideBand": 0,
+      "maxBoundUse": 0.206497,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 346.42,
+        "indexUsd": 346.49
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 345.41,
+        "indexUsd": 345.2
+      },
+      "weekendMoveFraction": 0.004378,
+      "reopenFromFridayFraction": 0.00145,
+      "reopenFromWeekendFraction": -0.002916,
+      "index": {
+        "gapFraction": 0.000841,
+        "driftFraction": 0.004581,
+        "snapFraction": -0.003723
+      }
+    },
+    {
+      "symbol": "AMAT",
+      "fridayIndexUsd": "315.950",
+      "boundFraction": 0.099984,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.344413,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 322.46,
+        "indexUsd": 323.07
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 314.67,
+        "indexUsd": 314.61
+      },
+      "weekendMoveFraction": 0.020605,
+      "reopenFromFridayFraction": -0.004051,
+      "reopenFromWeekendFraction": -0.024158,
+      "index": {
+        "gapFraction": -0.004241,
+        "driftFraction": 0.022535,
+        "snapFraction": -0.026186
+      }
+    },
+    {
+      "symbol": "AMD",
+      "fridayIndexUsd": "441.050",
+      "boundFraction": 0.099989,
+      "closedSamples": 479,
+      "outsideBand": 0,
+      "maxBoundUse": 0.480272,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 450.79,
+        "indexUsd": 452.93
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 441.8,
+        "indexUsd": 441.4
+      },
+      "weekendMoveFraction": 0.022084,
+      "reopenFromFridayFraction": 0.0017,
+      "reopenFromWeekendFraction": -0.019943,
+      "index": {
+        "gapFraction": 0.000794,
+        "driftFraction": 0.026936,
+        "snapFraction": -0.025456
+      }
+    },
+    {
+      "symbol": "AMZN",
+      "fridayIndexUsd": "251.970",
+      "boundFraction": 0.049966,
+      "closedSamples": 479,
+      "outsideBand": 0,
+      "maxBoundUse": 0.305004,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 254.63,
+        "indexUsd": 254.75
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 253.39,
+        "indexUsd": 253.39
+      },
+      "weekendMoveFraction": 0.010557,
+      "reopenFromFridayFraction": 0.005636,
+      "reopenFromWeekendFraction": -0.00487,
+      "index": {
+        "gapFraction": 0.005636,
+        "driftFraction": 0.011033,
+        "snapFraction": -0.005339
+      }
+    },
+    {
+      "symbol": "ANT",
+      "fridayIndexUsd": "125.1000",
+      "boundFraction": 0.04996,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.6768,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 125.06,
+        "indexUsd": 125.02
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 123.95,
+        "indexUsd": 123.95
+      },
+      "weekendMoveFraction": -0.00032,
+      "reopenFromFridayFraction": -0.009193,
+      "reopenFromWeekendFraction": -0.008876,
+      "index": {
+        "gapFraction": -0.009193,
+        "driftFraction": -0.000639,
+        "snapFraction": -0.008559
+      }
+    },
+    {
+      "symbol": "ARM",
+      "fridayIndexUsd": "158.310",
+      "boundFraction": 0.099994,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.466835,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 162.67,
+        "indexUsd": 163.18
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 158.87,
+        "indexUsd": 158.87
+      },
+      "weekendMoveFraction": 0.027541,
+      "reopenFromFridayFraction": 0.003537,
+      "reopenFromWeekendFraction": -0.02336,
+      "index": {
+        "gapFraction": 0.003537,
+        "driftFraction": 0.030762,
+        "snapFraction": -0.026413
+      }
+    },
+    {
+      "symbol": "ASML",
+      "fridayIndexUsd": "1310.80",
+      "boundFraction": 0.099939,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.178626,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 1326.4,
+        "indexUsd": 1326.8
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 1309,
+        "indexUsd": 1309.1
+      },
+      "weekendMoveFraction": 0.011901,
+      "reopenFromFridayFraction": -0.001373,
+      "reopenFromWeekendFraction": -0.013118,
+      "index": {
+        "gapFraction": -0.001297,
+        "driftFraction": 0.012206,
+        "snapFraction": -0.01334
+      }
+    },
+    {
+      "symbol": "AVGO",
+      "fridayIndexUsd": "312.260",
+      "boundFraction": 0.099981,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.283152,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 317.42,
+        "indexUsd": 318.1
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 312.04,
+        "indexUsd": 311.96
+      },
+      "weekendMoveFraction": 0.016525,
+      "reopenFromFridayFraction": -0.000705,
+      "reopenFromWeekendFraction": -0.016949,
+      "index": {
+        "gapFraction": -0.000961,
+        "driftFraction": 0.018702,
+        "snapFraction": -0.019302
+      }
+    },
+    {
+      "symbol": "BABA",
+      "fridayIndexUsd": "84.800",
+      "boundFraction": 0.1,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.173349,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 84.72,
+        "indexUsd": 84.77
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 84.55,
+        "indexUsd": 84.59
+      },
+      "weekendMoveFraction": -0.000943,
+      "reopenFromFridayFraction": -0.002948,
+      "reopenFromWeekendFraction": -0.002007,
+      "index": {
+        "gapFraction": -0.002476,
+        "driftFraction": -0.000354,
+        "snapFraction": -0.002123
+      }
+    },
+    {
+      "symbol": "CBRS",
+      "fridayIndexUsd": "101.840",
+      "boundFraction": 0.099961,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.706287,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 106.49,
+        "indexUsd": 106.99
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 104.27,
+        "indexUsd": 104.27
+      },
+      "weekendMoveFraction": 0.04566,
+      "reopenFromFridayFraction": 0.023861,
+      "reopenFromWeekendFraction": -0.020847,
+      "index": {
+        "gapFraction": 0.023861,
+        "driftFraction": 0.05057,
+        "snapFraction": -0.025423
+      }
+    },
+    {
+      "symbol": "COIN",
+      "fridayIndexUsd": "88.510",
+      "boundFraction": 0.099989,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.699435,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 90.21,
+        "indexUsd": 90.21
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 88.92,
+        "indexUsd": 88.87
+      },
+      "weekendMoveFraction": 0.019207,
+      "reopenFromFridayFraction": 0.004632,
+      "reopenFromWeekendFraction": -0.0143,
+      "index": {
+        "gapFraction": 0.004067,
+        "driftFraction": 0.019207,
+        "snapFraction": -0.014854
+      }
+    },
+    {
+      "symbol": "CRCL",
+      "fridayIndexUsd": "43.3380",
+      "boundFraction": 0.099982,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.671359,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 44.264,
+        "indexUsd": 44.264
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 43.62,
+        "indexUsd": 43.6
+      },
+      "weekendMoveFraction": 0.021367,
+      "reopenFromFridayFraction": 0.006507,
+      "reopenFromWeekendFraction": -0.014549,
+      "index": {
+        "gapFraction": 0.006046,
+        "driftFraction": 0.021367,
+        "snapFraction": -0.015001
+      }
+    },
+    {
+      "symbol": "CRDO",
+      "fridayIndexUsd": "100.420",
+      "boundFraction": 0.09998,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.555777,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 103.62,
+        "indexUsd": 103.88
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 100.66,
+        "indexUsd": 100.66
+      },
+      "weekendMoveFraction": 0.031866,
+      "reopenFromFridayFraction": 0.00239,
+      "reopenFromWeekendFraction": -0.028566,
+      "index": {
+        "gapFraction": 0.00239,
+        "driftFraction": 0.034455,
+        "snapFraction": -0.030997
+      }
+    },
+    {
+      "symbol": "CRM",
+      "fridayIndexUsd": "178.650",
+      "boundFraction": 0.099972,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.06215,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 179.43,
+        "indexUsd": 179.46
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 179.58,
+        "indexUsd": 179.83
+      },
+      "weekendMoveFraction": 0.004366,
+      "reopenFromFridayFraction": 0.005206,
+      "reopenFromWeekendFraction": 0.000836,
+      "index": {
+        "gapFraction": 0.006605,
+        "driftFraction": 0.004534,
+        "snapFraction": 0.002062
+      }
+    },
+    {
+      "symbol": "CRWD",
+      "fridayIndexUsd": "263.340",
+      "boundFraction": 0.099985,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.321306,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 269.79,
+        "indexUsd": 270.14
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 264.52,
+        "indexUsd": 264.23
+      },
+      "weekendMoveFraction": 0.024493,
+      "reopenFromFridayFraction": 0.004481,
+      "reopenFromWeekendFraction": -0.019534,
+      "index": {
+        "gapFraction": 0.00338,
+        "driftFraction": 0.025822,
+        "snapFraction": -0.021878
+      }
+    },
+    {
+      "symbol": "CRWV",
+      "fridayIndexUsd": "46.460",
+      "boundFraction": 0.099871,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.592672,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 47.69,
+        "indexUsd": 47.93
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 46.82,
+        "indexUsd": 46.87
+      },
+      "weekendMoveFraction": 0.026474,
+      "reopenFromFridayFraction": 0.007749,
+      "reopenFromWeekendFraction": -0.018243,
+      "index": {
+        "gapFraction": 0.008825,
+        "driftFraction": 0.03164,
+        "snapFraction": -0.022116
+      }
+    },
+    {
+      "symbol": "CSCO",
+      "fridayIndexUsd": "108.4000",
+      "boundFraction": 0.2,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.089483,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 109.92,
+        "indexUsd": 110.02
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 109.12,
+        "indexUsd": 109.11
+      },
+      "weekendMoveFraction": 0.014022,
+      "reopenFromFridayFraction": 0.006642,
+      "reopenFromWeekendFraction": -0.007278,
+      "index": {
+        "gapFraction": 0.00655,
+        "driftFraction": 0.014945,
+        "snapFraction": -0.008271
+      }
+    },
+    {
+      "symbol": "DELL",
+      "fridayIndexUsd": "341.670",
+      "boundFraction": 0.09998,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.515808,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 352.41,
+        "indexUsd": 353.87
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 348.18,
+        "indexUsd": 348.18
+      },
+      "weekendMoveFraction": 0.031434,
+      "reopenFromFridayFraction": 0.019053,
+      "reopenFromWeekendFraction": -0.012003,
+      "index": {
+        "gapFraction": 0.019053,
+        "driftFraction": 0.035707,
+        "snapFraction": -0.016079
+      }
+    },
+    {
+      "symbol": "GOOGL",
+      "fridayIndexUsd": "281.820",
+      "boundFraction": 0.049996,
+      "closedSamples": 479,
+      "outsideBand": 0,
+      "maxBoundUse": 0.506033,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 286.74,
+        "indexUsd": 287.06
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 284.1,
+        "indexUsd": 283.74
+      },
+      "weekendMoveFraction": 0.017458,
+      "reopenFromFridayFraction": 0.00809,
+      "reopenFromWeekendFraction": -0.009207,
+      "index": {
+        "gapFraction": 0.006813,
+        "driftFraction": 0.018593,
+        "snapFraction": -0.011566
+      }
+    },
+    {
+      "symbol": "HOOD",
+      "fridayIndexUsd": "67.520",
+      "boundFraction": 0.09997,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.318519,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 68.71,
+        "indexUsd": 68.71
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 67.84,
+        "indexUsd": 67.76
+      },
+      "weekendMoveFraction": 0.017624,
+      "reopenFromFridayFraction": 0.004739,
+      "reopenFromWeekendFraction": -0.012662,
+      "index": {
+        "gapFraction": 0.003555,
+        "driftFraction": 0.017624,
+        "snapFraction": -0.013826
+      }
+    },
+    {
+      "symbol": "IBM",
+      "fridayIndexUsd": "268.500",
+      "boundFraction": 0.1,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.195158,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 272.87,
+        "indexUsd": 273.04
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 270.98,
+        "indexUsd": 270.95
+      },
+      "weekendMoveFraction": 0.016276,
+      "reopenFromFridayFraction": 0.009236,
+      "reopenFromWeekendFraction": -0.006926,
+      "index": {
+        "gapFraction": 0.009125,
+        "driftFraction": 0.016909,
+        "snapFraction": -0.007655
+      }
+    },
+    {
+      "symbol": "INTC",
+      "fridayIndexUsd": "57.030",
+      "boundFraction": 0.099947,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.424561,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 58.23,
+        "indexUsd": 58.41
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 57.07,
+        "indexUsd": 57.03
+      },
+      "weekendMoveFraction": 0.021042,
+      "reopenFromFridayFraction": 0.000701,
+      "reopenFromWeekendFraction": -0.019921,
+      "index": {
+        "gapFraction": 0,
+        "driftFraction": 0.024198,
+        "snapFraction": -0.023626
+      }
+    },
+    {
+      "symbol": "IREN",
+      "fridayIndexUsd": "14.0440",
+      "boundFraction": 0.099972,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.502137,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 14.383,
+        "indexUsd": 14.438
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 14.201,
+        "indexUsd": 14.209
+      },
+      "weekendMoveFraction": 0.024138,
+      "reopenFromFridayFraction": 0.011179,
+      "reopenFromWeekendFraction": -0.012654,
+      "index": {
+        "gapFraction": 0.011749,
+        "driftFraction": 0.028055,
+        "snapFraction": -0.015861
+      }
+    },
+    {
+      "symbol": "KLAC",
+      "fridayIndexUsd": "144.110",
+      "boundFraction": 0.199986,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.165163,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 147.38,
+        "indexUsd": 147.63
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 142.42,
+        "indexUsd": 142.04
+      },
+      "weekendMoveFraction": 0.022691,
+      "reopenFromFridayFraction": -0.011727,
+      "reopenFromWeekendFraction": -0.033654,
+      "index": {
+        "gapFraction": -0.014364,
+        "driftFraction": 0.024426,
+        "snapFraction": -0.037865
+      }
+    },
+    {
+      "symbol": "LLY",
+      "fridayIndexUsd": "1424.60",
+      "boundFraction": 0.099958,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.084972,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 1433.2,
+        "indexUsd": 1433.2
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 1425.6,
+        "indexUsd": 1425.1
+      },
+      "weekendMoveFraction": 0.006037,
+      "reopenFromFridayFraction": 0.000702,
+      "reopenFromWeekendFraction": -0.005303,
+      "index": {
+        "gapFraction": 0.000351,
+        "driftFraction": 0.006037,
+        "snapFraction": -0.005652
+      }
+    },
+    {
+      "symbol": "META",
+      "fridayIndexUsd": "618.060",
+      "boundFraction": 0.049995,
+      "closedSamples": 479,
+      "outsideBand": 0,
+      "maxBoundUse": 0.290939,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 622.66,
+        "indexUsd": 623.26
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 619.07,
+        "indexUsd": 618.92
+      },
+      "weekendMoveFraction": 0.007443,
+      "reopenFromFridayFraction": 0.001634,
+      "reopenFromWeekendFraction": -0.005766,
+      "index": {
+        "gapFraction": 0.001391,
+        "driftFraction": 0.008413,
+        "snapFraction": -0.006963
+      }
+    },
+    {
+      "symbol": "MRNA",
+      "fridayIndexUsd": "252.470",
+      "boundFraction": 0.099972,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.236926,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 257.06,
+        "indexUsd": 257.45
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 253.24,
+        "indexUsd": 252.91
+      },
+      "weekendMoveFraction": 0.01818,
+      "reopenFromFridayFraction": 0.00305,
+      "reopenFromWeekendFraction": -0.01486,
+      "index": {
+        "gapFraction": 0.001743,
+        "driftFraction": 0.019725,
+        "snapFraction": -0.017634
+      }
+    },
+    {
+      "symbol": "MRVL",
+      "fridayIndexUsd": "147.180",
+      "boundFraction": 0.099946,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.582597,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 151.36,
+        "indexUsd": 152.12
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 147.64,
+        "indexUsd": 147.56
+      },
+      "weekendMoveFraction": 0.028401,
+      "reopenFromFridayFraction": 0.003125,
+      "reopenFromWeekendFraction": -0.024577,
+      "index": {
+        "gapFraction": 0.002582,
+        "driftFraction": 0.033564,
+        "snapFraction": -0.029976
+      }
+    },
+    {
+      "symbol": "MSFT",
+      "fridayIndexUsd": "446.460",
+      "boundFraction": 0.049993,
+      "closedSamples": 479,
+      "outsideBand": 0,
+      "maxBoundUse": 0.262993,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 451.16,
+        "indexUsd": 451.3
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 448.79,
+        "indexUsd": 448.34
+      },
+      "weekendMoveFraction": 0.010527,
+      "reopenFromFridayFraction": 0.005219,
+      "reopenFromWeekendFraction": -0.005253,
+      "index": {
+        "gapFraction": 0.004211,
+        "driftFraction": 0.010841,
+        "snapFraction": -0.006559
+      }
+    },
+    {
+      "symbol": "MSTR",
+      "fridayIndexUsd": "60.9930",
+      "boundFraction": 0.099995,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.992786,
+      "atBoundSamples": 1,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 62.994,
+        "indexUsd": 62.994
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 62.409,
+        "indexUsd": 62.545
+      },
+      "weekendMoveFraction": 0.032807,
+      "reopenFromFridayFraction": 0.023216,
+      "reopenFromWeekendFraction": -0.009287,
+      "index": {
+        "gapFraction": 0.025446,
+        "driftFraction": 0.032807,
+        "snapFraction": -0.007128
+      }
+    },
+    {
+      "symbol": "MU",
+      "fridayIndexUsd": "710.20",
+      "boundFraction": 0.066601,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.89852,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 722.1,
+        "indexUsd": 728.4
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 706.4,
+        "indexUsd": 706.4
+      },
+      "weekendMoveFraction": 0.016756,
+      "reopenFromFridayFraction": -0.005351,
+      "reopenFromWeekendFraction": -0.021742,
+      "index": {
+        "gapFraction": -0.005351,
+        "driftFraction": 0.025627,
+        "snapFraction": -0.030203
+      }
+    },
+    {
+      "symbol": "NBIS",
+      "fridayIndexUsd": "98.730",
+      "boundFraction": 0.09997,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.574468,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 101.15,
+        "indexUsd": 101.69
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 99,
+        "indexUsd": 98.96
+      },
+      "weekendMoveFraction": 0.024511,
+      "reopenFromFridayFraction": 0.002735,
+      "reopenFromWeekendFraction": -0.021256,
+      "index": {
+        "gapFraction": 0.00233,
+        "driftFraction": 0.029981,
+        "snapFraction": -0.026846
+      }
+    },
+    {
+      "symbol": "NET",
+      "fridayIndexUsd": "379.060",
+      "boundFraction": 0.099984,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.122691,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 376.79,
+        "indexUsd": 377.01
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 376.32,
+        "indexUsd": 376.46
+      },
+      "weekendMoveFraction": -0.005988,
+      "reopenFromFridayFraction": -0.007228,
+      "reopenFromWeekendFraction": -0.001247,
+      "index": {
+        "gapFraction": -0.006859,
+        "driftFraction": -0.005408,
+        "snapFraction": -0.001459
+      }
+    },
+    {
+      "symbol": "NFLX",
+      "fridayIndexUsd": "57.7650",
+      "boundFraction": 0.099991,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.146295,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 58.454,
+        "indexUsd": 58.463
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 58.006,
+        "indexUsd": 57.959
+      },
+      "weekendMoveFraction": 0.011928,
+      "reopenFromFridayFraction": 0.004172,
+      "reopenFromWeekendFraction": -0.007664,
+      "index": {
+        "gapFraction": 0.003358,
+        "driftFraction": 0.012083,
+        "snapFraction": -0.008621
+      }
+    },
+    {
+      "symbol": "NVDA",
+      "fridayIndexUsd": "133.660",
+      "boundFraction": 0.049978,
+      "closedSamples": 479,
+      "outsideBand": 0,
+      "maxBoundUse": 1,
+      "atBoundSamples": 56,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 138.79,
+        "indexUsd": 139.14
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 136.15,
+        "indexUsd": 136.05
+      },
+      "weekendMoveFraction": 0.038381,
+      "reopenFromFridayFraction": 0.018629,
+      "reopenFromWeekendFraction": -0.019022,
+      "index": {
+        "gapFraction": 0.017881,
+        "driftFraction": 0.041,
+        "snapFraction": -0.022208
+      }
+    },
+    {
+      "symbol": "OPEN",
+      "fridayIndexUsd": "1.11540",
+      "boundFraction": 0.199928,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.043498,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 1.1251,
+        "indexUsd": 1.1251
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 1.1242,
+        "indexUsd": 1.1251
+      },
+      "weekendMoveFraction": 0.008696,
+      "reopenFromFridayFraction": 0.00789,
+      "reopenFromWeekendFraction": -0.0008,
+      "index": {
+        "gapFraction": 0.008696,
+        "driftFraction": 0.008696,
+        "snapFraction": 0
+      }
+    },
+    {
+      "symbol": "ORCL",
+      "fridayIndexUsd": "96.250",
+      "boundFraction": 0.099948,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.314969,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 97.75,
+        "indexUsd": 98
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 96.46,
+        "indexUsd": 96.46
+      },
+      "weekendMoveFraction": 0.015584,
+      "reopenFromFridayFraction": 0.002182,
+      "reopenFromWeekendFraction": -0.013197,
+      "index": {
+        "gapFraction": 0.002182,
+        "driftFraction": 0.018182,
+        "snapFraction": -0.015714
+      }
+    },
+    {
+      "symbol": "PANW",
+      "fridayIndexUsd": "465.820",
+      "boundFraction": 0.099996,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.278016,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 474.63,
+        "indexUsd": 475.1
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 463.75,
+        "indexUsd": 463.75
+      },
+      "weekendMoveFraction": 0.018913,
+      "reopenFromFridayFraction": -0.004444,
+      "reopenFromWeekendFraction": -0.022923,
+      "index": {
+        "gapFraction": -0.004444,
+        "driftFraction": 0.019922,
+        "snapFraction": -0.02389
+      }
+    },
+    {
+      "symbol": "PLTR",
+      "fridayIndexUsd": "174.520",
+      "boundFraction": 0.099989,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.260745,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 177.95,
+        "indexUsd": 178.14
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 175.51,
+        "indexUsd": 175.31
+      },
+      "weekendMoveFraction": 0.019654,
+      "reopenFromFridayFraction": 0.005673,
+      "reopenFromWeekendFraction": -0.013712,
+      "index": {
+        "gapFraction": 0.004527,
+        "driftFraction": 0.020743,
+        "snapFraction": -0.015886
+      }
+    },
+    {
+      "symbol": "QCOM",
+      "fridayIndexUsd": "160.610",
+      "boundFraction": 0.099994,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.248443,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 162.47,
+        "indexUsd": 162.83
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 159.76,
+        "indexUsd": 159.76
+      },
+      "weekendMoveFraction": 0.011581,
+      "reopenFromFridayFraction": -0.005292,
+      "reopenFromWeekendFraction": -0.01668,
+      "index": {
+        "gapFraction": -0.005292,
+        "driftFraction": 0.013822,
+        "snapFraction": -0.018854
+      }
+    },
+    {
+      "symbol": "QQQ",
+      "fridayIndexUsd": "647.500",
+      "boundFraction": 0.049992,
+      "closedSamples": 479,
+      "outsideBand": 0,
+      "maxBoundUse": 0.44084,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 654.6,
+        "indexUsd": 655.87
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 649.18,
+        "indexUsd": 648.88
+      },
+      "weekendMoveFraction": 0.010965,
+      "reopenFromFridayFraction": 0.002595,
+      "reopenFromWeekendFraction": -0.00828,
+      "index": {
+        "gapFraction": 0.002131,
+        "driftFraction": 0.012927,
+        "snapFraction": -0.010658
+      }
+    },
+    {
+      "symbol": "SHAZ",
+      "fridayIndexUsd": "22.2980",
+      "boundFraction": 0.099964,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.610139,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 23.117,
+        "indexUsd": 23.212
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 22.666,
+        "indexUsd": 22.765
+      },
+      "weekendMoveFraction": 0.03673,
+      "reopenFromFridayFraction": 0.016504,
+      "reopenFromWeekendFraction": -0.019509,
+      "index": {
+        "gapFraction": 0.020944,
+        "driftFraction": 0.04099,
+        "snapFraction": -0.019257
+      }
+    },
+    {
+      "symbol": "SKHY",
+      "fridayIndexUsd": "129.150",
+      "boundFraction": 0.099961,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.522851,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 129.07,
+        "indexUsd": 130.44
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 127.3,
+        "indexUsd": 127.3
+      },
+      "weekendMoveFraction": -0.000619,
+      "reopenFromFridayFraction": -0.014324,
+      "reopenFromWeekendFraction": -0.013713,
+      "index": {
+        "gapFraction": -0.014324,
+        "driftFraction": 0.009988,
+        "snapFraction": -0.024072
+      }
+    },
+    {
+      "symbol": "SNDK",
+      "fridayIndexUsd": "98.3800",
+      "boundFraction": 0.099919,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.948118,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 101.87,
+        "indexUsd": 102.68
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 99.34,
+        "indexUsd": 99.34
+      },
+      "weekendMoveFraction": 0.035475,
+      "reopenFromFridayFraction": 0.009758,
+      "reopenFromWeekendFraction": -0.024836,
+      "index": {
+        "gapFraction": 0.009758,
+        "driftFraction": 0.043708,
+        "snapFraction": -0.032528
+      }
+    },
+    {
+      "symbol": "SNOW",
+      "fridayIndexUsd": "288.680",
+      "boundFraction": 0.099972,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.121622,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 291.49,
+        "indexUsd": 291.55
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 290.27,
+        "indexUsd": 290.19
+      },
+      "weekendMoveFraction": 0.009734,
+      "reopenFromFridayFraction": 0.005508,
+      "reopenFromWeekendFraction": -0.004185,
+      "index": {
+        "gapFraction": 0.005231,
+        "driftFraction": 0.009942,
+        "snapFraction": -0.004665
+      }
+    },
+    {
+      "symbol": "SOXL",
+      "fridayIndexUsd": "36.0850",
+      "boundFraction": 0.099986,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.999446,
+      "atBoundSamples": 43,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 38.895,
+        "indexUsd": 39.058
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 37.111,
+        "indexUsd": 37.531
+      },
+      "weekendMoveFraction": 0.077872,
+      "reopenFromFridayFraction": 0.028433,
+      "reopenFromWeekendFraction": -0.045867,
+      "index": {
+        "gapFraction": 0.040072,
+        "driftFraction": 0.082389,
+        "snapFraction": -0.039096
+      }
+    },
+    {
+      "symbol": "SPCX",
+      "fridayIndexUsd": "130.730",
+      "boundFraction": 0.066626,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.514351,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 132.95,
+        "indexUsd": 133.3
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 131.35,
+        "indexUsd": 131.41
+      },
+      "weekendMoveFraction": 0.016982,
+      "reopenFromFridayFraction": 0.004743,
+      "reopenFromWeekendFraction": -0.012035,
+      "index": {
+        "gapFraction": 0.005202,
+        "driftFraction": 0.019659,
+        "snapFraction": -0.014179
+      }
+    },
+    {
+      "symbol": "SPY",
+      "fridayIndexUsd": "723.450",
+      "boundFraction": 0.049997,
+      "closedSamples": 479,
+      "outsideBand": 0,
+      "maxBoundUse": 0.243848,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 728.77,
+        "indexUsd": 729.46
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 725.74,
+        "indexUsd": 725.41
+      },
+      "weekendMoveFraction": 0.007354,
+      "reopenFromFridayFraction": 0.003165,
+      "reopenFromWeekendFraction": -0.004158,
+      "index": {
+        "gapFraction": 0.002709,
+        "driftFraction": 0.008307,
+        "snapFraction": -0.005552
+      }
+    },
+    {
+      "symbol": "TLT",
+      "fridayIndexUsd": "80.5100",
+      "boundFraction": 0.049932,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.044776,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 80.53,
+        "indexUsd": 80.45
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 80.57,
+        "indexUsd": 80.57
+      },
+      "weekendMoveFraction": 0.000248,
+      "reopenFromFridayFraction": 0.000745,
+      "reopenFromWeekendFraction": 0.000497,
+      "index": {
+        "gapFraction": 0.000745,
+        "driftFraction": -0.000745,
+        "snapFraction": 0.001492
+      }
+    },
+    {
+      "symbol": "TSLA",
+      "fridayIndexUsd": "405.310",
+      "boundFraction": 0.049986,
+      "closedSamples": 479,
+      "outsideBand": 0,
+      "maxBoundUse": 0.557256,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 412.92,
+        "indexUsd": 413.61
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 406.57,
+        "indexUsd": 406.37
+      },
+      "weekendMoveFraction": 0.018776,
+      "reopenFromFridayFraction": 0.003109,
+      "reopenFromWeekendFraction": -0.015378,
+      "index": {
+        "gapFraction": 0.002615,
+        "driftFraction": 0.020478,
+        "snapFraction": -0.017504
+      }
+    },
+    {
+      "symbol": "TSM",
+      "fridayIndexUsd": "351.940",
+      "boundFraction": 0.099989,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.293265,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 358.91,
+        "indexUsd": 359.27
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 353.1,
+        "indexUsd": 352.73
+      },
+      "weekendMoveFraction": 0.019805,
+      "reopenFromFridayFraction": 0.003296,
+      "reopenFromWeekendFraction": -0.016188,
+      "index": {
+        "gapFraction": 0.002245,
+        "driftFraction": 0.020827,
+        "snapFraction": -0.018204
+      }
+    },
+    {
+      "symbol": "TXN",
+      "fridayIndexUsd": "282.580",
+      "boundFraction": 0.199979,
+      "closedSamples": 472,
+      "outsideBand": 0,
+      "maxBoundUse": 0.008848,
+      "atBoundSamples": 0,
+      "lastClosed": {
+        "at": "2026-12-07T01:00:01.108Z",
+        "markUsd": 282.19,
+        "indexUsd": 282.08
+      },
+      "firstOpen": {
+        "at": "2026-12-07T01:05:01.533Z",
+        "markUsd": 280.92,
+        "indexUsd": 281.9
+      },
+      "weekendMoveFraction": -0.00138,
+      "reopenFromFridayFraction": -0.005874,
+      "reopenFromWeekendFraction": -0.004501,
+      "index": {
+        "gapFraction": -0.002406,
+        "driftFraction": -0.001769,
+        "snapFraction": -0.000638
+      }
+    }
+  ]
+}
