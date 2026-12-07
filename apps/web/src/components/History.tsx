@@ -4,6 +4,7 @@ import { leverageTable, type ClosureDataset, type HistoryView } from "../model/h
 import type { MarketSummary } from "../model/market.js";
 import { HistoryChart } from "./HistoryChart.js";
 import { Label } from "./Label.js";
+import { RecordedWeekendNote } from "./RecordedWeekendNote.js";
 
 interface Props {
   readonly summary: MarketSummary;
@@ -41,6 +42,7 @@ export function History({ summary, side, dataset, view, currentLeverage, onUseLe
         <p className="lede">
           Phoenix has no measured closure for {summary.symbol} yet; it was listed recently.
         </p>
+        <RecordedWeekendNote symbol={summary.symbol} dataset={null} />
       </section>
     );
 
@@ -62,6 +64,7 @@ export function History({ summary, side, dataset, view, currentLeverage, onUseLe
         crash or extreme gap, so &ldquo;none crossed&rdquo; is an observation, not a guarantee.
         Today&apos;s bounds and margin rules are applied to every past closure.
       </p>
+      <RecordedWeekendNote symbol={summary.symbol} dataset={dataset} />
       {view && (
         <p style={{ fontSize: 18, margin: "0 0 6px", letterSpacing: "-0.2px" }}>
           Of the past <strong className="num">{view.count.sampleSize}</strong>,{" "}
