@@ -9,7 +9,7 @@
  * --until drops everything from that time on: after the reopen the price follows
  * the real market, not the book.
  */
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import {
@@ -23,6 +23,7 @@ import {
   type Step,
 } from "./lib/impact-study.js";
 import { renderImpactStudy, type ImpactStudy } from "./lib/impact-report.js";
+import { writeFormatted } from "./lib/write-formatted.js";
 
 const { values } = parseArgs({
   options: { recording: { type: "string" }, until: { type: "string" } },
@@ -145,10 +146,12 @@ const study: ImpactStudy = {
   ),
 };
 
-await mkdir(join("fixtures", "research"), { recursive: true });
-await writeFile(
+await writeFormatted(
   join("fixtures", "research", "impact-pricing-study.json"),
-  `${JSON.stringify(study, null, 2)}\n`,
+  JSON.stringify(study, null, 2),
 );
-await writeFile(join("docs", "research", "phoenix-impact-pricing.md"), renderImpactStudy(study));
+await writeFormatted(
+  join("docs", "research", "phoenix-impact-pricing.md"),
+  renderImpactStudy(study),
+);
 console.log(JSON.stringify({ fit: study.fit, horizons: study.horizons }, null, 2));
