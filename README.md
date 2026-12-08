@@ -371,62 +371,6 @@ needs no code. Another venue needs an adapter that maps its API onto the engine'
 with tests whose expected values are worked out by hand in a comment. A number shown in the app must
 carry one of the five provenance labels.
 
-## Project history
-
-Built for the Solana Foundation _Perps and Prediction Markets_ hackathon, from an empty repository,
-in over 90 small commits.
-
-```mermaid
-flowchart LR
-    D1["<b>Sat 5 Dec</b><br/>Phoenix API client<br/>Rules verified<br/>Engine + verdict<br/>788 past closures measured"]
-    D2["<b>Sun 6 Dec</b><br/>Web app on GitHub Pages<br/>Wallet check + replay<br/>Order books recorded<br/>Exchange-wide scan"]
-    D3["<b>Mon 7 Dec</b><br/>Review feedback answered<br/>Model checked against Phoenix<br/>Check it yourself on Solana<br/>Live weekend + reopen study"]
-    D4["<b>Tue 8 Dec</b><br/>Trading-day scan<br/>Charts + docs<br/>Submission"]
-    D1 --> D2 --> D3 --> D4
-```
-
-<details>
-<summary><b>Day by day</b></summary>
-
-**Saturday 5 December: foundations and the data.**
-Strict TypeScript workspace, CI, and a typed, validated client for Phoenix's public API. Every
-closed-market rule checked against Phoenix's docs and live responses before use. The engine: sessions
-from Phoenix's calendar in New York time, Phoenix's margin model, closed-period exposure, crossover
-leverage and the verdict, all tested by hand. A recorder started capturing every stock perp through
-the weekend closure. From Phoenix's public price history, **every past closure of every stock perp
-(788 across 47 markets)** was measured into an open dataset and a study.
-
-**Sunday 6 December: the product.**
-The web app, deployed to GitHub Pages by CI: verdict, price explorer, session strip, checklist and
-past closures, with a share link. Reading wallets: every cross and isolated account, stop losses, and
-a replay of each account over every past closure through Phoenix's liquidation tiers. The **All
-markets** and **Phoenix rule check** views, and the first findings for Phoenix (SNDK's bound, the
-holiday calendar). Order books recorded and Phoenix's weekend pricing measured. The **exchange-wide
-scan** through Phoenix's on-chain trader index.
-
-**Monday 7 December: proving it.**
-A review raised six weaknesses; each was answered with work rather than words:
-
-| Weakness raised          | Response                                                                                                                                      |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Forecast not validated   | Relabelled as a scenario and tested out of sample on 12 hours of data (error 52%, 33%, 16% below "no change").                                |
-| Small history sample     | Caveats on every historical card, and a live-recorded weekend set against the history.                                                        |
-| Approximate margin maths | Checked against Phoenix's own figures on every active account, on two days (68/68 and 83/83; 55/55 with resting orders; 239/239 and 263/263). |
-| Why Solana?              | The **Check it yourself** view, asking a Solana node directly.                                                                                |
-| No real users            | Real accounts used as the test set, instead of claims.                                                                                        |
-| Too many features        | One message first: _where_ it breaks vs _when_ it can.                                                                                        |
-
-Then the recorded weekend: bounds held, the weekend price overshot, and the reopen jump set records.
-
-**Tuesday 8 December: the second scan, the charts and this README.**
-The exchange scan repeated while the market was open: 146 traders, 264 positions, and the margin
-model again matched Phoenix on every position without resting orders (83 of 83). Phoenix's
-order-aware liquidation rule was then ported into the engine; it matched every position with
-resting orders too (55 of 55), and showed that Phoenix's reported prices count resting orders more
-widely than its SDK helper does.
-
-</details>
-
 ## Reproduce every number
 
 Requirements: Node.js 20 or later and pnpm 9.
