@@ -327,7 +327,7 @@ price $P$ and recomputes that market's initial margin the way Phoenix does, with
 resting orders in it aggregated:
 
 ```math
-\operatorname{IM}(P) \;=\; \frac{P\,\lvert q\rvert}{L(\lvert q\rvert)}
+\mathrm{IM}(P) \;=\; \frac{P\,\lvert q\rvert}{L(\lvert q\rvert)}
 \;+\; \max\!\big(\Delta_{\text{bid}}(P),\, \Delta_{\text{ask}}(P)\big)
 \;+\; \max\!\big(\ell_{\text{bid}}(P),\, \ell_{\text{ask}}(P)\big)
 ```
@@ -355,11 +355,11 @@ at its size. With $E$ the account's equity now and $M_{\text{other}}$ the mainte
 positions, the account is liquidatable at $P$ when
 
 ```math
-E + q\,(P - P_{\text{mark}}) \;<\; M_{\text{other}} + f \cdot \operatorname{IM}(P)
+E + q\,(P - P_{\text{mark}}) \;<\; M_{\text{other}} + f \cdot \mathrm{IM}(P)
 ```
 
 $L(x)$ and $\lambda(x)$ are interpolated between leverage tiers, and positive unrealised profit
-counts in full on every stock perp. $\operatorname{IM}(P)$ is not linear in $P$, so the
+counts in full on every stock perp. $\mathrm{IM}(P)$ is not linear in $P$, so the
 liquidation price is found by bisection, as Phoenix's own SDK does
 ([`order-margin.ts`](packages/engine/src/order-margin.ts)). With no resting orders the condition
 reduces to the closed form above; with them it reproduces every liquidation price Phoenix
