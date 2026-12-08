@@ -1,0 +1,122 @@
+{
+  "label": "RECORDED",
+  "note": "Positions and margins as Phoenix reported them; replay tiers are MODELLED. Totals only.",
+  "scannedAt": "2026-12-08T07:42:36.098Z",
+  "snapshotAt": "2026-12-08T07:42:32.353Z",
+  "slot": 478910352,
+  "traderAccountsIndexed": 204,
+  "traderOwners": 145,
+  "traderStatesRead": 145,
+  "summary": {
+    "accounts": 47,
+    "positions": 262,
+    "notionalUsd": "7482059.33",
+    "longNotionalUsd": "3530279.55",
+    "shortNotionalUsd": "3951779.78",
+    "openInterestUsd": "7219037.13",
+    "largerSideNotionalUsd": "6050731.90",
+    "gapNeeded": [
+      {
+        "upToFraction": "0.1",
+        "positions": 1,
+        "notionalUsd": "9.74"
+      },
+      {
+        "upToFraction": "0.2",
+        "positions": 5,
+        "notionalUsd": "41953.40"
+      },
+      {
+        "upToFraction": "0.5",
+        "positions": 14,
+        "notionalUsd": "10178.42"
+      },
+      {
+        "upToFraction": null,
+        "positions": 106,
+        "notionalUsd": "3915251.18"
+      }
+    ],
+    "nearestGapFraction": "0.081687",
+    "exposure": {
+      "EXPOSED_DURING_CLOSURE": {
+        "positions": 3,
+        "notionalUsd": "403.82"
+      },
+      "EXPOSED_AT_REOPEN_ONLY": {
+        "positions": 126,
+        "notionalUsd": "3967392.74"
+      },
+      "ALREADY_LIQUIDATABLE": {
+        "positions": 0,
+        "notionalUsd": "0.00"
+      },
+      "NOT_LIQUIDATABLE_BY_PRICE": {
+        "positions": 133,
+        "notionalUsd": "3514262.76"
+      }
+    },
+    "stress": {
+      "holds": 44,
+      "fails": 3
+    },
+    "replay": {
+      "accounts": 39,
+      "noHistory": 8,
+      "thinHistory": 22,
+      "minSample": 3,
+      "maxSample": 26,
+      "worstDuring": {
+        "healthy": 38,
+        "liquidatable": 1,
+        "backstop": 0,
+        "highRisk": 0,
+        "underwater": 0
+      },
+      "worstAtReopen": {
+        "healthy": 39,
+        "liquidatable": 0,
+        "backstop": 0,
+        "highRisk": 0,
+        "underwater": 0
+      },
+      "worstClosure": {
+        "startUtc": "2026-11-07T01:00:00.000Z",
+        "accounts": 1,
+        "notionalUsd": "384.14"
+      }
+    }
+  },
+  "agreement": {
+    "liquidation": {
+      "compared": 81,
+      "withinTenthPct": 81,
+      "withinOnePct": 81,
+      "medianErrorFraction": "0.000003",
+      "maxErrorFraction": "0.000198"
+    },
+    "liquidationWithOrders": {
+      "compared": 44,
+      "withinTenthPct": 36,
+      "withinOnePct": 36,
+      "medianErrorFraction": "0.000000",
+      "maxErrorFraction": "2.098840"
+    },
+    "bothWithoutPrice": 133,
+    "oneWithoutPrice": 4,
+    "maintenance": {
+      "compared": 261,
+      "withinTenthPct": 261,
+      "withinOnePct": 261,
+      "medianErrorFraction": "0.000000",
+      "maxErrorFraction": "0.000000"
+    },
+    "backstop": {
+      "compared": 261,
+      "withinTenthPct": 261,
+      "withinOnePct": 261,
+      "medianErrorFraction": "0.000000",
+      "maxErrorFraction": "0.000000"
+    }
+  }
+}
