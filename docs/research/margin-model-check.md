@@ -22,9 +22,15 @@ Phoenix itself, on every active trader's real positions.
    positions.
 2. **Liquidation price.** For each position, Preflyt solved for the price at which the account's
    equity meets its maintenance requirement with only that position moving:
-   `P = mark + (maintenance − equity) / (signed size − positionMaintenance / mark)`, with the mark
-   taken from Phoenix's own position value. This was compared with the liquidation price Phoenix
+
+   ```math
+   P = P_{\text{mark}} + \frac{M - E}{q - M_{\text{pos}} / P_{\text{mark}}}
+   ```
+
+   where $E$ is the account's equity, $M$ its maintenance, $q$ the signed size and $M_{\text{pos}}$
+   the position's maintenance, with the mark taken from Phoenix's own position value. This was compared with the liquidation price Phoenix
    reports for the position.
+
 3. **Liquidation price with resting orders (Tuesday only).** For positions in accounts with
    resting orders, the price was solved again under Phoenix's order-aware rule
    (`packages/engine/src/order-margin.ts`, decision D-022): the market's initial margin is

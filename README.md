@@ -143,7 +143,7 @@ with one command:
 </p>
 
 **Where the weekend price is heading.** While closed, Phoenix moves each stock's price toward a
-target set by a $1,000 trade on its own order book. Preflyt measured that this happens about **twice
+target set by a \$1,000 trade on its own order book. Preflyt measured that this happens about **twice
 as fast as documented** (a 30-minute time constant, against a documented 60, on 49 markets; the
 formula's moves correlate 0.97 with what happened) and tested its projection on data the fit never
 saw:
@@ -301,31 +301,69 @@ sequenceDiagram
 
 ### The core formula
 
-Phoenix sets maintenance margin as a fraction `f` of the initial margin at the tier's maximum
-leverage `L`. For a single position with collateral `C` and size `q`:
+**One position.** Phoenix sets maintenance margin as a fraction $f$ of the initial margin at the
+tier's maximum leverage $L$. For a position of size $q$ entered at $P_{\text{entry}}$ with
+collateral $C$, the liquidation price is
 
-```text
-long:   P_liq = (P_entry − C/q) / (1 − f/L)
-short:  P_liq = (P_entry + C/q) / (1 + f/L)
+```math
+P_{\text{liq}}^{\text{long}} = \frac{P_{\text{entry}} - C/q}{1 - f/L}
+\qquad\qquad
+P_{\text{liq}}^{\text{short}} = \frac{P_{\text{entry}} + C/q}{1 + f/L}
 ```
 
-The position can be liquidated while the market is closed when the bound `P_ref × (1 ∓ b)` reaches
-`P_liq`. For a cross-margined account, Preflyt solves for the price at which the whole account's
-equity meets its maintenance requirement as one position moves; that is the formula checked against
-Phoenix's own liquidation prices above.
+While the market is closed the mark is held inside the band around the last real price
+$P_{\text{ref}}$, with bound $b$:
 
-Resting orders change the requirement. Phoenix recomputes the market's margin at every price with
-the account's orders aggregated, and Preflyt does the same:
-
-```text
-IM(P) = P·|q| / L  +  max(bid-side increase, ask-side increase) · LORF  +  max(fill loss of a crossing bid, of a crossing ask)
-liquidatable at P  ⇔  E + q·(P − P_mark)  <  M_other + f · IM(P)
+```math
+P_{\text{ref}}\,(1 - b) \;\le\; P_{\text{mark}} \;\le\; P_{\text{ref}}\,(1 + b)
 ```
 
-`LORF` is the tier's limit-order risk factor, `E` the account's equity now and `M_other` the
-maintenance of its other positions. `IM(P)` is not linear in `P`, so the price is found by
-bisection, as Phoenix's own SDK does
-([`order-margin.ts`](packages/engine/src/order-margin.ts)).
+so a long can be liquidated while closed only if $P_{\text{liq}} \ge P_{\text{ref}}(1 - b)$, and a
+short only if $P_{\text{liq}} \le P_{\text{ref}}(1 + b)$. Otherwise it can be liquidated only at the
+reopen, by a gap of at least $\lvert P_{\text{liq}} / P_{\text{ref}} - 1 \rvert$.
+
+**A whole account, with resting orders.** For a cross-margined account, Preflyt moves one market's
+price $P$ and recomputes that market's initial margin the way Phoenix does, with the account's
+resting orders in it aggregated:
+
+```math
+\operatorname{IM}(P) \;=\; \frac{P\,\lvert q\rvert}{L(\lvert q\rvert)}
+\;+\; \max\!\big(\Delta_{\text{bid}}(P),\, \Delta_{\text{ask}}(P)\big)
+\;+\; \max\!\big(\ell_{\text{bid}}(P),\, \ell_{\text{ask}}(P)\big)
+```
+
+Each side's increase is the extra margin if all its orders filled, scaled by the tier's
+limit-order risk factor $\lambda$. For bids of total size $B$ (counted when $B + q - \lvert q\rvert > 0$):
+
+```math
+\Delta_{\text{bid}}(P) \;=\; \lambda(x)\,\max\!\left(\frac{P\,x}{L(x)} - \frac{P\,\lvert q\rvert}{L(\lvert q\rvert)},\; 0\right),
+\qquad x = \lvert q + B\rvert
+```
+
+and the same for asks of size $A$ with $x = \lvert q - A\rvert$. The fill loss reserves what an
+order would lose if the price passed through it, with $\hat p_{\text{bid}}$ the highest bid and
+$\check p_{\text{ask}}$ the lowest ask:
+
+```math
+\ell_{\text{bid}}(P) = \bar B\,\max\!\big(\hat p_{\text{bid}} - P,\; 0\big),
+\qquad
+\ell_{\text{ask}}(P) = \bar A\,\max\!\big(P - \check p_{\text{ask}},\; 0\big)
+```
+
+where $\bar B$ and $\bar A$ include reduce-only orders on the side that closes the position, capped
+at its size. With $E$ the account's equity now and $M_{\text{other}}$ the maintenance of its other
+positions, the account is liquidatable at $P$ when
+
+```math
+E + q\,(P - P_{\text{mark}}) \;<\; M_{\text{other}} + f \cdot \operatorname{IM}(P)
+```
+
+$L(x)$ and $\lambda(x)$ are interpolated between leverage tiers, and positive unrealised profit
+counts in full on every stock perp. $\operatorname{IM}(P)$ is not linear in $P$, so the
+liquidation price is found by bisection, as Phoenix's own SDK does
+([`order-margin.ts`](packages/engine/src/order-margin.ts)). With no resting orders the condition
+reduces to the closed form above; with them it reproduces every liquidation price Phoenix
+reported (55 of 55).
 
 ## How the numbers are checked
 
