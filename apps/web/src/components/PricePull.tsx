@@ -179,7 +179,7 @@ export function PricePull({ source, summary, oracleUsd, book, position }: Props)
           : `Tested against what happened next: ${tested
               .map(
                 (h) =>
-                  `over ${h.horizonMs / MIN} min (${h.n} cases) the scenario missed by ${pct(new Dec(h.modelMaeFraction ?? 0))} on average, against ${pct(new Dec(h.holdMaeFraction ?? 0))} for assuming no change`,
+                  `over ${h.horizonMs / MIN} min (${h.n.toLocaleString("en-US")} cases) the scenario missed by ${pct(new Dec(h.modelMaeFraction ?? 0))} on average, against ${pct(new Dec(h.holdMaeFraction ?? 0))} for assuming no change`,
               )
               .join("; ")}. A scenario, not a forecast.`}
       </p>
