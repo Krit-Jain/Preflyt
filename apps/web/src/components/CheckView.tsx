@@ -18,7 +18,9 @@ import {
   twapWindow,
   type OrderDraft,
 } from "../model/order.js";
+import holidays from "../../../../fixtures/reference/nyse-holidays.json";
 import { buildChecklist } from "../model/checklist.js";
+import { checkHolidays } from "../model/rules.js";
 import { historyFor } from "../model/history.js";
 import { marketSummary } from "../model/market.js";
 import { plain, reportFor } from "../model/share.js";
@@ -308,7 +310,16 @@ export function CheckView({ snapshot, at, symbol, onSymbol: setSymbol, sharedInp
               }
             />
           )}
-          {calendar && <Timeline calendar={calendar} now={at} mode={snapshot.mode} />}
+          {calendar && rawCalendar && (
+            <Timeline
+              calendar={calendar}
+              now={at}
+              mode={snapshot.mode}
+              unlisted={checkHolidays(rawCalendar.document, holidays, at, 35).filter(
+                (h) => h.status !== "listed",
+              )}
+            />
+          )}
         </main>
       </div>
     </>

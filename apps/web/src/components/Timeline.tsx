@@ -1,6 +1,7 @@
 import type { SessionCalendar } from "@preflyt/engine";
 import type { DataMode } from "../data/source.js";
 import { etTime } from "../model/format.js";
+import type { HolidayCheck } from "../model/rules.js";
 import { lastListedOverride, upcomingClosures } from "../model/timeline.js";
 import { Label } from "./Label.js";
 
@@ -9,10 +10,13 @@ export function Timeline({
   calendar,
   now,
   mode,
+  unlisted,
 }: {
   calendar: SessionCalendar;
   now: Date;
   mode: DataMode;
+  /** NYSE holidays and early closes in the same weeks that Phoenix's calendar does not list. */
+  unlisted: readonly HolidayCheck[];
 }) {
   const entries = upcomingClosures(calendar, now, 35);
   const longest = Math.max(...entries.map((e) => e.durationMs));
@@ -62,6 +66,20 @@ export function Timeline({
           </li>
         ))}
       </ol>
+      {unlisted.length > 0 && (
+        <p className="small" style={{ margin: "14px 0 0" }}>
+          <Label kind="RECORDED" /> NYSE{" "}
+          {unlisted
+            .map(
+              (h) =>
+                `${h.kind === "closed" ? "is closed" : "closes early"} on ${h.date} (${h.name})`,
+            )
+            .join(", and ")}
+          , which Phoenix&apos;s calendar does not list yet. If Phoenix adds{" "}
+          {unlisted.length > 1 ? "them" : "it"}, the closure around{" "}
+          {unlisted.length > 1 ? "them" : "it"} will be longer than shown here.
+        </p>
+      )}
     </section>
   );
 }
