@@ -9,7 +9,7 @@ perps exchange on Solana.**
 
 [![Open the live app](https://img.shields.io/badge/Open_the_live_app-krit--jain.github.io%2FPreflyt-1c1a16?style=for-the-badge)](https://krit-jain.github.io/Preflyt/)
 
-![Tests](https://img.shields.io/badge/tests-271_passing-2ea44f)
+![Tests](https://img.shields.io/badge/tests-293_passing-2ea44f)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 ![Solana](https://img.shields.io/badge/Solana-Phoenix_perps-9945ff)
 ![Read-only](https://img.shields.io/badge/read--only-no_keys%2C_no_signing-555)
@@ -72,8 +72,9 @@ came from.**
 
 1. **Pick a stock** (NVDA is a good start). The top strip shows the week: when the market is open,
    when it is closed, and when it reopens.
-2. **Enter a position** the way an order form asks (long or short, entry, size, leverage), or switch
-   to **From a wallet** and paste any public Solana address. No account? Use the invented example.
+2. **Enter a position** the way Phoenix's order form asks: a market, limit, scale or TWAP order,
+   long or short, with size and leverage. Or switch to **From a wallet** and paste any public Solana
+   address. No account? Use the invented example.
 3. **Read the verdict:** _can be liquidated while closed_, _only at the reopen_, or _already
    liquidatable_, with the **crossover leverage** where that changes.
 4. **Drag the price explorer** across the bounds to see where the position breaks.
@@ -169,18 +170,19 @@ resting orders more widely than Phoenix's SDK helper; and the weekend price over
 
 ## What Preflyt does
 
-| Feature                        | What you get                                                                                                                                                                                                                                         |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Verdict per position**       | _Exposed while closed_, _only at the reopen_, _continuously_ or _already liquidatable_, with a checklist (session, bounds, past closures, closure length, earnings, stop loss).                                                                      |
-| **Crossover leverage**         | The one number above which a new position can be liquidated while closed. NVDA (20x tier, 5% bound): **13.56x long, 13.11x short**.                                                                                                                  |
-| **Whole wallets**              | Every cross-margin account and isolated subaccount from a public address, stressed with every stock position at its worst bound at once, and **replayed over every past closure** through Phoenix's tiers (liquidatable, backstop, auto-deleverage). |
-| **Past closures**              | Of the past N closures of that market, how many would have crossed your liquidation price, and whether while closed or at the reopen.                                                                                                                |
-| **Weekend price pull**         | Where Phoenix's order book is pulling the price, a fixed-book scenario for 30 and 60 minutes (labelled, with its out-of-sample test beside it), and whether the pull reaches your liquidation price.                                                 |
-| **All markets**                | Every stock perp's price inside its bounds, its live pull, and how often past reopens landed nearer Phoenix's weekend price than Friday's close (539 of 788).                                                                                        |
-| **Across Phoenix**             | Every active trader's stock perps under the closed-market rules: how much can be liquidated while closed, how much only at the reopen, and how big a gap each needs. Totals only.                                                                    |
-| **Phoenix rule check**         | Live bounds against the documented rule, and Phoenix's holiday calendar against NYSE's.                                                                                                                                                              |
-| **Check it yourself**          | The accounts behind the numbers, confirmed live by a Solana node, a table of what comes from the chain and what from Phoenix's API, and the commands behind every number.                                                                            |
-| **Provenance on every number** | Each figure carries one label: `LIVE`, `RECORDED`, `MODELLED`, `HISTORICAL` or `SYNTHETIC`.                                                                                                                                                          |
+| Feature                        | What you get                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Verdict per position**       | _Exposed while closed_, _only at the reopen_, _continuously_ or _already liquidatable_, with a checklist (session, bounds, past closures, closure length, earnings, stop loss).                                                                                                                                                                               |
+| **Every order type**           | Market, Limit, Scale and TWAP, as on Phoenix's order form. A scale order is laid out with Phoenix's own ladder rule (identical to its SDK on 2,000 random ladders) and shows the liquidation price after each partial fill, with the unfilled orders still counted as Phoenix counts them. A TWAP shows how much of its run falls while the market is closed. |
+| **Crossover leverage**         | The one number above which a new position can be liquidated while closed. NVDA (20x tier, 5% bound): **13.56x long, 13.11x short**.                                                                                                                                                                                                                           |
+| **Whole wallets**              | Every cross-margin account and isolated subaccount from a public address, stressed with every stock position at its worst bound at once, and **replayed over every past closure** through Phoenix's tiers (liquidatable, backstop, auto-deleverage).                                                                                                          |
+| **Past closures**              | Of the past N closures of that market, how many would have crossed your liquidation price, and whether while closed or at the reopen.                                                                                                                                                                                                                         |
+| **Weekend price pull**         | Where Phoenix's order book is pulling the price, a fixed-book scenario for 30 and 60 minutes (labelled, with its out-of-sample test beside it), and whether the pull reaches your liquidation price.                                                                                                                                                          |
+| **All markets**                | Every stock perp's price inside its bounds, its live pull, and how often past reopens landed nearer Phoenix's weekend price than Friday's close (539 of 788).                                                                                                                                                                                                 |
+| **Across Phoenix**             | Every active trader's stock perps under the closed-market rules: how much can be liquidated while closed, how much only at the reopen, and how big a gap each needs. Totals only.                                                                                                                                                                             |
+| **Phoenix rule check**         | Live bounds against the documented rule, and Phoenix's holiday calendar against NYSE's.                                                                                                                                                                                                                                                                       |
+| **Check it yourself**          | The accounts behind the numbers, confirmed live by a Solana node, a table of what comes from the chain and what from Phoenix's API, and the commands behind every number.                                                                                                                                                                                     |
+| **Provenance on every number** | Each figure carries one label: `LIVE`, `RECORDED`, `MODELLED`, `HISTORICAL` or `SYNTHETIC`.                                                                                                                                                                                                                                                                   |
 
 ## Why this needs Solana
 
@@ -332,14 +334,14 @@ flowchart TB
     R[Phoenix docs] --> V{Checked against<br/>live API responses}
     V -->|matches| RULE[Rule used by the engine]
     V -->|differs| F[Finding for Phoenix,<br/>live value used]
-    RULE --> T[271 tests with<br/>hand-worked values]
+    RULE --> T[293 tests with<br/>hand-worked values]
     RULE --> M[Model vs Phoenix's figures<br/>on every active account]
     RULE --> H[Replay against<br/>788 past closures]
     REC[Live recordings] --> O[Out-of-sample test<br/>of the weekend price]
     REC --> W[Recorded weekend<br/>and reopen]
 ```
 
-- **271 tests** across the engine, adapters, app models and research scripts. Edge cases include the
+- **293 tests** across the engine, adapters, app models and research scripts. Edge cases include the
   band edge for longs and shorts, DST changes, holidays, fewer than 20 past closures, and positions
   already past liquidation.
 - **CI** runs lint, formatting, type checks and tests on every push, then deploys the app.
@@ -356,6 +358,7 @@ in strict mode.
 | If you want to…                                         | Use                                                                                                                                                                                            |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Compute closed periods from a venue calendar            | [`packages/engine/src/session.ts`](packages/engine/src/session.ts): sessions in New York time, tested across DST, early closes and holidays                                                    |
+| Lay out a scale order exactly as Phoenix's form does    | [`packages/engine/src/scale-order.ts`](packages/engine/src/scale-order.ts): price and size distributions, tick snapping and merging, checked against Phoenix's SDK                             |
 | Reproduce Phoenix's liquidation price, orders included  | [`packages/engine/src/order-margin.ts`](packages/engine/src/order-margin.ts): Phoenix's order-aware margin and its bisection search, ported from Phoenix's MIT-licensed SDK and tested by hand |
 | Ask whether a position breaks while closed or at reopen | [`packages/engine/src/exposure.ts`](packages/engine/src/exposure.ts) and [`verdict.ts`](packages/engine/src/verdict.ts), including the crossover leverage                                      |
 | Read Phoenix's public API safely                        | [`packages/adapters`](packages/adapters/src/phoenix): typed client, zod schemas matched to live responses, retry with backoff                                                                  |
@@ -380,7 +383,7 @@ git clone https://github.com/Krit-Jain/Preflyt.git
 cd Preflyt
 pnpm install
 pnpm dev             # the web app at http://localhost:5173
-pnpm check           # lint, format, typecheck and all 271 tests, as CI runs them
+pnpm check           # lint, format, typecheck and all 293 tests, as CI runs them
 ```
 
 | Command                                                                       | What it produces                                                                                                                   |
