@@ -12,6 +12,11 @@ import { Dec } from "./decimal.js";
  * the ask side's margin increase, plus the loss of any order that would fill
  * against the account at that price. Amounts here are in dollars rather than
  * quote lots, so Phoenix's rounding to the micro-dollar is not reproduced.
+ *
+ * One difference from the SDK's helper: the SDK reserves fill loss only for
+ * orders already crossing the current mark, but the liquidation prices
+ * Phoenix's API reports count every order's loss once the price passes it.
+ * The live accounts match the latter (docs/research/margin-model-check.md).
  */
 
 export interface RestingOrder {
@@ -35,7 +40,7 @@ export interface MarketMarginInput {
   readonly positionBase: Dec;
   readonly orders: readonly RestingOrder[];
   readonly tiers: readonly MarginTier[];
-  /** The mark when the orders were read: only orders already crossing it reserve fill loss. */
+  /** The mark now, where the liquidation search starts. */
   readonly markUsd: Dec;
 }
 
@@ -74,8 +79,8 @@ interface OrderBook {
   readonly asks: Dec;
   readonly bidsAll: Dec;
   readonly asksAll: Dec;
-  readonly highestCrossingBid: Dec | null;
-  readonly lowestCrossingAsk: Dec | null;
+  readonly highestBid: Dec | null;
+  readonly lowestAsk: Dec | null;
 }
 
 /** Phoenix's aggregate of the account's orders in one market (`aggregateLimitOrderStateFromOrders`). */
@@ -90,11 +95,11 @@ function aggregate(input: MarketMarginInput): OrderBook {
     const size = new Dec(o.sizeBase);
     const price = new Dec(o.priceUsd);
     if (o.side === "ask") {
-      if (price.lt(input.markUsd)) lowest = lowest === null ? price : Dec.min(lowest, price);
+      lowest = lowest === null ? price : Dec.min(lowest, price);
       if (o.reduceOnly) roAsks = roAsks.plus(size);
       else asks = asks.plus(size);
     } else {
-      if (price.gt(input.markUsd)) highest = highest === null ? price : Dec.max(highest, price);
+      highest = highest === null ? price : Dec.max(highest, price);
       if (o.reduceOnly) roBids = roBids.plus(size);
       else bids = bids.plus(size);
     }
@@ -113,8 +118,8 @@ function aggregate(input: MarketMarginInput): OrderBook {
     asks,
     bidsAll: bids.plus(roBids),
     asksAll: asks.plus(roAsks),
-    highestCrossingBid: highest,
-    lowestCrossingAsk: lowest,
+    highestBid: highest,
+    lowestAsk: lowest,
   };
 }
 
@@ -145,12 +150,12 @@ export function initialMarginAt(input: MarketMarginInput, priceUsd: Dec): Dec {
       ? increase(input, pos.minus(book.asks).abs(), priceUsd, positionMargin)
       : new Dec(0);
   const bidLoss =
-    book.bidsAll.gt(0) && book.highestCrossingBid?.gt(priceUsd)
-      ? book.bidsAll.times(book.highestCrossingBid.minus(priceUsd))
+    book.bidsAll.gt(0) && book.highestBid?.gt(priceUsd)
+      ? book.bidsAll.times(book.highestBid.minus(priceUsd))
       : new Dec(0);
   const askLoss =
-    book.asksAll.gt(0) && book.lowestCrossingAsk?.lt(priceUsd)
-      ? book.asksAll.times(priceUsd.minus(book.lowestCrossingAsk))
+    book.asksAll.gt(0) && book.lowestAsk?.lt(priceUsd)
+      ? book.asksAll.times(priceUsd.minus(book.lowestAsk))
       : new Dec(0);
   return positionMargin.plus(Dec.max(bid, ask)).plus(Dec.max(bidLoss, askLoss));
 }
@@ -163,10 +168,11 @@ export interface AccountAroundMarket {
   readonly maintenanceFraction: Dec;
 }
 
-// Halving 80 times narrows any bracket to far below a cent.
+// Halving 80 times narrows even the short's million-fold bracket to far below a cent.
 const STEPS = 80;
-// A short's search ceiling: a hundred times the mark is beyond any bound Phoenix sets.
-const SHORT_CEILING = 100;
+// A short's search ceiling. Phoenix searches up to a fixed maximum tick and reports
+// prices above 100x the mark for well-collateralised shorts, so the ceiling is far out.
+const SHORT_CEILING = 1_000_000;
 
 /**
  * The price at which the account becomes liquidatable when only this market's

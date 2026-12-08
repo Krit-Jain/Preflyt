@@ -125,6 +125,13 @@ describe("liquidationPriceWithOrders", () => {
     expect(liq(200, market(10, [order("ask", "95", "10", true)]))).toBe("84.2105");
   });
 
+  it("counts an order's fill loss once the price passes it, even if it rests beyond the mark now", () => {
+    // Short 10, ask 5 at $102: exposure 15, so IM = 1.5P, plus 5(P − 102) above $102.
+    // 100 − 10(P − 100) < 0.75P + 2.5P − 255, so P > 1355 / 13.25 = 102.2642 (above $102, so it holds).
+    // Without the loss: 1100 − 10P < 0.75P, P > 102.3256.
+    expect(liq(100, market(-10, [order("ask", "102", "5")]))).toBe("102.2642");
+  });
+
   it("returns the mark when the account is already liquidatable", () => {
     // At $100: IM $150 with the reserved loss, maintenance $75 against equity $70.
     expect(liq(70, market(10, [order("ask", "95", "10", true)]))).toBe("100.0000");
