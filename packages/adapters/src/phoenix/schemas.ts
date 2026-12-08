@@ -216,7 +216,7 @@ const ApiDecimalSchema = z
   .pipe(z.string().regex(/^-?\d+(\.\d+)?$/));
 
 const StopLossTriggerSchema = z.object({
-  /** Status values are not documented; every listed trigger is treated as set. */
+  /** Not documented; every live stop on 8 Dec 2026 was "active", and only those are counted. */
   status: z.string(),
   trigger: z.object({ triggerPriceTicks: z.string().regex(/^\d+$/) }),
 });

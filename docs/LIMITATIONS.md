@@ -34,8 +34,9 @@ Plain statements of what Preflyt does not do. Kept current at every gate.
   the same time, and scales each position's maintenance with its price. Positions with resting
   orders use Phoenix's order-aware margin rule. It does not reproduce funding or fees. Positions in markets
   without closed-market bounds (crypto, for example) are held at today's price.
-- **Stop status not interpreted.** Phoenix does not document the values of a stop trigger's
-  `status`, so every stop listed for a position is treated as set.
+- **Stop status read narrowly.** Phoenix does not document the values of a stop trigger's
+  `status`. Every live stop on 8 Dec 2026 (40 across the exchange) was `active`; only those are
+  counted, so a stop in any other state is never assumed to protect the position.
 
 - **The replay is a historical simulation, not a forecast.** It applies each past closure's measured
   moves to today's positions. The worst mark of each position during a closure need not have

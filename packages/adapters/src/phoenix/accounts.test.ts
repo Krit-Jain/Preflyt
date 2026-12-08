@@ -139,6 +139,34 @@ describe("toVenueAccounts", () => {
       "335",
     );
   });
+
+  it("ignores a stop whose status is not active", () => {
+    const sub = state.snapshot.subaccounts[1];
+    const stops = (status: string) =>
+      TraderStateSchema.parse({
+        ...state,
+        snapshot: {
+          subaccounts: [
+            {
+              ...sub,
+              positions: [
+                {
+                  symbol: "AAPL",
+                  basePositionLots: "1000",
+                  entryPriceTicks: "34000",
+                  entryPriceUsd: "340.00",
+                  stopLossTriggers: [{ status, trigger: { triggerPriceTicks: "32000" } }],
+                  conditionalStopLossTriggers: [],
+                },
+              ],
+            },
+          ],
+        },
+      });
+    const first = (status: string) =>
+      toVenueAccounts(stops(status), (s) => decimals[s])[0]?.positions[0]?.stopLossPriceUsd;
+    expect([first("active"), first("cancelled")]).toEqual(["320", null]);
+  });
 });
 
 describe("toVenueAccounts resting orders", () => {

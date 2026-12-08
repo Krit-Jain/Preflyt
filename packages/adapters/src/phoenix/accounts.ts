@@ -40,9 +40,11 @@ function positivePrice(value: string | undefined): string | null {
  * are in ticks; the position's own entry price gives the market's dollars per tick.
  */
 function firstStopUsd(p: TraderStatePosition, long: boolean): string | null {
-  const ticks = [...p.stopLossTriggers, ...p.conditionalStopLossTriggers].map(
-    (s) => new Dec(s.trigger.triggerPriceTicks),
-  );
+  // Only "active" stops count: every live stop on 8 Dec 2026 (40) was active, and assuming a stop
+  // that may not fire would overstate the protection.
+  const ticks = [...p.stopLossTriggers, ...p.conditionalStopLossTriggers]
+    .filter((s) => s.status === "active")
+    .map((s) => new Dec(s.trigger.triggerPriceTicks));
   const entryTicks = new Dec(p.entryPriceTicks);
   if (ticks.length === 0 || entryTicks.isZero()) return null;
   const first = long ? Dec.max(...ticks) : Dec.min(...ticks);
