@@ -188,6 +188,15 @@ export function ExchangeCard() {
           {TRADING_DAY_SCAN.agreement.backstop.withinTenthPct} of{" "}
           {TRADING_DAY_SCAN.agreement.backstop.compared}
         </span>
+        {TRADING_DAY_SCAN.agreement.liquidationWithOrdersAggregate ? (
+          <>
+            ; with resting orders, under Phoenix&apos;s own order-aware rule,{" "}
+            <span className="num">
+              {TRADING_DAY_SCAN.agreement.liquidationWithOrdersAggregate.withinTenthPct} of{" "}
+              {TRADING_DAY_SCAN.agreement.liquidationWithOrdersAggregate.compared}
+            </span>
+          </>
+        ) : null}
         . <Label kind="RECORDED" /> <Label kind="MODELLED" /> <a href={CHECK_URL}>The check</a>.
       </p>
 

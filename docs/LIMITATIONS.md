@@ -39,8 +39,10 @@ Plain statements of what Preflyt does not do. Kept current at every gate.
   moves to today's positions. The worst mark of each position during a closure need not have
   coincided, so the closed-period result is an upper bound. Funding, fees, resting orders and
   liquidation partial fills are not modelled. The margin of resting orders is counted, as Phoenix
-  counts it, but scaled with price like position margin, which is why liquidation prices agree less
-  well in accounts with orders (see `docs/research/margin-model-check.md`). The high-risk threshold
+  counts it, but scaled with price like position margin. Phoenix's exact order-aware rule is in the
+  engine (`order-margin.ts`) and reproduces every liquidation price Phoenix reports in accounts with
+  orders (`docs/research/margin-model-check.md`); the replay, which moves every position at once,
+  does not use it yet. The high-risk threshold
   is read by the same rule as maintenance and backstop, which Phoenix's figures confirm; Phoenix does
   not report it per position. Fewer than 20 closures are flagged.
 - **The weekend price model assumes the book holds still.** It shows where Phoenix's index is being

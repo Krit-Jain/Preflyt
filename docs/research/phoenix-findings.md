@@ -86,7 +86,25 @@ The weekend price follows Phoenix's own book ([§5](#5-the-closed-market-price-m
 which can lean one way for a whole weekend. Past closures alone understated how far it can lead the
 reopen astray.
 
-## 8. What held exactly
+## 8. Reported liquidation prices reserve every resting order's fill loss
+
+Phoenix's TypeScript SDK (`@ellipsis-labs/rise` 0.13.0, `aggregateLimitOrderStateFromOrders`)
+reserves fill-loss margin only for orders that already cross the current mark ("only orders that
+could cross at that mark reserve fill-loss margin"). The liquidation prices Phoenix's API reports
+reserve it for every resting order once the price passes the order's limit.
+
+- **Example (invented, from the engine's tests):** a short of 10 at a $100 mark with $100 of
+  equity, 10x leverage and one resting ask of 5 at $102. With the SDK's rule the liquidation price
+  is $102.33; with the ask's fill loss counted once the price passes $102, it is $102.26. On real
+  accounts the gap was larger, up to tens of percent where an order sat far from the mark.
+- **Across the exchange:** with every order counted, Preflyt reproduces all 55 liquidation prices of
+  positions in accounts with resting orders, worst 0.026%
+  ([margin model check](margin-model-check.md)).
+- **Why it matters:** an integrator who uses the SDK helper to estimate a liquidation price will
+  place it further away than Phoenix does for any trader with a resting order that the move would
+  fill. Either the API or the helper could be aligned with the program's rule.
+
+## 9. What held exactly
 
 - Every sample through the 5 Dec closure and the 5 to 7 Dec weekend (24,614 across 52 markets), each
   equity market's mark stayed inside its published `markPriceBand`.

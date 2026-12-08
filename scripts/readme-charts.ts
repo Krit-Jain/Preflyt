@@ -26,7 +26,10 @@ interface Scan {
   agreement: Record<
     "liquidation" | "liquidationWithOrders" | "maintenance" | "backstop",
     { compared: number; withinTenthPct: number }
-  >;
+  > & {
+    /** Only in scans run after the order-aware model was added. */
+    liquidationWithOrdersAggregate?: { compared: number; withinTenthPct: number };
+  };
 }
 interface Impact {
   horizons: { horizonMs: number; n: number; modelMaeFraction: number; holdMaeFraction: number }[];
@@ -224,7 +227,8 @@ function scenario(): string {
 function agreement(): string {
   const rowsDef = [
     ["liquidation", "Liquidation price, accounts without resting orders"],
-    ["liquidationWithOrders", "Liquidation price, accounts with resting orders"],
+    ["liquidationWithOrders", "With resting orders: margin scaled with price"],
+    ["liquidationWithOrdersAggregate", "With resting orders: Phoenix's order-aware rule"],
     ["maintenance", "Maintenance margin = 50% of initial (orders included)"],
     ["backstop", "Backstop margin = 20% of initial (orders included)"],
   ] as const;
@@ -242,6 +246,17 @@ function agreement(): string {
     scans.forEach((s, j) => {
       const a = s.scan.agreement[key];
       const yy = y + 4 + j * 22;
+      if (!a) {
+        g += text(
+          barX,
+          yy + 13,
+          `not measured${scans.length > 1 ? ` · ${s.label.toLowerCase()}` : ""}`,
+          {
+            size: 12,
+          },
+        );
+        return;
+      }
       const share = a.compared === 0 ? 0 : a.withinTenthPct / a.compared;
       g +=
         bar(barX, yy, barW, 16, INK.grid, true) +

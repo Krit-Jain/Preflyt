@@ -222,3 +222,21 @@ One entry per significant choice: what, why, and the alternatives considered.
   request is `getMultipleAccounts` with a zero-length data slice: owner and size only.
 - **Alternatives:** a keyed RPC (a key in a web page is public); no live check (a claim only); an
   on-chain program of our own (nothing to write; it would add a signing surface to a read-only tool).
+
+## D-022 Phoenix's order-aware liquidation rule, ported from its SDK
+
+- **What:** `packages/engine/src/order-margin.ts` recomputes a market's initial margin at any price
+  with the account's resting orders aggregated (the position's margin, plus the larger of the bid
+  and ask sides' increase scaled by the tier's limit-order risk factor, plus the loss of any order
+  that would fill against the account), and finds the liquidation price by bisection.
+- **Why:** The margin check matched Phoenix on every position without resting orders but on fewer
+  with them. Phoenix reports a per-order sum as `limitOrderMargin`, while its liquidation test uses
+  this aggregate form; scaling the reported figure with price could not reproduce it.
+- **Source:** the predicate in Phoenix's TypeScript SDK `@ellipsis-labs/rise` 0.13.0 (MIT):
+  `initialMarginForAssetAtTicks`, `aggregateLimitOrderStateFromOrders` and
+  `isLiquidatableAtTicks`. The order fields were confirmed on a live trader-state answer; only
+  `active` orders count, as in the SDK. Amounts are dollars, not quote lots, so Phoenix's rounding
+  to the micro-dollar is not reproduced.
+- **Alternatives:** call the SDK directly (pulls the SDK into the engine and the browser bundle,
+  and works in ticks and lots the app does not otherwise use); keep the linear model and caveat it
+  (leaves a known, fixable gap in the margin check).

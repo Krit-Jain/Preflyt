@@ -1,73 +1,73 @@
 {
   "label": "RECORDED",
   "note": "Positions and margins as Phoenix reported them; replay tiers are MODELLED. Totals only.",
-  "scannedAt": "2026-12-08T07:42:36.098Z",
-  "snapshotAt": "2026-12-08T07:42:32.353Z",
-  "slot": 478910352,
+  "scannedAt": "2026-12-08T08:13:43.373Z",
+  "snapshotAt": "2026-12-08T08:13:39.801Z",
+  "slot": 478919124,
   "traderAccountsIndexed": 204,
-  "traderOwners": 145,
-  "traderStatesRead": 145,
+  "traderOwners": 146,
+  "traderStatesRead": 146,
   "summary": {
-    "accounts": 47,
-    "positions": 262,
-    "notionalUsd": "7482059.33",
-    "longNotionalUsd": "3530279.55",
-    "shortNotionalUsd": "3951779.78",
-    "openInterestUsd": "7219037.13",
-    "largerSideNotionalUsd": "6050731.90",
+    "accounts": 48,
+    "positions": 264,
+    "notionalUsd": "7478921.62",
+    "longNotionalUsd": "3528503.99",
+    "shortNotionalUsd": "3950417.63",
+    "openInterestUsd": "7207477.04",
+    "largerSideNotionalUsd": "6042119.26",
     "gapNeeded": [
       {
         "upToFraction": "0.1",
         "positions": 1,
-        "notionalUsd": "9.74"
+        "notionalUsd": "9.73"
       },
       {
         "upToFraction": "0.2",
         "positions": 5,
-        "notionalUsd": "41953.40"
+        "notionalUsd": "41912.02"
       },
       {
         "upToFraction": "0.5",
         "positions": 14,
-        "notionalUsd": "10178.42"
+        "notionalUsd": "10193.23"
       },
       {
         "upToFraction": null,
-        "positions": 106,
-        "notionalUsd": "3915251.18"
+        "positions": 115,
+        "notionalUsd": "3913895.40"
       }
     ],
-    "nearestGapFraction": "0.081687",
+    "nearestGapFraction": "0.081091",
     "exposure": {
       "EXPOSED_DURING_CLOSURE": {
         "positions": 3,
-        "notionalUsd": "403.82"
+        "notionalUsd": "402.11"
       },
       "EXPOSED_AT_REOPEN_ONLY": {
-        "positions": 126,
-        "notionalUsd": "3967392.74"
+        "positions": 135,
+        "notionalUsd": "3966010.37"
       },
       "ALREADY_LIQUIDATABLE": {
         "positions": 0,
         "notionalUsd": "0.00"
       },
       "NOT_LIQUIDATABLE_BY_PRICE": {
-        "positions": 133,
-        "notionalUsd": "3514262.76"
+        "positions": 126,
+        "notionalUsd": "3512509.15"
       }
     },
     "stress": {
       "holds": 44,
-      "fails": 3
+      "fails": 4
     },
     "replay": {
-      "accounts": 39,
+      "accounts": 40,
       "noHistory": 8,
-      "thinHistory": 22,
+      "thinHistory": 23,
       "minSample": 3,
       "maxSample": 26,
       "worstDuring": {
-        "healthy": 38,
+        "healthy": 39,
         "liquidatable": 1,
         "backstop": 0,
         "highRisk": 0,
@@ -75,7 +75,7 @@
       },
       "worstAtReopen": {
         "healthy": 39,
-        "liquidatable": 0,
+        "liquidatable": 1,
         "backstop": 0,
         "highRisk": 0,
         "underwater": 0
@@ -83,38 +83,45 @@
       "worstClosure": {
         "startUtc": "2026-11-07T01:00:00.000Z",
         "accounts": 1,
-        "notionalUsd": "384.14"
+        "notionalUsd": "382.42"
       }
     }
   },
   "agreement": {
     "liquidation": {
-      "compared": 81,
-      "withinTenthPct": 81,
-      "withinOnePct": 81,
-      "medianErrorFraction": "0.000003",
-      "maxErrorFraction": "0.000198"
+      "compared": 83,
+      "withinTenthPct": 83,
+      "withinOnePct": 83,
+      "medianErrorFraction": "0.000002",
+      "maxErrorFraction": "0.000260"
     },
     "liquidationWithOrders": {
-      "compared": 44,
-      "withinTenthPct": 36,
-      "withinOnePct": 36,
+      "compared": 51,
+      "withinTenthPct": 41,
+      "withinOnePct": 41,
       "medianErrorFraction": "0.000000",
-      "maxErrorFraction": "2.098840"
+      "maxErrorFraction": "0.481287"
     },
-    "bothWithoutPrice": 133,
+    "liquidationWithOrdersAggregate": {
+      "compared": 55,
+      "withinTenthPct": 55,
+      "withinOnePct": 55,
+      "medianErrorFraction": "0.000000",
+      "maxErrorFraction": "0.000262"
+    },
+    "bothWithoutPrice": 126,
     "oneWithoutPrice": 4,
     "maintenance": {
-      "compared": 261,
-      "withinTenthPct": 261,
-      "withinOnePct": 261,
+      "compared": 263,
+      "withinTenthPct": 263,
+      "withinOnePct": 263,
       "medianErrorFraction": "0.000000",
       "maxErrorFraction": "0.000000"
     },
     "backstop": {
-      "compared": 261,
-      "withinTenthPct": 261,
-      "withinOnePct": 261,
+      "compared": 263,
+      "withinTenthPct": 263,
+      "withinOnePct": 263,
       "medianErrorFraction": "0.000000",
       "maxErrorFraction": "0.000000"
     }
