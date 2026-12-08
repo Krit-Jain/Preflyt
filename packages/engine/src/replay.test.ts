@@ -161,3 +161,54 @@ describe("replayAccount", () => {
     expect(none.worst.duringClosure).toBeNull();
   });
 });
+
+describe("replayAccount with resting orders", () => {
+  // Long 10 at a $100 mark, 10x, a reduce-only ask of 10 resting at $95. At $100 the ask would
+  // fill at a $50 loss, so Phoenix's initial margin is 100 + 50 = 150 and maintenance 75.
+  const line = {
+    symbol: "A",
+    side: "long" as const,
+    sizeBase: "10",
+    markUsd: "100",
+    referenceUsd: "100",
+    maintenanceUsd: "75",
+    band: { minUsd: "90", maxUsd: "110" },
+    factors,
+  };
+  const orderMargin = {
+    orders: [{ side: "ask" as const, priceUsd: "95", sizeBase: "10", reduceOnly: true }],
+    tiers: [{ maxLeverage: 10, maxSizeBase: "1000", limitOrderRiskFactorBps: 10_000 }],
+  };
+  const dip: Scenario = {
+    startUtc: new Date("2026-11-27T01:00:00Z"),
+    reopenUtc: new Date("2026-11-30T01:00:00Z"),
+    moves: { A: { maxDownFraction: "0.03", maxUpFraction: "0", gapFraction: "0" } },
+  };
+  const run = (withOrders: boolean) =>
+    replayAccount(
+      {
+        equityUsd: "100",
+        otherMaintenanceUsd: "0",
+        lines: [withOrders ? { ...line, orderMargin } : line],
+      },
+      [dip],
+    ).outcomes[0]?.during;
+
+  it("agrees with the reported maintenance at today's mark", () => {
+    const now = replayAccount(
+      { equityUsd: "100", otherMaintenanceUsd: "0", lines: [{ ...line, orderMargin }] },
+      [],
+    ).now;
+    expect(now.maintenanceUsd.toFixed(2)).toBe("75.00");
+  });
+
+  it("recomputes the order's margin at the closure's price instead of scaling it", () => {
+    // At $97 equity is 100 − 30 = 70. Scaled: 75 × 0.97 = 72.75, liquidatable.
+    // Order-aware: IM = 97 + 10 × (97 − 95) = 117, maintenance 58.5, healthy.
+    expect([run(false)?.maintenanceUsd.toFixed(2), run(false)?.tier]).toEqual([
+      "72.75",
+      "liquidatable",
+    ]);
+    expect([run(true)?.maintenanceUsd.toFixed(2), run(true)?.tier]).toEqual(["58.50", "healthy"]);
+  });
+});

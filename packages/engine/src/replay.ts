@@ -1,5 +1,6 @@
 import { Dec, toDec, type DecimalInput } from "./decimal.js";
 import type { Side } from "./liquidation.js";
+import { initialMarginAt, type MarginTier, type RestingOrder } from "./order-margin.js";
 
 /**
  * Phoenix's escalating risk tiers, from its account-health docs: market
@@ -39,6 +40,15 @@ export interface ReplayLine {
   /** Today's closed-market bounds; the mark cannot leave them while closed. */
   readonly band: { readonly minUsd: DecimalInput; readonly maxUsd: DecimalInput };
   readonly factors: RiskFactors;
+  /**
+   * The position's resting orders and the market's tiers. With them, margin at
+   * each price follows Phoenix's order-aware rule; without, the reported
+   * maintenance scales with price, which matches Phoenix when there are no orders.
+   */
+  readonly orderMargin?: {
+    readonly orders: readonly RestingOrder[];
+    readonly tiers: readonly MarginTier[];
+  };
 }
 
 export interface ReplayAccount {
@@ -139,7 +149,17 @@ function stateAt(account: ReplayAccount, priced: readonly Priced[], base: Thresh
     const move = priceUsd.minus(mark).times(size);
     const pnl = line.side === "long" ? move : move.neg();
     equity = equity.plus(pnl.gt(0) ? pnl.times(toDec(line.factors.upnlFraction, "upnl")) : pnl);
-    const maintenance = toDec(line.maintenanceUsd, "maintenanceUsd").times(priceUsd).div(mark);
+    const maintenance = line.orderMargin
+      ? initialMarginAt(
+          {
+            positionBase: line.side === "long" ? size : size.neg(),
+            orders: line.orderMargin.orders,
+            tiers: line.orderMargin.tiers,
+            markUsd: mark,
+          },
+          priceUsd,
+        ).times(toDec(line.factors.maintenanceFraction, "maintenanceFraction"))
+      : toDec(line.maintenanceUsd, "maintenanceUsd").times(priceUsd).div(mark);
     thresholds = add(thresholds, thresholdsOf(maintenance, line.factors));
   }
   return { equityUsd: equity, ...thresholds, tier: tierFor(equity, thresholds) };

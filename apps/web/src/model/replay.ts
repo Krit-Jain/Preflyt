@@ -99,6 +99,10 @@ export function replayVenueAccount(
       maintenanceUsd: p.maintenanceMarginUsd,
       band: { minUsd: summary.bandMinUsd, maxUsd: summary.bandMaxUsd },
       factors: factorsOf(published),
+      // Resting orders change margin non-linearly; Phoenix's own rule recomputes it at each price.
+      ...(p.orders && p.orders.length > 0 && summary.marginTiers
+        ? { orderMargin: { orders: p.orders, tiers: summary.marginTiers } }
+        : {}),
     });
   }
   if (lines.length === 0) return null;

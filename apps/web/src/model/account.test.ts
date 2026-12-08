@@ -135,3 +135,43 @@ describe("stopReach", () => {
     expect(stopReach("short", new Dec("141"), nvda)).toBe("beyond");
   });
 });
+
+describe("stressAtBounds with resting orders", () => {
+  // Long 10 at a $100 mark, 10x; a reduce-only ask of 10 at $95 makes Phoenix's margin
+  // 100 + 10 × 5 = 150 now (maintenance 75). Equity 100; the long's bound is $97.
+  const withOrders: VenueAccount = {
+    subaccountIndex: 0,
+    riskState: "healthy",
+    effectiveCollateralUsd: "100",
+    maintenanceMarginUsd: "75",
+    otherSymbols: [],
+    positions: [
+      {
+        symbol: "A",
+        side: "long",
+        sizeBase: "10",
+        entryPriceUsd: "100",
+        liquidationPriceUsd: null,
+        positionValueUsd: "1000",
+        maintenanceMarginUsd: "75",
+        stopLossPriceUsd: null,
+        orders: [{ side: "ask", priceUsd: "95", sizeBase: "10", reduceOnly: true }],
+      },
+    ],
+  };
+  const band = { markUsd: new Dec(100), bandMinUsd: new Dec(97), bandMaxUsd: new Dec(103) };
+
+  it("scales the reported maintenance when the market's tiers are unknown", () => {
+    // Equity 70 against 75 × 0.97 = 72.75.
+    const s = stressAtBounds(withOrders, new Map([["A", band]]));
+    expect([s.maintenanceAtBoundsUsd.toFixed(2), s.holds]).toEqual(["72.75", false]);
+  });
+
+  it("recomputes it with Phoenix's order-aware rule when they are known", () => {
+    // IM at $97 = 97 + 10 × (97 − 95) = 117; maintenance 58.5 < equity 70.
+    const tiers = [{ maxLeverage: 10, maxSizeBase: "1000", limitOrderRiskFactorBps: 10_000 }];
+    const known = { ...band, marginTiers: tiers, maintenanceFraction: new Dec("0.5") };
+    const s = stressAtBounds(withOrders, new Map([["A", known]]));
+    expect([s.maintenanceAtBoundsUsd.toFixed(2), s.holds]).toEqual(["58.50", true]);
+  });
+});

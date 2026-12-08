@@ -3,10 +3,12 @@ import {
   Dec,
   regimeAt,
   type ClosedPeriod,
+  type MarginTier,
   type RegimeState,
 } from "@preflyt/engine";
 import { toMarketContext, type BoundSource, type ReferenceSource } from "@preflyt/adapters";
 import { calendarIdOf, type MarketSnapshot } from "../data/source.js";
+import { marginTiersOf } from "./agreement.js";
 
 export interface MarketSummary {
   readonly symbol: string;
@@ -23,6 +25,8 @@ export interface MarketSummary {
   readonly markUsd: Dec;
   readonly maxLeverage: Dec;
   readonly maintenanceFraction: Dec;
+  /** Leverage tiers with their order risk factor, for Phoenix's order-aware margin; null if unpublished. */
+  readonly marginTiers: readonly MarginTier[] | null;
 }
 
 export function marketSummary(
@@ -57,5 +61,6 @@ export function marketSummary(
     markUsd: new Dec(stats.mark_price),
     maxLeverage: new Dec(tier.maxLeverage),
     maintenanceFraction: new Dec(context.risk.maintenanceFraction),
+    marginTiers: marginTiersOf(view),
   };
 }

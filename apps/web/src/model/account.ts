@@ -1,9 +1,10 @@
-import { Dec, type Side } from "@preflyt/engine";
+import { Dec, initialMarginAt, type Side } from "@preflyt/engine";
 import type { VenueAccount } from "@preflyt/adapters";
 import type { MarketSummary } from "./market.js";
 
 /** The parts of a market summary the account check reads. */
-export type BandOf = Pick<MarketSummary, "markUsd" | "bandMinUsd" | "bandMaxUsd">;
+export type BandOf = Pick<MarketSummary, "markUsd" | "bandMinUsd" | "bandMaxUsd"> &
+  Partial<Pick<MarketSummary, "marginTiers" | "maintenanceFraction">>;
 
 export interface StressLine {
   readonly symbol: string;
@@ -51,6 +52,20 @@ export function stressAtBounds(
     const bound = p.side === "long" ? market.bandMinUsd : market.bandMaxUsd;
     const move = bound.minus(market.markUsd);
     const maintenance = new Dec(p.maintenanceMarginUsd);
+    // With resting orders, Phoenix recomputes the market's margin at the new price.
+    const tiers = market.marginTiers;
+    const atBound =
+      p.orders && p.orders.length > 0 && tiers && market.maintenanceFraction
+        ? initialMarginAt(
+            {
+              positionBase: p.side === "long" ? size : size.neg(),
+              orders: p.orders,
+              tiers,
+              markUsd: market.markUsd,
+            },
+            bound,
+          ).times(market.maintenanceFraction)
+        : maintenance.times(bound).div(market.markUsd);
     lines.push({
       symbol: p.symbol,
       side: p.side,
@@ -58,7 +73,7 @@ export function stressAtBounds(
       boundUsd: bound,
       pnlChangeUsd: p.side === "long" ? size.times(move) : size.times(move).neg(),
       maintenanceNowUsd: maintenance,
-      maintenanceAtBoundUsd: maintenance.times(bound).div(market.markUsd),
+      maintenanceAtBoundUsd: atBound,
     });
   }
   const equityNow = new Dec(account.effectiveCollateralUsd);

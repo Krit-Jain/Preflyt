@@ -7,8 +7,9 @@ Plain statements of what Preflyt does not do. Kept current at every gate.
 - **Read-only.** It places no trades, holds no keys and signs nothing.
 - **Manual-entry liquidation is modelled.** It uses Phoenix's documented single-position formula.
   Equity perps on Phoenix are cross-margined, so a real account's liquidation price also depends on
-  its other positions, funding and resting orders. Enter a public address to use Phoenix's own live
-  estimate instead.
+  its other positions and funding. Enter a public address to use Phoenix's own live estimate
+  instead. A scale order's partial fills count the unfilled orders with Phoenix's order-aware rule;
+  a TWAP is checked at the average price entered, not slice by slice.
 - **Fees and funding are excluded** from the modelled liquidation price unless stated otherwise.
 - **Short Phoenix history.** Phoenix's stock perps began trading in June 2026, so each market has at
   most 26 measured closures (5 Dec 2026), and recent listings have few or none. Below 20, Preflyt
@@ -29,20 +30,20 @@ Plain statements of what Preflyt does not do. Kept current at every gate.
   different rules).
 - **The account check is a model around Phoenix's figures.** It starts from Phoenix's live effective
   collateral and maintenance margin, moves every stock position to its worst closed-market bound at
-  the same time, and scales each position's maintenance with its price. It does not reproduce
-  Phoenix's discounting of unrealised profit, funding, fees or resting orders. Positions in markets
+  the same time, and scales each position's maintenance with its price. Positions with resting
+  orders use Phoenix's order-aware margin rule. It does not reproduce funding or fees. Positions in markets
   without closed-market bounds (crypto, for example) are held at today's price.
 - **Stop status not interpreted.** Phoenix does not document the values of a stop trigger's
   `status`, so every stop listed for a position is treated as set.
 
 - **The replay is a historical simulation, not a forecast.** It applies each past closure's measured
   moves to today's positions. The worst mark of each position during a closure need not have
-  coincided, so the closed-period result is an upper bound. Funding, fees, resting orders and
-  liquidation partial fills are not modelled. The margin of resting orders is counted, as Phoenix
-  counts it, but scaled with price like position margin. Phoenix's exact order-aware rule is in the
-  engine (`order-margin.ts`) and reproduces every liquidation price Phoenix reports in accounts with
-  orders (`docs/research/margin-model-check.md`); the replay, which moves every position at once,
-  does not use it yet. The high-risk threshold
+  coincided, so the closed-period result is an upper bound. Funding, fees and liquidation partial fills
+  are not modelled. For a position with resting orders, margin at each price follows Phoenix's
+  order-aware rule (`order-margin.ts`), which reproduces every liquidation price Phoenix reports in
+  accounts with orders (`docs/research/margin-model-check.md`); the orders are assumed to stay as
+  they are. The recorded Sunday scan's totals were computed before this, with order margin scaled
+  with price. The high-risk threshold
   is read by the same rule as maintenance and backstop, which Phoenix's figures confirm; Phoenix does
   not report it per position. Fewer than 20 closures are flagged.
 - **The weekend price model assumes the book holds still.** It shows where Phoenix's index is being
