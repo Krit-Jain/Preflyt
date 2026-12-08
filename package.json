@@ -28,6 +28,7 @@
     "study:reopen": "tsx scripts/study-reopen.ts",
     "study:impact": "tsx scripts/study-impact.ts",
     "scan:exchange": "tsx apps/web/scripts/scan-exchange.ts",
+    "readme:charts": "tsx scripts/readme-charts.ts",
     "dev": "pnpm --filter @preflyt/web dev",
     "build": "pnpm --filter @preflyt/web build"
   },
