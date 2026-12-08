@@ -10,7 +10,7 @@ was attempted.
 
 | #   | Finding                                                                                            | Where                  | Who it affects                                         | Suggested fix                                   |
 | --- | -------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------ | ----------------------------------------------- |
-| 1   | SNDK's closed-market bound is ±10%, documented as 6.67%                                            | Docs vs live API       | Traders reading the docs to judge weekend risk         | Update the docs, or the bound                   |
+| 1   | SNDK's closed-market bound is ±10%, documented as 6.67%                                            | Docs vs live API       | Traders reading the docs to gauge weekend risk         | Update the docs, or the bound                   |
 | 2   | The holiday calendar ends on 25 Dec 2026                                                           | Calendar API           | Anyone planning around New Year's Day 2027 and later   | Publish the 2027 NYSE holidays                  |
 | 3   | The trader view answers 404 for live trading accounts                                              | API                    | Integrators                                            | Serve it, or document the trader-state endpoint |
 | 4   | The published API spec differs from live responses                                                 | OpenAPI spec vs API    | Integrators validating responses                       | Regenerate the spec                             |

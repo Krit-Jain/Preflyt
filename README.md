@@ -196,9 +196,6 @@ Preflyt possible:
 - the **margin model check**, which compares Preflyt's maths with Phoenix's own figures on those
   same accounts.
 
-Anyone can repeat both, and the **Check it yourself** view lets a judge confirm, from the browser,
-that the accounts Phoenix's API names are really owned by Phoenix's program on Solana.
-
 Preflyt itself is **off-chain on purpose**: a risk check only reads, so it needs no program, no wallet
 connection and no signing.
 
