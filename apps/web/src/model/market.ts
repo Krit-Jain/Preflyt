@@ -27,6 +27,9 @@ export interface MarketSummary {
   readonly maintenanceFraction: Dec;
   /** Leverage tiers with their order risk factor, for Phoenix's order-aware margin; null if unpublished. */
   readonly marginTiers: readonly MarginTier[] | null;
+  /** Phoenix's published fees as fractions of the fill's value (0.00035 is 0.035%). */
+  readonly takerFeeFraction: Dec;
+  readonly makerFeeFraction: Dec;
 }
 
 export function marketSummary(
@@ -62,5 +65,7 @@ export function marketSummary(
     maxLeverage: new Dec(tier.maxLeverage),
     maintenanceFraction: new Dec(context.risk.maintenanceFraction),
     marginTiers: marginTiersOf(view),
+    takerFeeFraction: new Dec(view.takerFee),
+    makerFeeFraction: new Dec(view.makerFee),
   };
 }

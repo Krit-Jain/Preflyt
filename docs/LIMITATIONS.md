@@ -10,7 +10,8 @@ Plain statements of what Preflyt does not do. Kept current at every gate.
   its other positions and funding. Enter a public address to use Phoenix's own live estimate
   instead. A scale order's partial fills count the unfilled orders with Phoenix's order-aware rule;
   a TWAP is checked at the average price entered, not slice by slice.
-- **Fees and funding are excluded** from the modelled liquidation price unless stated otherwise.
+- **Fees and funding are excluded** from the modelled liquidation price. The form shows the opening
+  fee at Phoenix's published maker and taker rates, which comes out of collateral.
 - **Short Phoenix history.** Phoenix's stock perps began trading in June 2026, so each market has at
   most 26 measured closures (5 Dec 2026), and recent listings have few or none. Below 20, Preflyt
   shows "insufficient history".

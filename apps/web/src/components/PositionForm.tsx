@@ -1,6 +1,7 @@
-import type { Side } from "@preflyt/engine";
+import { Dec, type Side } from "@preflyt/engine";
 import type { PositionDraft } from "../model/check.js";
 import { crossoverFor } from "../model/explore.js";
+import { pct, usd } from "../model/format.js";
 import type { MarketSummary } from "../model/market.js";
 import type { OrderDraft, OrderErrors, TwapWindow } from "../model/order.js";
 import { plain } from "../model/share.js";
@@ -128,6 +129,21 @@ function LeverageSlider({
 
 const SIDES: Side[] = ["long", "short"];
 
+/** Phoenix's opening fee for this value, from its published rates; paid from collateral. */
+function feeHint(
+  kind: OrderDraft["kind"],
+  value: string,
+  summary: MarketSummary,
+): string | undefined {
+  if (!/^\d+(\.\d+)?$/.test(value.trim())) return undefined;
+  const v = new Dec(value.trim());
+  const taker = `${pct(summary.takerFeeFraction, 3)} taker fee: ${usd(v.times(summary.takerFeeFraction))}`;
+  const note = "paid from collateral, not included in the liquidation price";
+  return kind === "limit"
+    ? `${pct(summary.makerFeeFraction, 3)} maker fee if it rests (${usd(v.times(summary.makerFeeFraction))}), or the ${taker} if it fills at once; ${note}.`
+    : `${taker[0]?.toUpperCase()}${taker.slice(1)}, ${note}.`;
+}
+
 export function PositionForm({
   draft,
   onDraft,
@@ -179,6 +195,7 @@ export function PositionForm({
             affix="$"
             value={draft.positionUsd}
             error={errors.positionUsd}
+            hint={summary ? feeHint(order.kind, draft.positionUsd, summary) : undefined}
             onChange={(v) => set({ positionUsd: v })}
           />
         </>
