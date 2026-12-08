@@ -9,7 +9,7 @@ perps exchange on Solana.**
 
 [![Open the live app](https://img.shields.io/badge/Open_the_live_app-krit--jain.github.io%2FPreflyt-1c1a16?style=for-the-badge)](https://krit-jain.github.io/Preflyt/)
 
-![Tests](https://img.shields.io/badge/tests-293_passing-2ea44f)
+![Tests](https://img.shields.io/badge/tests-294_passing-2ea44f)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 ![Solana](https://img.shields.io/badge/Solana-Phoenix_perps-9945ff)
 ![Read-only](https://img.shields.io/badge/read--only-no_keys%2C_no_signing-555)
@@ -334,14 +334,14 @@ flowchart TB
     R[Phoenix docs] --> V{Checked against<br/>live API responses}
     V -->|matches| RULE[Rule used by the engine]
     V -->|differs| F[Finding for Phoenix,<br/>live value used]
-    RULE --> T[293 tests with<br/>hand-worked values]
+    RULE --> T[294 tests with<br/>hand-worked values]
     RULE --> M[Model vs Phoenix's figures<br/>on every active account]
     RULE --> H[Replay against<br/>788 past closures]
     REC[Live recordings] --> O[Out-of-sample test<br/>of the weekend price]
     REC --> W[Recorded weekend<br/>and reopen]
 ```
 
-- **293 tests** across the engine, adapters, app models and research scripts. Edge cases include the
+- **294 tests** across the engine, adapters, app models and research scripts. Edge cases include the
   band edge for longs and shorts, DST changes, holidays, fewer than 20 past closures, and positions
   already past liquidation.
 - **CI** runs lint, formatting, type checks and tests on every push, then deploys the app.
@@ -383,7 +383,7 @@ git clone https://github.com/Krit-Jain/Preflyt.git
 cd Preflyt
 pnpm install
 pnpm dev             # the web app at http://localhost:5173
-pnpm check           # lint, format, typecheck and all 293 tests, as CI runs them
+pnpm check           # lint, format, typecheck and all 294 tests, as CI runs them
 ```
 
 | Command                                                                       | What it produces                                                                                                                   |
