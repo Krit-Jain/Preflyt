@@ -1,5 +1,5 @@
 import { Dec } from "@preflyt/engine";
-import { EXCHANGE_SCAN } from "../data/exchange-scan-result.js";
+import { EXCHANGE_SCAN, TRADING_DAY_SCAN } from "../data/exchange-scan-result.js";
 import { THIN_HISTORY, type GapBucket } from "../model/exchange.js";
 import { pct, shortDate, usdShort } from "../model/format.js";
 import { Label } from "./Label.js";
@@ -177,8 +177,18 @@ export function ExchangeCard() {
         <span className="num">
           {scan.agreement.backstop.withinTenthPct} of {scan.agreement.backstop.compared}
         </span>{" "}
-        positions. <Label kind="RECORDED" /> <Label kind="MODELLED" />{" "}
-        <a href={CHECK_URL}>The check</a>.
+        positions. Repeated on {shortDate(new Date(TRADING_DAY_SCAN.scannedAt))}, while the market
+        was open:{" "}
+        <span className="num">
+          {TRADING_DAY_SCAN.agreement.liquidation.withinTenthPct} of{" "}
+          {TRADING_DAY_SCAN.agreement.liquidation.compared}
+        </span>{" "}
+        and{" "}
+        <span className="num">
+          {TRADING_DAY_SCAN.agreement.backstop.withinTenthPct} of{" "}
+          {TRADING_DAY_SCAN.agreement.backstop.compared}
+        </span>
+        . <Label kind="RECORDED" /> <Label kind="MODELLED" /> <a href={CHECK_URL}>The check</a>.
       </p>
 
       <p className="small muted" style={{ margin: "14px 0 0" }}>

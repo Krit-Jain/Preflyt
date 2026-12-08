@@ -1,4 +1,5 @@
 import recorded from "../../../../fixtures/research/exchange-scan.json";
+import tradingDay from "../../../../fixtures/research/exchange-scan-trading-day.json";
 import type { MarginAgreement } from "../model/agreement.js";
 import type { ExchangeSummary } from "../model/exchange.js";
 
@@ -14,3 +15,6 @@ export interface ExchangeScan {
 }
 
 export const EXCHANGE_SCAN: ExchangeScan = recorded;
+
+/** The same scan repeated while the market was open, to check the margin model a second time. */
+export const TRADING_DAY_SCAN: ExchangeScan = tradingDay;
