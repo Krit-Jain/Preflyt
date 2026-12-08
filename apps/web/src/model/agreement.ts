@@ -1,4 +1,4 @@
-import { Dec } from "@preflyt/engine";
+import { Dec, liquidationPriceWithOrders, type MarginTier } from "@preflyt/engine";
 import type { AccountPosition, MarketView, VenueAccount } from "@preflyt/adapters";
 
 const BPS = 10_000;
@@ -21,6 +21,50 @@ export function impliedLiquidationUsd(account: VenueAccount, p: AccountPosition)
   return price.gt(0) ? price : null;
 }
 
+/** A market's leverage tiers in base units, or null when Phoenix omits the order risk factor. */
+export function marginTiersOf(market: MarketView): MarginTier[] | null {
+  const unit = new Dec(10).pow(market.baseLotsDecimals);
+  const tiers: MarginTier[] = [];
+  for (const t of market.leverageTiers) {
+    if (t.limitOrderRiskFactorBps === undefined) return null;
+    tiers.push({
+      maxLeverage: t.maxLeverage,
+      maxSizeBase: new Dec(t.maxSizeBaseLots).div(unit).toString(),
+      limitOrderRiskFactorBps: t.limitOrderRiskFactorBps,
+    });
+  }
+  return tiers;
+}
+
+/**
+ * The same price under Phoenix's own liquidation rule, which recomputes this
+ * market's margin at each price with the account's resting orders aggregated
+ * (see the engine's order-margin). The rest of the account keeps its reported
+ * maintenance.
+ */
+export function orderAwareLiquidationUsd(
+  account: VenueAccount,
+  p: AccountPosition,
+  tiers: readonly MarginTier[],
+  maintenanceBps: number,
+): Dec | null {
+  const size = new Dec(p.sizeBase);
+  if (size.isZero()) return null;
+  return liquidationPriceWithOrders(
+    {
+      effectiveCollateralUsd: new Dec(account.effectiveCollateralUsd),
+      otherMaintenanceUsd: new Dec(account.maintenanceMarginUsd).minus(p.maintenanceMarginUsd),
+      maintenanceFraction: new Dec(maintenanceBps).div(BPS),
+    },
+    {
+      positionBase: p.side === "long" ? size : size.neg(),
+      orders: p.orders ?? [],
+      tiers,
+      markUsd: new Dec(p.positionValueUsd).div(size),
+    },
+  );
+}
+
 export interface Agreement {
   readonly compared: number;
   /** Within 0.1% and within 1% of Phoenix's figure. */
@@ -35,6 +79,8 @@ export interface MarginAgreement {
   readonly liquidation: Agreement;
   /** The same in accounts with resting orders, whose margin the model treats as position margin. */
   readonly liquidationWithOrders: Agreement;
+  /** The accounts with resting orders again, under Phoenix's order-aware rule; absent without tier data. */
+  readonly liquidationWithOrdersAggregate?: Agreement;
   /** Phoenix gives no price and neither do we, or only one of us does. */
   readonly bothWithoutPrice: number;
   readonly oneWithoutPrice: number;
@@ -71,9 +117,11 @@ function ratioError(marginUsd: string, initialUsd: Dec, bps: number): Dec {
 export function checkAgainstPhoenix(
   accounts: readonly VenueAccount[],
   riskFactors: ReadonlyMap<string, MarketView["riskFactors"]>,
+  tiers?: ReadonlyMap<string, readonly MarginTier[]>,
 ): MarginAgreement {
   const liq: Dec[] = [];
   const liqWithOrders: Dec[] = [];
+  const liqAggregate: Dec[] = [];
   const maintenance: Dec[] = [];
   const backstop: Dec[] = [];
   let both = 0;
@@ -88,6 +136,12 @@ export function checkAgainstPhoenix(
       else one += 1;
 
       const factors = riskFactors.get(p.symbol);
+      const marketTiers = tiers?.get(p.symbol);
+      if (orders && theirs && factors && marketTiers) {
+        const aggregate = orderAwareLiquidationUsd(account, p, marketTiers, factors.maintenanceBps);
+        // A missing price counts as fully wrong rather than dropping the account.
+        liqAggregate.push(aggregate ? aggregate.minus(theirs).abs().div(theirs) : new Dec(1));
+      }
       const initial = p.initialMarginUsd ? new Dec(p.initialMarginUsd) : null;
       if (!factors || !initial || initial.lte(CENT)) continue;
       maintenance.push(ratioError(p.maintenanceMarginUsd, initial, factors.maintenanceBps));
@@ -98,6 +152,7 @@ export function checkAgainstPhoenix(
   return {
     liquidation: agreement(liq),
     liquidationWithOrders: agreement(liqWithOrders),
+    ...(tiers ? { liquidationWithOrdersAggregate: agreement(liqAggregate) } : {}),
     bothWithoutPrice: both,
     oneWithoutPrice: one,
     maintenance: agreement(maintenance),

@@ -1,4 +1,4 @@
-import { Dec } from "@preflyt/engine";
+import { Dec, type RestingOrder } from "@preflyt/engine";
 import type { TraderState, TraderStatePosition } from "./schemas.js";
 import type { VenuePosition } from "./to-engine.js";
 
@@ -12,6 +12,8 @@ export interface AccountPosition extends VenuePosition {
   readonly backstopMarginUsd?: string;
   /** The stop-loss that fires first, or null when none is set. */
   readonly stopLossPriceUsd: string | null;
+  /** This market's active resting orders, sizes in base units; absent when Phoenix lists none. */
+  readonly orders?: readonly RestingOrder[];
 }
 
 /** One margin account: the cross-margin subaccount, or one isolated subaccount. */
@@ -70,15 +72,27 @@ export function toVenueAccounts(
         continue;
       }
       const lots = new Dec(p.basePositionLots);
+      const unit = new Dec(10).pow(decimals);
+      const orders = (sub.orders ?? [])
+        .filter((m) => m.symbol === p.symbol)
+        .flatMap((m) => m.orders)
+        .filter((o) => o.status === undefined || o.status === "active")
+        .map((o): RestingOrder => ({
+          side: o.side,
+          priceUsd: new Dec(o.priceUsd).toString(),
+          sizeBase: new Dec(o.sizeRemainingLots).div(unit).toString(),
+          reduceOnly: o.reduceOnly,
+        }));
       positions.push({
         symbol: p.symbol,
         side: lots.isNeg() ? "short" : "long",
-        sizeBase: lots.abs().div(new Dec(10).pow(decimals)).toString(),
+        sizeBase: lots.abs().div(unit).toString(),
         entryPriceUsd: new Dec(p.entryPriceUsd).toString(),
         liquidationPriceUsd: positivePrice(margin.liquidationPrice),
         positionValueUsd: new Dec(margin.positionValue).abs().toString(),
         maintenanceMarginUsd: new Dec(margin.maintenanceMargin).toString(),
         stopLossPriceUsd: firstStopUsd(p, !lots.isNeg()),
+        ...(orders.length === 0 ? {} : { orders }),
         ...(margin.initialMargin === undefined
           ? {}
           : { initialMarginUsd: new Dec(margin.initialMargin).toString() }),

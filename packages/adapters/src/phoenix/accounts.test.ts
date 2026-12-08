@@ -140,3 +140,65 @@ describe("toVenueAccounts", () => {
     );
   });
 });
+
+describe("toVenueAccounts resting orders", () => {
+  const order = (side: string, priceUsd: string, lots: string, extra: object = {}) => ({
+    side,
+    priceUsd,
+    sizeRemainingLots: lots,
+    reduceOnly: false,
+    status: "active",
+    ...extra,
+  });
+  const parsed = TraderStateSchema.parse({
+    authority: "11111111111111111111111111111111",
+    traderPdaIndex: 0,
+    slot: 1,
+    snapshot: {
+      subaccounts: [
+        {
+          subaccountIndex: 0,
+          margin: {
+            effectiveCollateral: "100",
+            maintenanceMargin: "25",
+            riskState: "healthy",
+            positions: {
+              NVDA: { positionValue: "1000", maintenanceMargin: "25", liquidationPrice: "-1" },
+            },
+          },
+          positions: [
+            {
+              symbol: "NVDA",
+              basePositionLots: "7500",
+              entryPriceTicks: "13300",
+              entryPriceUsd: "133",
+              stopLossTriggers: [],
+              conditionalStopLossTriggers: [],
+            },
+          ],
+          orders: [
+            {
+              symbol: "NVDA",
+              orders: [
+                order("ask", "140.5", "2500", { reduceOnly: true }),
+                order("bid", "120", "1000", { status: "cancelled" }),
+              ],
+            },
+            { symbol: "TSLA", orders: [order("bid", "400", "1000")] },
+          ],
+        },
+      ],
+    },
+  });
+
+  it("keeps this market's active orders, sized in shares", () => {
+    const [p] = toVenueAccounts(parsed, (s) => decimals[s])[0]?.positions ?? [];
+    expect(p?.orders).toEqual([
+      { side: "ask", priceUsd: "140.5", sizeBase: "2.5", reduceOnly: true },
+    ]);
+  });
+
+  it("leaves orders absent when Phoenix lists none", () => {
+    expect(accounts[0]?.positions[0]?.orders).toBeUndefined();
+  });
+});

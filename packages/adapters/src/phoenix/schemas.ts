@@ -38,6 +38,8 @@ export type RwaSessionMetadata = z.infer<typeof RwaSessionMetadataSchema>;
 const LeverageTierSchema = z.object({
   maxLeverage: z.number().positive(),
   maxSizeBaseLots: z.number().int().nonnegative(),
+  /** Share of a resting order's margin increase charged, in bps; absent from older answers. */
+  limitOrderRiskFactorBps: z.number().int().nonnegative().optional(),
 });
 
 const RiskFactorsSchema = z.object({
@@ -241,6 +243,16 @@ const PositionMarginSchema = z.object({
   liquidationPrice: ApiDecimalSchema,
 });
 
+const RestingOrderSchema = z.object({
+  side: z.enum(["bid", "ask"]),
+  priceUsd: z.string().regex(/^\d+(\.\d+)?$/),
+  sizeRemainingLots: z.string().regex(/^\d+$/),
+  reduceOnly: z.boolean(),
+  /** Phoenix's SDK counts only "active" orders toward margin. */
+  status: z.string().optional(),
+});
+export type TraderRestingOrder = z.infer<typeof RestingOrderSchema>;
+
 const SubaccountSchema = z.object({
   /** 0 is the cross-margin account; every other index is one isolated position. */
   subaccountIndex: z.number().int().nonnegative(),
@@ -253,6 +265,8 @@ const SubaccountSchema = z.object({
     })
     .nullish(),
   positions: z.array(TraderStatePositionSchema).nullish(),
+  /** Resting orders by market. */
+  orders: z.array(z.object({ symbol: z.string(), orders: z.array(RestingOrderSchema) })).nullish(),
 });
 export type TraderSubaccount = z.infer<typeof SubaccountSchema>;
 

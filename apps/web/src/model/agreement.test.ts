@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { toVenueAccounts, type VenueAccount } from "@preflyt/adapters";
 import { loadRecordedSnapshot, loadSyntheticTraderState } from "../data/source.js";
-import { checkAgainstPhoenix, impliedLiquidationUsd } from "./agreement.js";
+import {
+  checkAgainstPhoenix,
+  impliedLiquidationUsd,
+  marginTiersOf,
+  orderAwareLiquidationUsd,
+} from "./agreement.js";
 
 const snapshot = await loadRecordedSnapshot("2026-12-05");
 const accounts = toVenueAccounts(
@@ -84,5 +89,43 @@ describe("checkAgainstPhoenix", () => {
     // 5000 bps of 50 = 25 and 2000 bps = 10; 20 is (20 − 10 − 0.01) / 10 = 0.999 off.
     expect([a.maintenance.compared, a.maintenance.withinTenthPct]).toEqual([2, 2]);
     expect([a.backstop.withinTenthPct, a.backstop.maxErrorFraction]).toEqual([1, "0.999000"]);
+  });
+});
+
+describe("orderAwareLiquidationUsd", () => {
+  // The isolated AAPL example: long 1 at 346.77, equity 29.44, maintenance 8.67 = 5000 bps of P / 20.
+  const tiers = [{ maxLeverage: 20, maxSizeBase: "1000", limitOrderRiskFactorBps: 10_000 }];
+
+  it("gives the closed-form price when the account has no orders", () => {
+    // 29.44 + (P − 346.77) < P / 40, so P < 317.33 / 0.975 = 325.47, as the example states.
+    const ours = orderAwareLiquidationUsd(isolated, isolatedAapl, tiers, 5_000);
+    expect(ours?.toFixed(2)).toBe("325.47");
+  });
+
+  it("raises a long's price when a resting ask widens its exposure", () => {
+    // Ask 3: exposure 2, increase 2P/20 − P/20, IM P/10, maintenance P/20.
+    // 29.44 + (P − 346.77) < 0.05P, so P < 317.33 / 0.95 = 334.03.
+    const ask = { side: "ask" as const, priceUsd: "360", sizeBase: "3", reduceOnly: false };
+    const p = { ...isolatedAapl, orders: [ask] };
+    expect(orderAwareLiquidationUsd(isolated, p, tiers, 5_000)?.toFixed(2)).toBe("334.03");
+  });
+
+  it("reads tiers only when Phoenix publishes the order risk factor", () => {
+    const market = must(snapshot.markets[0]);
+    const withFactor = {
+      ...market,
+      baseLotsDecimals: 3,
+      leverageTiers: [
+        { maxLeverage: 5, maxSizeBaseLots: 2_500_000, limitOrderRiskFactorBps: 10_000 },
+      ],
+    };
+    expect(marginTiersOf(withFactor)).toEqual([
+      { maxLeverage: 5, maxSizeBase: "2500", limitOrderRiskFactorBps: 10_000 },
+    ]);
+    const without = {
+      ...withFactor,
+      leverageTiers: [{ maxLeverage: 5, maxSizeBaseLots: 2_500_000 }],
+    };
+    expect(marginTiersOf(without)).toBeNull();
   });
 });

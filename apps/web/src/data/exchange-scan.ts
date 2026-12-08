@@ -1,5 +1,5 @@
 import { toVenueAccounts, type TraderState } from "@preflyt/adapters";
-import { checkAgainstPhoenix, type MarginAgreement } from "../model/agreement.js";
+import { checkAgainstPhoenix, marginTiersOf, type MarginAgreement } from "../model/agreement.js";
 import { summarizeExchange, type ExchangeSummary } from "../model/exchange.js";
 import { scenariosFrom } from "../model/replay.js";
 import { loadAllClosureDatasets } from "./history.js";
@@ -25,9 +25,15 @@ export async function summarizeTraderStates(states: readonly TraderState[]): Pro
     snapshot.markets.find((m) => m.symbol === symbol)?.baseLotsDecimals;
   const accounts = states.flatMap((s) => toVenueAccounts(s, decimals));
   const at = new Date(snapshot.retrievedAt);
+  const tiers = new Map(
+    snapshot.markets.flatMap((m) => {
+      const t = marginTiersOf(m);
+      return t ? [[m.symbol, t] as const] : [];
+    }),
+  );
   return {
     snapshotAt: snapshot.retrievedAt,
     summary: summarizeExchange(accounts, snapshot, scenarios, at),
-    agreement: checkAgainstPhoenix(accounts, snapshot.riskFactors),
+    agreement: checkAgainstPhoenix(accounts, snapshot.riskFactors, tiers),
   };
 }
