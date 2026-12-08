@@ -59,7 +59,7 @@ market session change.
 
 ## What this shows
 
-- Without resting orders, Preflyt reproduces Phoenix's liquidation prices to within 0.02% on both
+- Without resting orders, Preflyt reproduces Phoenix's liquidation prices to within 0.03% on both
   days, while the market was closed and while it was open: the model behind the stress test and the
   replay is Phoenix's.
 - Phoenix's initial margin, and so its maintenance and backstop margin, **include the margin of

@@ -90,7 +90,7 @@ describe("buildChecklist", () => {
     expect(beyond.find((i) => i.id === "stop")).toMatchObject({
       status: "caution",
       summary:
-        "$125.50 is beyond the bounds: the closed-market mark cannot reach it, so the first chance to trigger is the reopen, when the price may already be past it.",
+        "$125.50 is beyond the bounds: the closed-market mark cannot reach it, so the first time it can trigger is the reopen, when the price may already be past it.",
     });
     const inside = buildChecklist({ ...base, stop: { priceUsd: new Dec("130"), reach: "inside" } });
     expect(inside.find((i) => i.id === "stop")).toMatchObject({

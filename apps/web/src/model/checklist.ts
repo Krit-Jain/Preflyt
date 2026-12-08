@@ -84,7 +84,7 @@ function stopItem(stop: NonNullable<ChecklistInput["stop"]>): ChecklistItem {
         }
       : {
           status: "caution",
-          summary: `${price} is beyond the bounds: the closed-market mark cannot reach it, so the first chance to trigger is the reopen, when the price may already be past it.`,
+          summary: `${price} is beyond the bounds: the closed-market mark cannot reach it, so the first time it can trigger is the reopen, when the price may already be past it.`,
         }),
   };
 }

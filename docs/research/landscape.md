@@ -74,12 +74,11 @@ recordings, an exponential pull toward the book's impact price with τ ≈ 30 mi
   only). A public replication of 24/7 equity-perp price discovery is on
   [GitHub](https://github.com/grzresearch/Price-Discovery-in-24-7-Equity-Perpetuals).
 
-**What this means for a liquidation check.** A gap is not a normal draw, and there
-are only a few hundred weekends of history per stock. Preflyt therefore never fits a
+**What this means for a liquidation check.** A gap is not a normal draw, and Phoenix's
+stock perps have at most a few dozen closures each. Preflyt therefore never fits a
 distribution and never states a probability. It counts: _of the past N closures, X
-would have crossed this liquidation price_. The count uses daily closes as a proxy
-for Phoenix's snap, and says so; Phoenix's own recorded closures are shown
-separately.
+would have crossed this liquidation price_, using only Phoenix's own measured closures
+(788 across 47 markets), and flags any market with fewer than 20.
 
 Preflyt's own recordings agree with the literature on direction:
 
