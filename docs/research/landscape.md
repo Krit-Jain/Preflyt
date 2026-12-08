@@ -88,7 +88,28 @@ Preflyt's own recordings agree with the literature on direction:
 - The reopen still jumped, by a median of 1.58% against 0.36% in Phoenix's history.
 - Details: [`phoenix-weekend-reopen.md`](phoenix-weekend-reopen.md).
 
-## 5. Where Preflyt fits
+## 5. Related public projects
+
+Searched on GitHub and the web on 6 Dec 2026; descriptions are of the public repositories as read
+that day.
+
+- **[gapguard](https://github.com/alexcsl/gapguard)** checks a Phoenix wallet ahead of weekends,
+  earnings and macro events, and shows the leverage that survived past events. Its weekend measure
+  is the move within the closed window, with the band as a cap; it does not model the jump at the
+  reopen separately.
+- **[reins](https://github.com/edycutjong/reins)** is an order guard that refuses to place orders
+  while a market is closed. It places real orders; it does not model the band or the reopen.
+- **Phoenix's own SDK** computes a liquidation price, and a "projected" one that lets the account's
+  resting orders fill first. It does not say whether the price can be reached while the market is
+  closed.
+
+What Preflyt adds to these: the split between the closed period and the reopen from the live band;
+counts over every past Phoenix closure, with the reopen jump measured separately; a live-recorded
+weekend set against that history; an exchange-wide scan; a check of Phoenix's margin maths against
+every active account (including Phoenix's order-aware rule); and a check of Phoenix's published
+rules against its live data.
+
+## 6. Where Preflyt fits
 
 | Question a trader has                                                    | Venue UIs (Phoenix, trade.xyz, Ostium) | Preflyt                                                                                            |
 | ------------------------------------------------------------------------ | -------------------------------------- | -------------------------------------------------------------------------------------------------- |

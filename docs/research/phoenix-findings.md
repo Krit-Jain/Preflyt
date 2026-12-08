@@ -1,8 +1,23 @@
 # Findings for Phoenix: closed-market rules against live data
 
-Checked 5 to 7 December 2026 against Phoenix's public API, its documentation and the NYSE schedule.
-Each finding gives the evidence and how to reproduce it. Preflyt shows the first two live in its
-**Phoenix rule check** view.
+Checked 5 to 8 December 2026 against Phoenix's public API, its documentation, its TypeScript SDK
+and the NYSE schedule. Each finding gives the evidence and how to reproduce it. Preflyt shows the
+first two live in its **Phoenix rule check** view.
+
+These are inconsistencies between Phoenix's documents, its SDK and its live data, found while
+building a read-only tool. None of them is a security issue, and no test of Phoenix's security
+was attempted.
+
+| #   | Finding                                                                                            | Where                  | Who it affects                                         | Suggested fix                                   |
+| --- | -------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------ | ----------------------------------------------- |
+| 1   | SNDK's closed-market bound is ±10%, documented as 6.67%                                            | Docs vs live API       | Traders reading the docs to judge weekend risk         | Update the docs, or the bound                   |
+| 2   | The holiday calendar ends on 25 Dec 2026                                                           | Calendar API           | Anyone planning around New Year's Day 2027 and later   | Publish the 2027 NYSE holidays                  |
+| 3   | The trader view answers 404 for live trading accounts                                              | API                    | Integrators                                            | Serve it, or document the trader-state endpoint |
+| 4   | The published API spec differs from live responses                                                 | OpenAPI spec vs API    | Integrators validating responses                       | Regenerate the spec                             |
+| 5   | The closed-market price moves about twice as fast as documented                                    | Docs vs live behaviour | Traders estimating how fast a weekend price can travel | Document the configured time constant           |
+| 6   | Maintenance margin includes resting orders' margin                                                 | Docs                   | Traders with resting orders                            | Say so in the margin docs                       |
+| 7   | On the first weekend recorded live, the weekend price overshot the reopen                          | Behaviour              | Traders reading the weekend price as a forecast        | None needed; worth stating in the docs          |
+| 8   | Reported liquidation prices count every resting order; the SDK helper only those crossing the mark | SDK vs API             | Integrators estimating liquidation with the SDK        | Align the helper with the program's rule        |
 
 ## 1. SNDK's closed-market bound is ±10%, not the documented 6.67%
 
