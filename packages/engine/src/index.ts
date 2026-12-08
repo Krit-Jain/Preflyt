@@ -95,3 +95,9 @@ export {
   type MarketMarginInput,
   type RestingOrder,
 } from "./order-margin.js";
+export {
+  scaleOrderLevels,
+  type ScaleLevel,
+  type ScaleOrderInput,
+  type ScaleOrderPreview,
+} from "./scale-order.js";

@@ -67,6 +67,8 @@ export const MarketViewSchema = z.object({
     .regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/)
     .optional(),
   marketStatus: z.string(),
+  /** Price step in quote lots per base lot; one tick is tickSize × 10^baseLotsDecimals micro-dollars. */
+  tickSize: z.number().int().positive().optional(),
   // Negative for some markets (e.g. kPEPE), where one lot is many base units.
   baseLotsDecimals: z.number().int(),
   takerFee: z.number().nonnegative(),

@@ -2,14 +2,28 @@ import type { Side } from "@preflyt/engine";
 import type { PositionDraft } from "../model/check.js";
 import { crossoverFor } from "../model/explore.js";
 import type { MarketSummary } from "../model/market.js";
+import type { OrderDraft, OrderErrors, TwapWindow } from "../model/order.js";
 import { plain } from "../model/share.js";
+import { ORDER_NOTE, OrderKindPicker, ScaleFields, TwapFields } from "./OrderFields.js";
 
 interface Props {
   readonly draft: PositionDraft;
   readonly onDraft: (draft: PositionDraft) => void;
   readonly errors: Partial<Record<keyof PositionDraft, string>>;
   readonly summary: MarketSummary | null;
+  readonly symbol: string;
+  readonly order: OrderDraft;
+  readonly onOrder: (patch: Partial<OrderDraft>) => void;
+  readonly orderErrors: OrderErrors;
+  readonly twap: TwapWindow | null;
 }
+
+const ENTRY_LABEL = {
+  market: "Expected price",
+  limit: "Limit price",
+  scale: "",
+  twap: "Expected average price",
+} as const;
 
 function NumberField(props: {
   id: keyof PositionDraft;
@@ -114,7 +128,17 @@ function LeverageSlider({
 
 const SIDES: Side[] = ["long", "short"];
 
-export function PositionForm({ draft, onDraft, errors, summary }: Props) {
+export function PositionForm({
+  draft,
+  onDraft,
+  errors,
+  summary,
+  symbol,
+  order,
+  onOrder,
+  orderErrors,
+  twap,
+}: Props) {
   const set = (patch: Partial<PositionDraft>) => onDraft({ ...draft, ...patch });
   return (
     <form onSubmit={(e) => e.preventDefault()} aria-label="Position">
@@ -130,23 +154,36 @@ export function PositionForm({ draft, onDraft, errors, summary }: Props) {
           </button>
         ))}
       </div>
-      <NumberField
-        id="entryPriceUsd"
-        label="Entry price"
-        affix="$"
-        value={draft.entryPriceUsd}
-        error={errors.entryPriceUsd}
-        onChange={(v) => set({ entryPriceUsd: v })}
-        onReset={summary ? () => set({ entryPriceUsd: plain(summary.referenceUsd, 2) }) : undefined}
-      />
-      <NumberField
-        id="positionUsd"
-        label="Position value"
-        affix="$"
-        value={draft.positionUsd}
-        error={errors.positionUsd}
-        onChange={(v) => set({ positionUsd: v })}
-      />
+      <OrderKindPicker kind={order.kind} onKind={(kind) => onOrder({ kind })} />
+      <p className="hint" style={{ margin: "0 0 14px" }}>
+        {ORDER_NOTE[order.kind]}
+      </p>
+      {order.kind === "scale" ? (
+        <ScaleFields order={order} errors={orderErrors} onOrder={onOrder} symbol={symbol} />
+      ) : (
+        <>
+          <NumberField
+            id="entryPriceUsd"
+            label={ENTRY_LABEL[order.kind]}
+            affix="$"
+            value={draft.entryPriceUsd}
+            error={errors.entryPriceUsd}
+            onChange={(v) => set({ entryPriceUsd: v })}
+            onReset={
+              summary ? () => set({ entryPriceUsd: plain(summary.referenceUsd, 2) }) : undefined
+            }
+          />
+          <NumberField
+            id="positionUsd"
+            label={order.kind === "twap" ? "Total value" : "Position value"}
+            affix="$"
+            value={draft.positionUsd}
+            error={errors.positionUsd}
+            onChange={(v) => set({ positionUsd: v })}
+          />
+        </>
+      )}
+      {order.kind === "twap" && <TwapFields order={order} onOrder={onOrder} window={twap} />}
       <NumberField
         id="leverage"
         label="Leverage"

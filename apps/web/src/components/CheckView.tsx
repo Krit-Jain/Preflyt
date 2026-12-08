@@ -9,6 +9,15 @@ import { Dec } from "@preflyt/engine";
 import { calendarIdOf, type MarketSnapshot } from "../data/source.js";
 import { stopReach } from "../model/account.js";
 import { buildCheck, type CheckInput, type PositionDraft } from "../model/check.js";
+import {
+  DEFAULT_ORDER,
+  isLadder,
+  ladderFor,
+  partialFills,
+  positionDraftFor,
+  twapWindow,
+  type OrderDraft,
+} from "../model/order.js";
 import { buildChecklist } from "../model/checklist.js";
 import { historyFor } from "../model/history.js";
 import { marketSummary } from "../model/market.js";
@@ -18,6 +27,7 @@ import { DEFAULT_DRAFT } from "../start.js";
 import { AccountPanel } from "./AccountPanel.js";
 import { History } from "./History.js";
 import { MarketPicker } from "./MarketPicker.js";
+import { OrderLadder } from "./OrderLadder.js";
 import { PositionForm } from "./PositionForm.js";
 import { PriceExplorer } from "./PriceExplorer.js";
 import { SessionClock } from "./SessionClock.js";
@@ -44,6 +54,7 @@ export function CheckView({ snapshot, at, symbol, onSymbol: setSymbol, sharedInp
   const [draft, setDraft] = useState<PositionDraft>(
     sharedInput?.kind === "manual" ? sharedInput.draft : DEFAULT_DRAFT,
   );
+  const [order, setOrder] = useState<OrderDraft>(DEFAULT_ORDER);
   const [walletPosition, setWalletPosition] = useState<VenuePosition | AccountPosition | null>(
     sharedInput?.kind === "wallet" ? sharedInput.position : null,
   );
@@ -72,6 +83,42 @@ export function CheckView({ snapshot, at, symbol, onSymbol: setSymbol, sharedInp
       setDraft((d) => ({ ...d, entryPriceUsd: plain(summary.referenceUsd, 2) }));
   }, [summary, draft.entryPriceUsd]);
 
+  const view = snapshot.markets.find((m) => m.symbol === symbol);
+  const rawCalendar = view && snapshot.calendars.get(calendarIdOf(view));
+  const calendar = rawCalendar ? toSessionCalendar(rawCalendar) : null;
+  const scale = tab === "manual" && order.kind === "scale" && view ? ladderFor(order, view) : null;
+  const ladder = scale && isLadder(scale) ? scale : null;
+  const orderErrors = scale && !isLadder(scale) ? scale : {};
+  const twap =
+    order.kind === "twap" && calendar ? twapWindow(calendar, at, order.twapMinutes) : null;
+  const leverageDec = /^\d+(\.\d+)?$/.test(draft.leverage.trim())
+    ? new Dec(draft.leverage.trim())
+    : null;
+  const fills =
+    ladder && view && leverageDec?.gt(0)
+      ? partialFills(ladder, draft.side, leverageDec, view)
+      : null;
+
+  /** Switching to a scale order starts from a ladder below (long) or above (short) the last price. */
+  const changeOrder = (patch: Partial<OrderDraft>) =>
+    setOrder((o) => {
+      const next = { ...o, ...patch };
+      if (patch.kind === "scale" && next.lowerUsd === "" && summary) {
+        const ref = summary.referenceUsd;
+        const [low, high] = draft.side === "long" ? ["0.9", "0.99"] : ["1.01", "1.1"];
+        const value = /^\d+(\.\d+)?$/.test(draft.positionUsd)
+          ? new Dec(draft.positionUsd)
+          : new Dec(1000);
+        return {
+          ...next,
+          lowerUsd: plain(ref.times(low), 2),
+          upperUsd: plain(ref.times(high), 2),
+          sizeBase: plain(value.div(ref), 3),
+        };
+      }
+      return next;
+    });
+
   const input =
     tab === "wallet"
       ? walletPosition && walletPosition.symbol === symbol
@@ -81,12 +128,11 @@ export function CheckView({ snapshot, at, symbol, onSymbol: setSymbol, sharedInp
             synthetic: account?.synthetic ?? false,
           } as const)
         : null
-      : ({ kind: "manual", draft } as const);
+      : order.kind === "scale" && !ladder
+        ? null
+        : ({ kind: "manual", draft: positionDraftFor(draft, ladder) } as const);
   const outcome = input ? buildCheck(snapshot, symbol, input, at) : null;
   const result = outcome?.ok ? outcome.result : null;
-  const view = snapshot.markets.find((m) => m.symbol === symbol);
-  const rawCalendar = view && snapshot.calendars.get(calendarIdOf(view));
-  const calendar = rawCalendar ? toSessionCalendar(rawCalendar) : null;
 
   const distance = result?.verdict.closure.adverseDistanceFraction ?? null;
   const history =
@@ -163,6 +209,11 @@ export function CheckView({ snapshot, at, symbol, onSymbol: setSymbol, sharedInp
                 onDraft={setDraft}
                 errors={outcome && !outcome.ok ? outcome.errors : {}}
                 summary={summary}
+                symbol={symbol}
+                order={order}
+                onOrder={changeOrder}
+                orderErrors={orderErrors}
+                twap={twap}
               />
             ) : (
               <WalletLookup
@@ -221,6 +272,9 @@ export function CheckView({ snapshot, at, symbol, onSymbol: setSymbol, sharedInp
                     : "Enter a position to run the check."}
               </p>
             </section>
+          )}
+          {tab === "manual" && ladder && (
+            <OrderLadder ladder={ladder} fills={fills} side={draft.side} symbol={symbol} />
           )}
           {result && summary && <PriceExplorer result={result} summary={summary} />}
           {summary && (

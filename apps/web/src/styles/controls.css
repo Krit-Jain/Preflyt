@@ -226,3 +226,18 @@
   opacity: 0.5;
   cursor: default;
 }
+
+/* Two short fields side by side, as on Phoenix's scale order form. */
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.row2 .field,
+.row2 .input {
+  min-width: 0;
+}
+/* An input's intrinsic width would push the pair wider than the card; flex grows it back. */
+.row2 .input input {
+  width: 0;
+}
